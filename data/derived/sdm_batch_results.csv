@@ -1,0 +1,354 @@
+species,status,n_presence,runtime_min,error,completed_at
+Abramis brama,failed,NA,4.93,[writeRaster] path does not exist,2026-10-28T23:15:37Z
+Abramis brama,success,2128,4.71,NA,2026-10-28T23:21:44Z
+Acipenser fulvescens,success,76,5.67,NA,2026-10-28T23:27:23Z
+Acipenser transmontanus,success,80,5.15,NA,2026-10-28T23:32:32Z
+Alburnoides bipunctatus,success,522,3.21,NA,2026-10-28T23:35:45Z
+Alburnus alburnus,success,3015,5.02,NA,2026-10-28T23:40:46Z
+Alisma gramineum,success,2922,4.99,NA,2026-10-28T23:45:46Z
+Alisma lanceolatum,success,3036,18.06,NA,2026-10-29T00:03:50Z
+Alisma plantago-aquatica,failed,NA,1,"Some model projection files are missing : /Volumes/Disk_OR/Freshwater_Invasion_Risk_data/outputs/sdm_all/Alisma.plantago-aquatica/models/1793228668/none. Impossible to find any model, might be a working directory problem. Please check.",2026-10-29T00:04:50Z
+Alosa aestivalis,success,66,2.53,NA,2026-10-29T00:07:22Z
+Alosa pseudoharengus,success,606,3.34,NA,2026-10-29T00:10:42Z
+Alosa sapidissima,success,407,3.41,NA,2026-10-29T00:14:07Z
+Ambloplites rupestris,success,4830,10.53,NA,2026-10-29T00:24:39Z
+Ameiurus melas,success,2857,31.2,NA,2026-10-29T00:55:51Z
+Ameiurus natalis,success,4255,16.74,NA,2026-10-29T01:12:35Z
+Ameiurus nebulosus,success,5195,5.44,NA,2026-10-29T01:18:02Z
+Amia calva,success,3259,4.1,NA,2026-10-29T01:22:08Z
+Ampullaceana balthica,success,3390,6.9,NA,2026-10-29T01:29:02Z
+Anguilla anguilla,success,1370,46.16,NA,2026-10-29T02:15:12Z
+Anguilla australis,success,1853,3.49,NA,2026-10-29T02:18:41Z
+Anguilla rostrata,success,510,3.35,NA,2026-10-29T02:22:02Z
+Apeltes quadracus,success,672,7.11,NA,2026-10-29T02:29:08Z
+Aphredoderus sayanus,success,3844,18.88,NA,2026-10-29T02:48:01Z
+Apistogramma,success,3045,20.69,NA,2026-10-29T03:08:43Z
+Aplodinotus grunniens,success,4384,20.19,NA,2026-10-29T03:28:54Z
+Arum italicum,success,3833,4.26,NA,2026-10-29T03:33:10Z
+Asellus aquaticus,success,3138,6.32,NA,2026-10-29T03:39:29Z
+Astacus astacus,success,2621,16.9,NA,2026-10-29T03:56:23Z
+Astyanax mexicanus,success,2669,30.02,NA,2026-10-29T04:26:24Z
+Atherina boyeri,success,959,14.79,NA,2026-10-29T04:41:11Z
+Atractosteus spatula,success,2446,16.31,NA,2026-10-29T04:57:30Z
+Azolla filiculoides,success,3254,43.22,NA,2026-10-29T05:40:43Z
+Baldellia ranunculoides,success,1101,19.12,NA,2026-10-29T05:59:51Z
+Ballerus ballerus,success,641,3.3,NA,2026-10-29T06:03:08Z
+Barbatula barbatula,success,1230,7.93,NA,2026-10-29T06:11:04Z
+Barbus barbus,success,1114,5.9,NA,2026-10-29T06:16:59Z
+Bithynia tentaculata,success,2786,67.66,NA,2026-10-29T07:24:38Z
+Blicca bjoerkna,success,1665,169.22,NA,2026-10-29T10:13:51Z
+Alisma plantago-aquatica,success,3268,6.59,NA,2026-10-29T10:41:22Z
+Cabomba caroliniana,success,4005,23.85,NA,2026-10-29T11:05:13Z
+Callitriche stagnalis,success,4112,7.12,NA,2026-10-29T11:12:20Z
+Campostoma anomalum,success,3976,125.08,NA,2026-10-29T13:17:24Z
+Campostoma oligolepis,success,4289,5.6,NA,2026-10-29T13:23:01Z
+Caquetaia kraussii,success,555,3.91,NA,2026-10-29T13:26:56Z
+Carassius auratus,success,3870,8.59,NA,2026-10-29T13:35:31Z
+Carassius carassius,success,2331,6.45,NA,2026-10-29T13:41:58Z
+Carassius gibelio,success,2943,7.9,NA,2026-10-29T13:49:52Z
+Carpiodes carpio,success,1948,6.85,NA,2026-10-29T13:56:45Z
+Carpiodes cyprinus,success,3217,155.25,NA,2026-10-29T16:32:00Z
+Carychium minimum,success,2070,85.95,NA,2026-10-29T17:57:57Z
+Catostomus catostomus,success,2737,6.12,NA,2026-10-29T18:04:04Z
+Catostomus commersonii,success,4554,7.65,NA,2026-10-29T18:11:43Z
+Ceratophyllum demersum,success,3269,7.91,NA,2026-10-29T18:19:38Z
+Ceratophyllum submersum,success,3177,36.19,NA,2026-10-29T18:56:32Z
+Channa argus,success,3977,149.25,NA,2026-10-29T21:25:47Z
+Chelicorophium curvispinum,success,1652,4.56,NA,2026-10-29T21:30:20Z
+Chelon labrosus,success,1433,4.73,NA,2026-10-29T21:35:04Z
+Chelon ramada,success,532,2.89,NA,2026-10-29T21:37:58Z
+Cherax destructor,success,2050,3.73,NA,2026-10-29T21:41:41Z
+Chondrostoma nasus,success,638,3.36,NA,2026-10-29T21:45:02Z
+Clarias gariepinus,success,5078,27.72,NA,2026-10-29T22:12:45Z
+Clinostomus funduloides,success,4255,3.61,NA,2026-10-29T22:16:22Z
+Cobitis taenia,success,1261,3.37,NA,2026-10-29T22:19:44Z
+Coptodon zillii,success,2327,3.83,NA,2026-10-29T22:23:34Z
+Corbicula fluminea,success,3614,15.42,NA,2026-10-29T22:38:59Z
+Coregonus,success,807,3.82,NA,2026-10-29T22:42:48Z
+Coregonus albula,success,374,49.59,NA,2026-10-29T23:32:23Z
+Coregonus artedi,success,3117,113.87,NA,2026-10-30T01:26:15Z
+Coregonus clupeaformis,success,3458,302.74,NA,2026-10-30T06:36:11Z
+Coregonus lavaretus,success,523,132.57,NA,2026-10-30T08:48:46Z
+Coregonus maraena,success,214,4.59,NA,2026-10-30T08:53:21Z
+Cottus asper,success,1964,6.26,NA,2026-10-30T08:59:37Z
+Cottus bairdii,success,4304,7.57,NA,2026-10-30T09:07:11Z
+Crangonyx pseudogracilis,success,2569,5.14,NA,2026-10-30T09:13:00Z
+Ctenopharyngodon idella,success,4317,8.11,NA,2026-10-30T09:21:47Z
+Culaea inconstans,success,4076,6.67,NA,2026-10-30T09:29:06Z
+Cyprinella lutrensis,success,3593,5.99,NA,2026-10-30T09:35:43Z
+Cyprinella spiloptera,success,4124,6.17,NA,2026-10-30T09:42:33Z
+Cyprinella venusta,success,3247,5.19,NA,2026-10-30T09:48:25Z
+Cyprinodon variegatus,success,2061,4.99,NA,2026-10-30T09:54:02Z
+Cyprinus carpio,success,7474,274.98,NA,2026-10-30T14:29:42Z
+Cyprinus rubrofuscus,success,4527,8.45,NA,2026-10-30T14:38:49Z
+Dicentrarchus labrax,success,869,4.96,NA,2026-10-30T14:44:29Z
+Dorosoma cepedianum,success,4760,6.36,NA,2026-10-30T14:51:28Z
+Dorosoma petenense,success,2403,5.86,NA,2026-10-30T15:13:01Z
+Dreissena bugensis,success,3556,42.01,NA,2026-10-30T15:55:39Z
+Dreissena polymorpha,success,7695,217.35,NA,2026-10-30T20:03:44Z
+Elodea densa,success,3773,105.06,NA,2026-10-30T21:49:26Z
+Elodea nuttallii,success,3644,4.48,NA,2026-10-30T21:54:29Z
+Enneacanthus gloriosus,success,3786,3.49,NA,2026-10-30T21:58:30Z
+Erimyzon sucetta,success,2293,3.79,NA,2026-10-30T22:02:51Z
+Eriocheir sinensis,success,2388,3.39,NA,2026-10-30T22:29:48Z
+Esox americanus,success,3795,4.3,NA,2026-10-30T22:34:44Z
+Esox lucius,success,3422,7.22,NA,2026-10-30T22:42:35Z
+Esox masquinongy,success,1409,4.95,NA,2026-10-30T22:48:04Z
+Esox niger,success,3243,8.27,NA,2026-10-30T22:56:53Z
+Etheostoma blennioides,success,4128,5.28,NA,2026-10-30T23:02:43Z
+Etheostoma caeruleum,success,4649,9.06,NA,2026-10-30T23:27:24Z
+Etheostoma nigrum,success,3899,24.2,NA,2026-10-30T23:52:10Z
+Etheostoma olmstedi,success,2894,121.52,NA,2026-10-31T02:10:38Z
+Etheostoma zonale,success,4087,96.06,NA,2026-10-31T04:17:27Z
+Euglesa casertana,success,2785,203.91,NA,2026-10-31T08:12:04Z
+Euglesa henslowana,success,2416,107.77,NA,2026-10-31T10:00:28Z
+Faxonius limosus,success,2961,50.84,NA,2026-10-31T10:51:56Z
+Faxonius rusticus,success,4328,42.27,NA,2026-10-31T12:04:59Z
+Faxonius virilis,success,3978,7.63,NA,2026-10-31T12:13:16Z
+Fundulus diaphanus,success,3813,6.42,NA,2026-10-31T12:20:20Z
+Fundulus heteroclitus,success,2768,4.9,NA,2026-10-31T12:25:54Z
+Fundulus notatus,success,3857,5.74,NA,2026-10-31T12:32:16Z
+Fundulus zebrinus,success,674,4.23,NA,2026-10-31T12:37:11Z
+Galba truncatula,success,587,1557.24,NA,2026-11-01T14:35:04Z
+Gambusia affinis,success,8183,5.62,NA,2026-11-01T14:41:14Z
+Gambusia holbrooki,success,883,3.31,NA,2026-11-01T14:45:06Z
+Gammarus lacustris,success,557,3.27,NA,2026-11-01T14:48:54Z
+Gammarus pulex,success,634,3.53,NA,2026-11-01T14:53:01Z
+Gammarus roeselii,success,378,2.89,NA,2026-11-01T14:56:27Z
+Gasterosteus aculeatus,success,611,3.57,NA,2026-11-01T15:00:35Z
+Geophagus brasiliensis,success,644,2.49,NA,2026-11-01T15:03:37Z
+Gobio gobio,success,323,2.79,NA,2026-11-01T15:06:57Z
+Gobio lozanoi,success,364,2.62,NA,2026-11-01T15:10:06Z
+Gymnocephalus cernua,success,669,3.36,NA,2026-11-01T15:14:00Z
+Gyraulus parvus,success,681,3.87,NA,2026-11-01T15:18:25Z
+Hemibarbus longirostris,success,714,2.51,NA,2026-11-01T15:21:28Z
+Hemiculter leucisculus,success,843,3.38,NA,2026-11-01T15:25:24Z
+Herichthys cyanoguttatus,success,944,2.81,NA,2026-11-01T15:28:45Z
+Hoplias malabaricus,success,688,2.84,NA,2026-11-01T15:32:08Z
+Hybognathus placitus,success,271,2.58,NA,2026-11-01T15:35:15Z
+Hydrilla verticillata,success,948,4.2,NA,2026-11-01T15:40:00Z
+Hydrocharis morsus-ranae,success,752,3.39,NA,2026-11-01T15:43:56Z
+Hypentelium nigricans,success,965,3.33,NA,2026-11-01T15:47:49Z
+Hypophthalmichthys molitrix,success,7800,4.98,NA,2026-11-01T15:53:21Z
+Hypostomus,success,670,2.93,NA,2026-11-01T15:56:50Z
+Ictalurus furcatus,success,915,3.19,NA,2026-11-01T16:00:34Z
+Ictalurus punctatus,success,960,4.08,NA,2026-11-01T16:05:14Z
+Ictiobus bubalus,success,972,3.41,NA,2026-11-01T16:09:11Z
+Labidesthes sicculus,success,933,3.6,NA,2026-11-01T16:13:20Z
+Lagarosiphon major,success,850,3.5,NA,2026-11-01T16:17:23Z
+Lates calcarifer,success,312,2.59,NA,2026-11-01T16:20:31Z
+Lemna gibba,success,782,3.75,NA,2026-11-01T16:24:50Z
+Lemna minor,success,889,4.3,NA,2026-11-01T16:29:41Z
+Lemna minuta,success,826,3.73,NA,2026-11-01T16:33:58Z
+Lemna turionifera,success,876,3.76,NA,2026-11-01T16:38:17Z
+Lepisosteus oculatus,success,914,3.09,NA,2026-11-01T16:41:56Z
+Lepisosteus platyrhincus,success,931,2.37,NA,2026-11-01T16:44:51Z
+Lepomis auritus,success,991,3.55,NA,2026-11-01T16:48:57Z
+Lepomis cyanellus,success,910,3.74,NA,2026-11-01T16:53:14Z
+Lepomis gibbosus,success,910,3.87,NA,2026-11-01T16:57:40Z
+Lepomis gulosus,success,969,3.49,NA,2026-11-01T17:01:42Z
+Lepomis humilis,success,952,3.5,NA,2026-11-01T17:05:45Z
+Lepomis macrochirus,success,969,3.78,NA,2026-11-01T17:10:05Z
+Lepomis marginatus,success,964,2.76,NA,2026-11-01T17:13:24Z
+Lepomis megalotis,success,974,3.01,NA,2026-11-01T17:16:57Z
+Lepomis microlophus,success,972,3.56,NA,2026-11-01T17:21:04Z
+Lepomis miniatus,success,933,2.78,NA,2026-11-01T17:24:23Z
+Lepomis punctatus,success,979,2.57,NA,2026-11-01T17:27:30Z
+Leucaspius delineatus,success,549,3.02,NA,2026-11-01T17:31:04Z
+Leuciscus aspius,success,623,3.27,NA,2026-11-01T17:34:53Z
+Leuciscus idus,success,606,3.27,NA,2026-11-01T17:38:42Z
+Leuciscus leuciscus,success,545,3.31,NA,2026-11-01T17:42:33Z
+Lota lota,success,816,3.76,NA,2026-11-01T17:46:51Z
+Lucania parva,success,489,2.85,NA,2026-11-01T17:50:14Z
+Luciobarbus graellsii,success,194,2.39,NA,2026-11-01T17:53:10Z
+Luronium natans,success,338,2.89,NA,2026-11-01T17:56:37Z
+Lutjanus argentimaculatus,success,273,3.24,NA,2026-11-01T18:00:24Z
+Luxilus chrysocephalus,success,946,4.74,NA,2026-11-01T18:05:47Z
+Luxilus cornutus,success,914,5.25,NA,2026-11-01T18:11:40Z
+Lymnaea stagnalis,success,752,5.43,NA,2026-11-01T18:17:42Z
+Lysichiton americanus,success,825,4.66,NA,2026-11-01T18:22:58Z
+Maccullochella peelii,success,198,3.54,NA,2026-11-01T18:27:07Z
+Macquaria ambigua,success,185,3.36,NA,2026-11-01T18:31:05Z
+Macquaria novemaculeata,success,155,3.43,NA,2026-11-01T18:35:08Z
+Magallana gigas,success,507,4.41,NA,2026-11-01T18:40:09Z
+Marsilea drummondii,success,719,3.89,NA,2026-11-01T18:44:39Z
+Marsilea quadrifolia,success,745,5.46,NA,2026-11-01T18:50:43Z
+Mayaheros urophthalmus,success,844,3.13,NA,2026-11-01T18:54:27Z
+Melanoides tuberculata,success,794,5.66,NA,2026-11-01T19:00:43Z
+Melanotaenia splendida,success,310,3.68,NA,2026-11-01T19:05:00Z
+Menidia beryllina,success,666,4.46,NA,2026-11-01T19:10:05Z
+Micropterus dolomieu,success,984,5.96,NA,2026-11-01T19:16:39Z
+Micropterus punctulatus,success,981,4.74,NA,2026-11-01T19:22:00Z
+Micropterus salmoides,success,6109,7.53,NA,2026-11-01T19:30:08Z
+Minytrema melanops,success,846,4.65,NA,2026-11-01T19:35:24Z
+Misgurnus anguillicaudatus,success,891,5.72,NA,2026-11-01T19:41:43Z
+Misgurnus fossilis,success,311,4.03,NA,2026-11-01T19:46:22Z
+Misgurnus mizolepis,success,545,3.81,NA,2026-11-01T19:50:47Z
+Morone americana,success,511,4.74,NA,2026-11-01T19:56:08Z
+Morone chrysops,success,891,4.99,NA,2026-11-01T20:01:44Z
+Morone saxatilis,success,209,4.59,NA,2026-11-01T20:06:56Z
+Moxostoma erythrurum,success,952,4.82,NA,2026-11-01T20:12:22Z
+Moxostoma macrolepidotum,success,954,5.04,NA,2026-11-01T20:18:00Z
+Mugil cephalus,success,527,4.47,NA,2026-11-01T20:23:05Z
+Mugil curema,success,152,3.15,NA,2026-11-01T20:26:52Z
+Myriophyllum aquaticum,success,937,5.59,NA,2026-11-01T20:33:04Z
+Myriophyllum spicatum,success,806,4.47,NA,2026-11-01T20:38:05Z
+Myriophyllum verticillatum,success,698,3.71,NA,2026-11-01T20:42:20Z
+Najas flexilis,success,881,4,NA,2026-11-01T20:46:53Z
+Najas marina,success,488,3.62,NA,2026-11-01T20:51:04Z
+Najas minor,success,908,3.77,NA,2026-11-01T20:55:23Z
+Nelumbo nucifera,success,929,3.98,NA,2026-11-01T20:59:54Z
+Neogobius fluviatilis,success,621,2.88,NA,2026-11-01T21:03:20Z
+Neogobius melanostomus,success,4871,3.96,NA,2026-11-01T21:07:50Z
+Nipponocypris temminckii,success,683,2.76,NA,2026-11-01T21:11:07Z
+Nocomis biguttatus,success,972,3.22,NA,2026-11-01T21:14:53Z
+Nocomis leptocephalus,success,957,2.84,NA,2026-11-01T21:18:16Z
+Nocomis micropogon,success,943,3.16,NA,2026-11-01T21:21:58Z
+Notemigonus crysoleucas,success,948,4.49,NA,2026-11-01T21:27:01Z
+Notropis atherinoides,success,941,3.71,NA,2026-11-01T21:31:16Z
+Notropis boops,success,603,2.71,NA,2026-11-01T21:34:31Z
+Notropis buccatus,success,898,2.94,NA,2026-11-01T21:38:00Z
+Notropis dorsalis,success,813,3.24,NA,2026-11-01T21:41:46Z
+Notropis hudsonius,success,771,3.4,NA,2026-11-01T21:45:43Z
+Notropis rubellus,success,915,3.26,NA,2026-11-01T21:49:31Z
+Notropis stramineus,success,692,4.84,NA,2026-11-01T21:54:54Z
+Notropis texanus,success,684,4.35,NA,2026-11-01T21:59:52Z
+Notropis volucellus,success,704,5.05,NA,2026-11-01T22:05:32Z
+Noturus flavus,success,961,4.82,NA,2026-11-01T22:10:58Z
+Noturus gyrinus,success,902,5.54,NA,2026-11-01T22:17:06Z
+Nuphar advena,success,964,5.03,NA,2026-11-01T22:22:45Z
+Nuphar lutea,success,566,5.08,NA,2026-11-01T22:28:27Z
+Nuphar pumila,success,811,5.23,NA,2026-11-01T22:34:17Z
+Nymphaea,success,879,5.6,NA,2026-11-01T22:40:30Z
+Nymphaea alba,success,687,5.46,NA,2026-11-01T22:46:34Z
+Nymphaea candida,success,891,4.8,NA,2026-11-01T22:51:59Z
+Nymphaea marliacea,success,649,3.61,NA,2026-11-01T22:56:12Z
+Nymphaea nouchali,success,854,4.47,NA,2026-11-01T23:01:16Z
+Nymphaea odorata,success,935,5.57,NA,2026-11-01T23:07:28Z
+Nymphoides indica,success,895,4.62,NA,2026-11-01T23:12:42Z
+Nymphoides peltata,success,593,5.3,NA,2026-11-01T23:18:36Z
+Oncorhynchus clarkii,success,870,4.49,NA,2026-11-01T23:23:43Z
+Oncorhynchus gorbuscha,success,738,4.31,NA,2026-11-02 09:30:33.93806
+Oncorhynchus keta,success,728,4.26,NA,2026-11-02 09:35:26.655037
+Oncorhynchus kisutch,success,845,5.12,NA,2026-11-02 09:41:09.665756
+Oncorhynchus mykiss,success,929,6.51,NA,2026-11-02 09:48:16.361287
+Oncorhynchus nerka,success,339,4.16,NA,2026-11-02 09:53:02.16262
+Oncorhynchus tshawytscha,success,731,5.6,NA,2026-11-02 09:59:14.333688
+Oreochromis mossambicus,success,679,4.26,NA,2026-11-02 10:04:06.292774
+Oreochromis niloticus,success,3019,5.91,NA,2026-11-02 10:10:38.234854
+Oryzias sinensis,success,590,4.48,NA,2026-11-02 10:15:43.508768
+Osmerus eperlanus,success,65,3.21,NA,2026-11-02 10:19:32.175256
+Osmerus mordax,success,927,4.28,NA,2026-11-02 10:24:25.614205
+Pachychilon pictum,success,70,3.07,NA,2026-11-02 10:28:06.227901
+Pacifastacus leniusculus,success,8497,7.81,NA,2026-11-02 10:36:31.043286
+Perca flavescens,success,980,5.92,NA,2026-11-02 10:43:02.53147
+Perca fluviatilis,success,805,5.81,NA,2026-11-02 10:49:27.225168
+Percina caprodes,success,956,5.49,NA,2026-11-02 10:55:32.750627
+Percina maculata,success,942,4.91,NA,2026-11-02 11:01:03.3688
+Percina nigrofasciata,success,882,3.9,NA,2026-11-02 11:05:33.559518
+Percopsis omiscomaycus,success,889,4.71,NA,2026-11-02 11:10:52.568522
+Peregriana labiata,success,525,5.04,NA,2026-11-02 11:16:31.081813
+Petromyzon marinus,success,515,4.9,NA,2026-11-02 11:22:01.225115
+Phenacobius mirabilis,success,827,4.52,NA,2026-11-02 11:27:09.099249
+Phoxinus phoxinus,success,794,5.09,NA,2026-11-02 11:32:50.762903
+Physa fontinalis,success,592,4.71,NA,2026-11-02 11:38:09.222084
+Physella acuta,success,806,5.63,NA,2026-11-02 11:44:23.318802
+Physella gyrina,success,605,5.77,NA,2026-11-02 11:50:45.675932
+Pimephales notatus,success,981,5.36,NA,2026-11-02 11:56:43.169127
+Pimephales promelas,success,838,5.79,NA,2026-11-02 12:03:06.667273
+Pimephales vigilax,success,896,4.91,NA,2026-11-02 12:08:37.646444
+Pisidium amnicum,success,538,5.13,NA,2026-11-02 12:14:22.485046
+Pistia stratiotes,success,919,4.99,NA,2026-11-02 12:19:57.835054
+Planorbarius corneus,success,776,5.2,NA,2026-11-02 12:25:45.827944
+Planorbella,success,952,6.73,NA,2026-11-02 12:33:05.624513
+Planorbella trivolvis,success,948,7.11,NA,2026-11-02 12:40:47.847161
+Planorbis carinatus,success,589,4.89,NA,2026-11-02 12:46:17.44403
+Platichthys flesus,success,131,3.64,NA,2026-11-02 12:50:31.695038
+Poecilia latipinna,success,743,4.14,NA,2026-11-02 12:55:16.200705
+Poecilia mexicana,success,491,4.06,NA,2026-11-02 12:59:55.760841
+Poecilia reticulata,success,808,5.43,NA,2026-11-02 13:05:57.81728
+Pomacea maculata,success,933,3.81,NA,2026-11-02 13:10:22.449781
+Pomoxis annularis,success,975,5.23,NA,2026-11-02 13:16:11.979612
+Pomoxis nigromaculatus,success,932,6.17,NA,2026-11-02 13:22:58.097689
+Pontederia crassipes,success,903,5.05,NA,2026-11-02 13:28:36.986032
+Ponticola kessleri,success,209,3.49,NA,2026-11-02 13:32:42.025272
+Potamogeton berchtoldii,success,724,5.27,NA,2026-11-02 13:38:34.27426
+Potamogeton crispus,success,901,6.63,NA,2026-11-02 13:45:48.108055
+Potamogeton lucens,success,622,5.05,NA,2026-11-02 13:51:27.393099
+Potamogeton nodosus,success,801,6.61,NA,2026-11-02 13:58:40.266054
+Potamogeton perfoliatus,success,773,5.67,NA,2026-11-02 14:04:56.826872
+Potamogeton polygonifolius,success,582,4.78,NA,2026-11-02 14:10:19.88419
+Potamogeton praelongus,success,759,5.42,NA,2026-11-02 14:16:20.776495
+Potamogeton pusillus,success,478,5.57,NA,2026-11-02 14:22:31.041719
+Potamogeton trichoides,success,631,5.44,NA,2026-11-02 14:28:33.168252
+Potamopyrgus antipodarum,success,622,5.37,NA,2026-11-02 14:34:31.520312
+Proasellus coxalis,success,360,4.74,NA,2026-11-02 14:39:51.421707
+Proasellus meridianus,success,600,4.48,NA,2026-11-02 14:44:56.037916
+Procambarus acutus,success,596,5.22,NA,2026-11-02 14:50:44.992479
+Procambarus clarkii,success,5868,7.72,NA,2026-11-02 14:59:04.349719
+Proterorhinus semilunaris,success,527,4.47,NA,2026-11-02 15:04:08.283992
+Pseudogobio esocinus,success,909,4.05,NA,2026-11-02 15:08:47.549594
+Pseudorasbora parva,success,718,4.96,NA,2026-11-02 15:14:21.026247
+Pterygoplichthys,success,950,249.01,NA,2026-11-02 19:23:57.853341
+Pungitius pungitius,success,491,2.92,NA,2026-11-02 19:27:26.422416
+Pungtungia herzi,success,915,2.64,NA,2026-11-02 19:30:37.661684
+Pyganodon grandis,success,979,3.82,NA,2026-11-02 19:34:59.324936
+Pylodictis olivaris,success,986,3.77,NA,2026-11-02 19:39:19.750108
+Radix auricularia,success,868,4.18,NA,2026-11-02 19:44:03.937493
+Ranunculus aquatilis,success,593,3.38,NA,2026-11-02 19:47:58.416691
+Rhamdia quelen,success,671,3.25,NA,2026-11-02 19:51:44.856194
+Rhinichthys atratulus,success,957,3.3,NA,2026-11-02 19:55:34.597203
+Rhinichthys cataractae,success,932,3.74,NA,2026-11-02 19:59:51.103173
+Rhinichthys osculus,success,862,3.27,NA,2026-11-02 20:03:38.519572
+Rhinogobius brunneus,success,852,2.68,NA,2026-11-02 20:06:50.588617
+Rhithropanopeus harrisii,success,364,2.88,NA,2026-11-02 20:10:14.848041
+Rhodeus amarus,success,504,3.37,NA,2026-11-02 20:14:08.472184
+Rhodeus ocellatus,success,809,3.39,NA,2026-11-02 20:18:03.114573
+Riccia fluitans,success,913,4.11,NA,2026-11-02 20:22:40.984843
+Ricciocarpos natans,success,885,4.55,NA,2026-11-02 20:27:45.594312
+Rutilus rutilus,success,813,3.65,NA,2026-11-02 20:31:55.296711
+Sagittaria lancifolia,success,936,2.51,NA,2026-11-02 20:34:56.581026
+Sagittaria latifolia,success,980,4.18,NA,2026-11-02 20:39:38.408966
+Sagittaria platyphylla,success,972,3.43,NA,2026-11-02 20:43:35.525869
+Sagittaria sagittifolia,success,633,2.96,NA,2026-11-02 20:47:04.517105
+Salmo salar,success,144,2.74,NA,2026-11-02 20:50:20.334876
+Salmo trutta,success,770,3.77,NA,2026-11-02 20:54:37.519184
+Salvelinus alpinus,success,161,2.44,NA,2026-11-02 20:57:35.387756
+Salvelinus fontinalis,success,943,3.63,NA,2026-11-02 21:01:44.429779
+Salvelinus namaycush,success,959,3.41,NA,2026-11-02 21:05:40.361708
+Salvinia minima,success,957,2.92,NA,2026-11-02 21:09:07.18049
+Salvinia molesta,success,679,3.08,NA,2026-11-02 21:12:43.297054
+Salvinia natans,success,968,3.32,NA,2026-11-02 21:16:33.772649
+Sander lucioperca,success,647,3.74,NA,2026-11-02 21:20:49.134752
+Sander vitreus,success,942,3.83,NA,2026-11-02 21:25:09.967886
+Scardinius erythrophthalmus,success,750,3.93,NA,2026-11-02 21:29:39.662369
+Semotilus atromaculatus,success,940,3.91,NA,2026-11-02 21:34:08.177583
+Semotilus corporalis,success,982,3.48,NA,2026-11-02 21:38:08.54561
+Silurus glanis,success,769,3.76,NA,2026-11-02 21:42:25.300577
+Sphaerium corneum,success,686,3.32,NA,2026-11-02 21:46:15.849515
+Spirodela polyrhiza,success,927,4.14,NA,2026-11-02 21:50:55.5897
+Squalidus gracilis,success,857,2.6,NA,2026-11-02 21:54:02.584539
+Squalius cephalus,success,894,3.44,NA,2026-11-02 21:57:59.8982
+Stratiotes aloides,success,492,3.56,NA,2026-11-02 22:02:04.465994
+Strongylura marina,success,414,2.93,NA,2026-11-02 22:05:35.546201
+Stuckenia filiformis,success,317,3.49,NA,2026-11-02 22:09:38.502704
+Stuckenia pectinata,success,697,4.18,NA,2026-11-02 22:14:22.027234
+Terapon jarbua,success,399,2.59,NA,2026-11-02 22:17:29.726766
+Terapon theraps,success,101,2.26,NA,2026-11-02 22:20:17.044452
+Thalia geniculata,success,947,2.67,NA,2026-11-02 22:23:29.215835
+Theodoxus fluviatilis,success,585,3.43,NA,2026-11-02 22:27:26.972783
+Thymallus thymallus,success,731,3.33,NA,2026-11-02 22:31:18.937298
+Tinca tinca,success,596,3.6,NA,2026-11-02 22:35:27.340213
+Trapa natans,success,944,3.98,NA,2026-11-02 22:39:58.387832
+Trichopodus pectoralis,success,257,2.33,NA,2026-11-02 22:42:50.587263
+Triglochin striata,success,540,2.9,NA,2026-11-02 22:46:16.021232
+Umbra limi,success,976,3.32,NA,2026-11-02 22:50:07.848589
+Umbra pygmaea,success,640,2.57,NA,2026-11-02 22:53:14.115668
+Vallisneria spiralis,success,504,3.37,NA,2026-11-02 22:57:08.745877
+Valvata piscinalis,success,551,3.55,NA,2026-11-02 23:01:13.046553
+Vimba vimba,success,311,2.83,NA,2026-11-02 23:04:34.963587
+Viviparus,success,709,3.58,NA,2026-11-02 23:08:41.929543
+Viviparus viviparus,success,748,3.21,NA,2026-11-02 23:12:26.884004
+Wolffia arrhiza,success,645,3.3,NA,2026-11-02 23:16:16.345085
+Xiphophorus hellerii,success,711,2.84,NA,2026-11-02 23:19:39.346322
+Zacco platypus,success,924,4.57,NA,2026-11-02 23:24:47.286272

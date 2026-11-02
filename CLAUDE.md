@@ -391,6 +391,14 @@ occurrence count comfortably above the marginal-species threshold.
 
   **Lesson for any future checkpointed-retry loop in this project**: dedupe/validate species names for shell- and formula-unsafe characters (parentheses, commas, hyphens) *before* they ever enter a batch target list, not reactively per-pitfall as each one surfaces — would have caught problems 3 and 6 in one pass instead of two separate incidents days apart.
 
+- **Batch SDM run completed 2026-11-02, all 351 target species — real milestone, closes out Section 6 step 3 for the current-conditions model.** Final species (*Zacco platypus*) finished 23:24. Confirmed via unique-species count (not raw row count, after the 103-row retry-loop artifact from the previous entry): 351/351 succeeded, only the 2 historical already-fixed failed-attempt rows remain in `sdm_batch_results.csv` (*Abramis brama*, *Alisma plantago-aquatica* — both succeeded on retry, kept as audit trail of the debugging history, not deleted).
+
+  **Aggregate performance across all 351 species** (`data/derived/sdm_batch_evaluation.csv`): mean validation AUC 0.848 (GLM) / 0.931 (RF) — consistent with the carp prototype's finding that RF outperforms GLM, now confirmed at full scale. Every species scored above 0.73 (worst: *Potamogeton crispus* 0.735), comfortably in the "acceptable-to-good" SDM range; best scores (*Apistogramma* 0.999, *Caquetaia kraussii* 0.998) likely reflect narrow/well-clustered presence data rather than exceptional model skill, worth a sanity check before over-interpreting.
+
+  **Post-run cleanup:** removed a 168MB stale leftover biomod2 folder on the external drive from the 103 failed retries of the excluded *Oncorhynchus clarkii lewisi* entry, and 7,399 macOS AppleDouble (`._*`) shadow files accumulated across the output tree (cosmetic exFAT clutter, not data) — final `outputs/sdm_all/` is exactly 351 directories, 351 result rasters, 11GB total, no stray files. `caffeinate` (tied to the driver process's PID since 2026-11-01) auto-exited cleanly when the driver finished, confirmed nothing left running. `sdm_batch_results.csv`/`sdm_batch_evaluation.csv`/`sdm_batch_variable_importance.csv` moved from gitignored (to avoid a misleading mid-run snapshot) to tracked, as the final authoritative result.
+
+  **Not yet done:** future-scenario (RCP2.6/RCP4.5) projections still aren't wired into any model — this batch is current-conditions only; the 11-variable predictor list is still not formally confirmed with the user; no decision yet on a richer algorithm ensemble vs. keeping GLM+RF. The actual research-question steps (Section 6 steps 4-8: compounding-risk stacking metric, null-model test, real-co-occurrence validation, biodiversity overlay) have not been started — this run only produces the per-species input layer they all depend on.
+
 ---
 
 ## 11. Immediate next actions
