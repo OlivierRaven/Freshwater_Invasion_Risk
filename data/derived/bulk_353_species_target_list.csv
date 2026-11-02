@@ -226,7 +226,6 @@ usageKey,species_requested,taxon_group
 5341503,Nymphoides indica,Plant (strict freshwater habitat tag only)
 8810827,Nymphoides peltata,Plant (strict freshwater habitat tag only)
 5711980,Oncorhynchus clarkii,Fish
-5711983,"Oncorhynchus clarkii lewisi (Girard, 1856)",Fish
 5204037,Oncorhynchus gorbuscha,Fish
 5204014,Oncorhynchus keta,Fish
 5204034,Oncorhynchus kisutch,Fish
@@ -311,7 +310,6 @@ usageKey,species_requested,taxon_group
 5329007,Sagittaria platyphylla,Plant (strict freshwater habitat tag only)
 5328882,Sagittaria sagittifolia,Plant (strict freshwater habitat tag only)
 7595433,Salmo salar,Fish
-6169634,"Salmo salar sebago Girard, 1853",Fish
 8215487,Salmo trutta,Fish
 4284021,Salvelinus alpinus,Fish
 2351271,Salvelinus fontinalis,Fish

@@ -138,7 +138,27 @@ species_done <- if (file.exists(sdm_results_path)) {
   read_csv(sdm_results_path, show_col_types = FALSE) |> filter(status == "success") |> pull(species)
 } else character(0)
 
-species_to_run <- setdiff(bulk_target_species$species_requested, species_done)
+# Skip species that have already failed 2+ times, not just ones that
+# succeeded. Found 2026-11-02: a permanently-failing species
+# ("Oncorhynchus clarkii lewisi (Girard, 1856)", malformed name --
+# analysis.qmd Section 3a) got retried 103 times in a row by the driver
+# loop, because with SDM_BATCH_LIMIT=1 the script always picks the FIRST
+# not-yet-succeeded species in list order every invocation -- one
+# permanently-broken species blocks the entire rest of the queue
+# indefinitely, silently burning hours with zero progress. A real species-
+# name bug should still be fixed at the source (as that one was), but this
+# is the generic safety net so any future one degrades to "one species
+# skipped, logged, batch continues" instead of an infinite stall.
+species_failed_repeatedly <- if (file.exists(sdm_results_path)) {
+  read_csv(sdm_results_path, show_col_types = FALSE) |>
+    filter(status == "failed") |> count(species) |> filter(n >= 2) |> pull(species)
+} else character(0)
+if (length(species_failed_repeatedly) > 0) {
+  message("Skipping species that failed 2+ times (fix and re-run manually): ",
+          paste(species_failed_repeatedly, collapse = ", "))
+}
+
+species_to_run <- setdiff(bulk_target_species$species_requested, c(species_done, species_failed_repeatedly))
 message(sprintf("%d species already done, %d remaining", length(species_done), length(species_to_run)))
 
 # Cap how many species this one R process fits before exiting (restarted by
