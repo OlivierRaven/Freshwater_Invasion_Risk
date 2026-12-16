@@ -1,0 +1,689 @@
+species_requested,taxon_group,cutoff,regions_pre,regions_new_raw,regions_new_min2,regions_new_eff50,regions_new_eff100,regions_new_eff500,regions_new_unsampled
+Abramis brama,Fish,2015,259,112,69,22,12,3,96
+Abramis brama,Fish,2018,270,101,58,18,11,1,86
+Acipenser fulvescens,Fish,2015,21,5,2,2,2,2,1
+Acipenser fulvescens,Fish,2018,22,4,1,1,1,1,1
+Acipenser transmontanus,Fish,2015,10,3,0,0,0,0,0
+Acipenser transmontanus,Fish,2018,10,3,0,0,0,0,0
+Alburnoides bipunctatus,Fish,2015,167,33,13,6,5,2,24
+Alburnoides bipunctatus,Fish,2018,171,29,10,4,3,1,22
+Alburnus alburnus,Fish,2015,312,116,81,17,9,5,102
+Alburnus alburnus,Fish,2018,331,97,64,13,8,3,85
+Alisma gramineum,Plant (strict freshwater habitat tag only),2015,202,27,13,7,5,2,15
+Alisma gramineum,Plant (strict freshwater habitat tag only),2018,209,20,9,5,5,2,10
+Alisma lanceolatum,Plant (strict freshwater habitat tag only),2015,275,86,39,25,18,7,58
+Alisma lanceolatum,Plant (strict freshwater habitat tag only),2018,287,74,30,20,12,5,51
+Alisma plantago-aquatica,Plant (strict freshwater habitat tag only),2015,607,121,67,5,1,0,118
+Alisma plantago-aquatica,Plant (strict freshwater habitat tag only),2018,626,102,53,5,1,0,101
+Alosa aestivalis,Fish,2015,24,2,2,2,2,2,0
+Alosa aestivalis,Fish,2018,24,2,2,2,2,2,0
+Alosa pseudoharengus,Fish,2015,36,1,1,1,1,1,0
+Alosa pseudoharengus,Fish,2018,36,1,1,1,1,1,0
+Alosa sapidissima,Fish,2015,28,1,1,1,1,1,0
+Alosa sapidissima,Fish,2018,28,1,1,1,1,1,0
+Ambloplites rupestris,Fish,2015,55,2,1,1,1,1,1
+Ambloplites rupestris,Fish,2018,55,2,1,1,1,1,1
+Ameiurus melas,Fish,2015,161,80,45,16,12,3,58
+Ameiurus melas,Fish,2018,168,73,40,15,10,4,53
+Ameiurus natalis,Fish,2015,58,1,1,1,1,1,0
+Ameiurus natalis,Fish,2018,58,1,1,1,1,1,0
+Ameiurus nebulosus,Fish,2015,165,67,41,24,18,9,38
+Ameiurus nebulosus,Fish,2018,177,55,30,19,12,5,33
+Amia calva,Fish,2015,33,1,1,1,1,1,0
+Amia calva,Fish,2018,33,1,1,1,1,1,0
+Ampullaceana balthica,Gastropod,2015,278,55,29,3,2,1,53
+Ampullaceana balthica,Gastropod,2018,290,43,18,1,1,0,42
+Anguilla anguilla,Fish,2015,288,78,47,12,7,2,65
+Anguilla anguilla,Fish,2018,302,64,36,10,7,1,52
+Anguilla australis,Fish,2015,29,2,0,0,0,0,2
+Anguilla australis,Fish,2018,29,2,0,0,0,0,2
+Anguilla rostrata,Fish,2015,119,14,3,2,2,1,10
+Anguilla rostrata,Fish,2018,122,11,2,1,1,1,8
+Apeltes quadracus,Fish,2015,18,0,0,0,0,0,0
+Apeltes quadracus,Fish,2018,18,0,0,0,0,0,0
+Aphredoderus sayanus,Fish,2015,26,1,0,0,0,0,0
+Aphredoderus sayanus,Fish,2018,26,1,0,0,0,0,0
+Aplodinotus grunniens,Fish,2015,46,3,3,3,3,3,0
+Aplodinotus grunniens,Fish,2018,46,3,3,3,3,3,0
+Arum italicum,Plant (strict freshwater habitat tag only),2015,234,242,160,68,59,41,161
+Arum italicum,Plant (strict freshwater habitat tag only),2018,259,217,135,52,49,33,146
+Asellus aquaticus,Crayfish/crab (Malacostraca),2015,217,107,73,9,9,3,97
+Asellus aquaticus,Crayfish/crab (Malacostraca),2018,243,81,49,7,5,2,75
+Astacus astacus,Crayfish/crab (Malacostraca),2015,168,85,53,2,0,0,84
+Astacus astacus,Crayfish/crab (Malacostraca),2018,194,59,31,2,1,0,57
+Astyanax mexicanus,Fish,2015,39,4,1,0,0,0,2
+Astyanax mexicanus,Fish,2018,39,4,1,1,0,0,2
+Atherina boyeri,Fish,2015,75,31,10,3,3,2,25
+Atherina boyeri,Fish,2018,77,29,10,3,3,2,25
+Atractosteus spatula,Fish,2015,16,18,3,3,2,2,11
+Atractosteus spatula,Fish,2018,20,14,2,2,2,1,8
+Azolla filiculoides,Plant (strict freshwater habitat tag only),2015,357,146,75,34,28,16,102
+Azolla filiculoides,Plant (strict freshwater habitat tag only),2018,386,117,52,23,19,11,81
+Baldellia ranunculoides,Plant (strict freshwater habitat tag only),2015,131,17,7,5,3,3,7
+Baldellia ranunculoides,Plant (strict freshwater habitat tag only),2018,133,15,6,4,3,3,6
+Ballerus ballerus,Fish,2015,68,13,6,1,1,1,9
+Ballerus ballerus,Fish,2018,71,10,3,1,0,0,7
+Barbatula barbatula,Fish,2015,294,72,47,23,21,15,42
+Barbatula barbatula,Fish,2018,317,49,27,9,7,3,34
+Barbus barbus,Fish,2015,171,44,19,7,3,1,37
+Barbus barbus,Fish,2018,180,35,13,4,2,1,30
+Bithynia tentaculata,Gastropod,2015,236,91,55,10,8,0,80
+Bithynia tentaculata,Gastropod,2018,252,75,41,5,5,1,66
+Blicca bjoerkna,Fish,2015,233,65,40,11,6,2,53
+Blicca bjoerkna,Fish,2018,243,55,30,11,7,1,42
+Cabomba caroliniana,Plant (strict freshwater habitat tag only),2015,123,46,22,14,14,11,26
+Cabomba caroliniana,Plant (strict freshwater habitat tag only),2018,128,41,17,11,11,8,23
+Callitriche stagnalis,Plant (strict freshwater habitat tag only),2015,341,55,17,11,10,6,28
+Callitriche stagnalis,Plant (strict freshwater habitat tag only),2018,348,48,12,9,8,6,23
+Campostoma anomalum,Fish,2015,44,2,1,1,1,1,0
+Campostoma anomalum,Fish,2018,45,1,0,0,0,0,0
+Campostoma oligolepis,Fish,2015,23,0,0,0,0,0,0
+Campostoma oligolepis,Fish,2018,23,0,0,0,0,0,0
+Caquetaia kraussii,Fish,2015,43,1,1,1,1,0,0
+Caquetaia kraussii,Fish,2018,43,1,1,1,1,0,0
+Carassius auratus,Fish,2015,414,198,97,35,33,20,142
+Carassius auratus,Fish,2018,442,170,79,32,29,17,118
+Carassius carassius,Fish,2015,245,64,27,10,6,3,50
+Carassius carassius,Fish,2018,252,57,22,10,5,2,44
+Carassius gibelio,Fish,2015,259,211,142,32,20,10,175
+Carassius gibelio,Fish,2018,292,178,113,27,19,5,144
+Carpiodes carpio,Fish,2015,36,0,0,0,0,0,0
+Carpiodes carpio,Fish,2018,36,0,0,0,0,0,0
+Carpiodes cyprinus,Fish,2015,44,0,0,0,0,0,0
+Carpiodes cyprinus,Fish,2018,44,0,0,0,0,0,0
+Carychium minimum,Gastropod,2015,205,30,16,8,6,4,20
+Carychium minimum,Gastropod,2018,214,21,8,2,2,2,16
+Catostomus catostomus,Fish,2015,42,1,0,0,0,0,1
+Catostomus catostomus,Fish,2018,42,1,0,0,0,0,1
+Catostomus commersonii,Fish,2015,64,0,0,0,0,0,0
+Catostomus commersonii,Fish,2018,64,0,0,0,0,0,0
+Ceratophyllum demersum,Plant (strict freshwater habitat tag only),2015,760,221,107,27,16,4,198
+Ceratophyllum demersum,Plant (strict freshwater habitat tag only),2018,790,191,87,22,13,4,170
+Ceratophyllum submersum,Plant (strict freshwater habitat tag only),2015,218,52,29,23,19,7,26
+Ceratophyllum submersum,Plant (strict freshwater habitat tag only),2018,228,42,22,17,16,5,21
+Channa argus,Fish,2015,84,36,20,6,4,1,25
+Channa argus,Fish,2018,88,32,16,3,3,1,21
+Chelicorophium curvispinum,Crayfish/crab (Malacostraca),2015,46,29,22,7,6,4,20
+Chelicorophium curvispinum,Crayfish/crab (Malacostraca),2018,55,20,15,8,5,1,13
+Chelon labrosus,Fish,2015,84,47,27,8,7,3,35
+Chelon labrosus,Fish,2018,95,36,20,6,5,2,29
+Chelon ramada,Fish,2015,71,40,17,5,4,3,29
+Chelon ramada,Fish,2018,76,35,15,4,4,3,25
+Cherax destructor,Crayfish/crab (Malacostraca),2015,9,4,1,1,1,1,3
+Cherax destructor,Crayfish/crab (Malacostraca),2018,9,4,1,1,1,1,3
+Chondrostoma nasus,Fish,2015,164,26,8,3,3,2,19
+Chondrostoma nasus,Fish,2018,167,23,6,2,1,1,19
+Clarias gariepinus,Fish,2015,312,162,73,9,6,3,150
+Clarias gariepinus,Fish,2018,334,140,60,8,7,3,126
+Clinostomus funduloides,Fish,2015,16,0,0,0,0,0,0
+Clinostomus funduloides,Fish,2018,16,0,0,0,0,0,0
+Cobitis taenia,Fish,2015,181,37,25,10,8,3,26
+Cobitis taenia,Fish,2018,189,29,18,8,6,2,20
+Coptodon zillii,Fish,2015,242,62,34,5,3,1,56
+Coptodon zillii,Fish,2018,248,56,29,4,4,1,46
+Corbicula fluminea,Bivalve,2015,267,204,133,13,10,2,192
+Corbicula fluminea,Bivalve,2018,295,176,108,11,8,2,167
+Coregonus albula,Fish,2015,62,12,9,7,7,6,3
+Coregonus albula,Fish,2018,67,7,4,4,4,4,1
+Coregonus artedi,Fish,2015,20,2,0,0,0,0,0
+Coregonus artedi,Fish,2018,20,2,0,0,0,0,0
+Coregonus clupeaformis,Fish,2015,29,1,0,0,0,0,0
+Coregonus clupeaformis,Fish,2018,29,1,0,0,0,0,0
+Coregonus lavaretus,Fish,2015,81,5,4,4,4,3,0
+Coregonus lavaretus,Fish,2018,83,3,2,2,2,1,0
+Coregonus maraena,Fish,2015,44,6,5,5,5,5,0
+Coregonus maraena,Fish,2018,46,4,3,3,3,3,0
+Cottus asper,Fish,2015,8,0,0,0,0,0,0
+Cottus asper,Fish,2018,8,0,0,0,0,0,0
+Cottus bairdii,Fish,2015,42,0,0,0,0,0,0
+Cottus bairdii,Fish,2018,42,0,0,0,0,0,0
+Crangonyx pseudogracilis,Crayfish/crab (Malacostraca),2015,67,23,11,7,6,4,10
+Crangonyx pseudogracilis,Crayfish/crab (Malacostraca),2018,71,19,10,6,6,4,8
+Ctenopharyngodon idella,Fish,2015,244,159,86,45,38,19,96
+Ctenopharyngodon idella,Fish,2018,261,142,74,41,33,15,85
+Culaea inconstans,Fish,2015,40,2,0,0,0,0,0
+Culaea inconstans,Fish,2018,40,2,0,0,0,0,0
+Cyprinella lutrensis,Fish,2015,46,0,0,0,0,0,0
+Cyprinella lutrensis,Fish,2018,46,0,0,0,0,0,0
+Cyprinella spiloptera,Fish,2015,35,0,0,0,0,0,0
+Cyprinella spiloptera,Fish,2018,35,0,0,0,0,0,0
+Cyprinella venusta,Fish,2015,20,0,0,0,0,0,0
+Cyprinella venusta,Fish,2018,20,0,0,0,0,0,0
+Cyprinodon variegatus,Fish,2015,57,3,1,0,0,0,3
+Cyprinodon variegatus,Fish,2018,59,1,0,0,0,0,1
+Cyprinus carpio,Fish,2015,585,298,167,39,29,8,257
+Cyprinus carpio,Fish,2018,633,250,128,31,21,5,218
+Cyprinus rubrofuscus,Fish,2015,68,485,316,189,179,138,249
+Cyprinus rubrofuscus,Fish,2018,107,446,281,164,155,119,234
+Dicentrarchus labrax,Fish,2015,82,61,46,15,14,10,40
+Dicentrarchus labrax,Fish,2018,93,50,38,15,14,10,32
+Dorosoma cepedianum,Fish,2015,57,3,3,3,3,3,0
+Dorosoma cepedianum,Fish,2018,58,2,2,2,2,2,0
+Dorosoma petenense,Fish,2015,65,8,4,4,4,2,2
+Dorosoma petenense,Fish,2018,66,7,3,3,3,2,2
+Dreissena bugensis,Bivalve,2015,63,130,101,38,33,13,90
+Dreissena bugensis,Bivalve,2018,85,108,79,20,15,4,86
+Dreissena polymorpha,Bivalve,2015,201,152,113,8,5,0,144
+Dreissena polymorpha,Bivalve,2018,220,133,94,6,5,0,125
+Elodea densa,Plant (strict freshwater habitat tag only),2015,222,99,49,30,23,8,63
+Elodea densa,Plant (strict freshwater habitat tag only),2018,235,86,39,26,21,7,51
+Elodea nuttallii,Plant (strict freshwater habitat tag only),2015,236,59,34,26,24,13,24
+Elodea nuttallii,Plant (strict freshwater habitat tag only),2018,248,47,25,18,18,7,21
+Enneacanthus gloriosus,Fish,2015,13,0,0,0,0,0,0
+Enneacanthus gloriosus,Fish,2018,13,0,0,0,0,0,0
+Erimyzon sucetta,Fish,2015,24,0,0,0,0,0,0
+Erimyzon sucetta,Fish,2018,24,0,0,0,0,0,0
+Eriocheir sinensis,Crayfish/crab (Malacostraca),2015,89,61,31,15,15,7,39
+Eriocheir sinensis,Crayfish/crab (Malacostraca),2018,100,50,22,10,10,5,32
+Esox americanus,Fish,2015,42,0,0,0,0,0,0
+Esox americanus,Fish,2018,42,0,0,0,0,0,0
+Esox lucius,Fish,2015,403,124,85,24,12,3,107
+Esox lucius,Fish,2018,425,102,65,18,7,2,92
+Esox masquinongy,Fish,2015,34,2,1,1,1,1,0
+Esox masquinongy,Fish,2018,34,2,1,1,1,1,0
+Esox niger,Fish,2015,38,2,0,0,0,0,1
+Esox niger,Fish,2018,39,1,0,0,0,0,0
+Etheostoma blennioides,Fish,2015,24,2,1,1,1,1,0
+Etheostoma blennioides,Fish,2018,25,1,0,0,0,0,0
+Etheostoma caeruleum,Fish,2015,25,1,1,1,1,1,0
+Etheostoma caeruleum,Fish,2018,25,1,1,1,1,1,0
+Etheostoma nigrum,Fish,2015,46,0,0,0,0,0,0
+Etheostoma nigrum,Fish,2018,46,0,0,0,0,0,0
+Etheostoma olmstedi,Fish,2015,26,0,0,0,0,0,0
+Etheostoma olmstedi,Fish,2018,26,0,0,0,0,0,0
+Etheostoma zonale,Fish,2015,25,0,0,0,0,0,0
+Etheostoma zonale,Fish,2018,25,0,0,0,0,0,0
+Euglesa casertana,Bivalve,2015,276,19,12,0,0,0,19
+Euglesa casertana,Bivalve,2018,282,13,6,1,0,0,13
+Euglesa henslowana,Bivalve,2015,132,10,4,1,1,0,7
+Euglesa henslowana,Bivalve,2018,136,6,1,1,1,0,4
+Faxonius limosus,Crayfish/crab (Malacostraca),2015,108,71,56,5,5,0,64
+Faxonius limosus,Crayfish/crab (Malacostraca),2018,123,56,41,5,3,0,51
+Faxonius rusticus,Crayfish/crab (Malacostraca),2015,31,10,7,5,5,3,5
+Faxonius rusticus,Crayfish/crab (Malacostraca),2018,33,8,6,5,5,4,3
+Faxonius virilis,Crayfish/crab (Malacostraca),2015,54,15,9,8,7,5,5
+Faxonius virilis,Crayfish/crab (Malacostraca),2018,59,10,6,6,6,3,1
+Fundulus diaphanus,Fish,2015,36,2,2,2,2,2,0
+Fundulus diaphanus,Fish,2018,36,2,2,2,2,2,0
+Fundulus heteroclitus,Fish,2015,32,4,4,1,1,1,3
+Fundulus heteroclitus,Fish,2018,34,2,2,1,1,1,1
+Fundulus notatus,Fish,2015,21,0,0,0,0,0,0
+Fundulus notatus,Fish,2018,21,0,0,0,0,0,0
+Fundulus zebrinus,Fish,2015,22,0,0,0,0,0,0
+Fundulus zebrinus,Fish,2018,22,0,0,0,0,0,0
+Galba truncatula,Gastropod,2015,282,74,28,6,4,1,65
+Galba truncatula,Gastropod,2018,293,63,21,3,2,1,55
+Gambusia affinis,Fish,2015,231,83,52,12,8,6,74
+Gambusia affinis,Fish,2018,242,72,44,10,8,5,64
+Gambusia holbrooki,Fish,2015,178,131,91,23,20,10,105
+Gambusia holbrooki,Fish,2018,195,114,77,18,17,9,91
+Gammarus lacustris,Crayfish/crab (Malacostraca),2015,94,37,24,6,5,3,30
+Gammarus lacustris,Crayfish/crab (Malacostraca),2018,103,28,18,5,4,1,22
+Gammarus pulex,Crayfish/crab (Malacostraca),2015,121,39,14,6,6,3,23
+Gammarus pulex,Crayfish/crab (Malacostraca),2018,126,34,10,4,4,1,21
+Gammarus roeselii,Crayfish/crab (Malacostraca),2015,46,42,31,3,3,1,37
+Gammarus roeselii,Crayfish/crab (Malacostraca),2018,62,26,16,3,3,1,21
+Gasterosteus aculeatus,Fish,2015,311,53,29,9,5,1,44
+Gasterosteus aculeatus,Fish,2018,323,41,20,5,5,0,32
+Geophagus brasiliensis,Fish,2015,29,6,2,2,1,0,3
+Geophagus brasiliensis,Fish,2018,32,3,1,1,1,0,1
+Gobio gobio,Fish,2015,203,67,35,10,7,3,51
+Gobio gobio,Fish,2018,215,55,27,9,6,2,40
+Gobio lozanoi,Fish,2015,23,5,2,0,0,0,4
+Gobio lozanoi,Fish,2018,23,5,2,0,0,0,4
+Gymnocephalus cernua,Fish,2015,239,72,40,12,8,2,59
+Gymnocephalus cernua,Fish,2018,251,60,30,8,5,3,49
+Gyraulus parvus,Gastropod,2015,169,33,18,6,4,2,22
+Gyraulus parvus,Gastropod,2018,175,27,15,6,5,3,16
+Hemibarbus longirostris,Fish,2015,23,2,0,0,0,0,0
+Hemibarbus longirostris,Fish,2018,23,2,0,0,0,0,0
+Hemiculter leucisculus,Fish,2015,40,39,29,1,1,1,36
+Hemiculter leucisculus,Fish,2018,46,33,23,1,1,0,30
+Herichthys cyanoguttatus,Fish,2015,20,4,2,2,2,1,2
+Herichthys cyanoguttatus,Fish,2018,21,3,1,1,1,0,0
+Hoplias malabaricus,Fish,2015,157,13,8,1,1,0,11
+Hoplias malabaricus,Fish,2018,162,8,5,1,1,0,7
+Hybognathus placitus,Fish,2015,24,0,0,0,0,0,0
+Hybognathus placitus,Fish,2018,24,0,0,0,0,0,0
+Hydrilla verticillata,Plant (strict freshwater habitat tag only),2015,265,121,56,22,15,13,91
+Hydrilla verticillata,Plant (strict freshwater habitat tag only),2018,288,98,39,16,10,6,79
+Hydrocharis morsus-ranae,Plant (strict freshwater habitat tag only),2015,305,82,54,15,11,5,65
+Hydrocharis morsus-ranae,Plant (strict freshwater habitat tag only),2018,319,68,45,13,11,4,50
+Hypentelium nigricans,Fish,2015,29,3,3,3,3,3,0
+Hypentelium nigricans,Fish,2018,29,3,3,3,3,3,0
+Hypophthalmichthys molitrix,Fish,2015,136,117,64,17,15,5,86
+Hypophthalmichthys molitrix,Fish,2018,151,102,54,19,15,3,71
+Ictalurus furcatus,Fish,2015,54,2,1,1,1,1,0
+Ictalurus furcatus,Fish,2018,55,1,1,1,1,1,0
+Ictalurus punctatus,Fish,2015,118,36,14,6,6,4,24
+Ictalurus punctatus,Fish,2018,123,31,10,3,3,2,20
+Ictiobus bubalus,Fish,2015,36,2,1,1,1,1,0
+Ictiobus bubalus,Fish,2018,36,2,1,1,1,1,0
+Labidesthes sicculus,Fish,2015,33,0,0,0,0,0,0
+Labidesthes sicculus,Fish,2018,33,0,0,0,0,0,0
+Lagarosiphon major,Plant (strict freshwater habitat tag only),2015,91,23,15,14,11,10,11
+Lagarosiphon major,Plant (strict freshwater habitat tag only),2018,95,19,12,11,10,7,8
+Lates calcarifer,Fish,2015,33,56,29,5,3,2,53
+Lates calcarifer,Fish,2018,46,43,18,2,2,1,41
+Lemna gibba,Plant (strict freshwater habitat tag only),2015,295,93,42,22,14,4,65
+Lemna gibba,Plant (strict freshwater habitat tag only),2018,311,77,32,17,14,3,53
+Lemna minor,Plant (strict freshwater habitat tag only),2015,595,227,119,28,13,1,207
+Lemna minor,Plant (strict freshwater habitat tag only),2018,634,188,92,25,10,1,170
+Lemna minuta,Plant (strict freshwater habitat tag only),2015,169,109,54,42,36,17,49
+Lemna minuta,Plant (strict freshwater habitat tag only),2018,185,93,46,35,30,14,41
+Lemna turionifera,Plant (strict freshwater habitat tag only),2015,140,104,64,55,47,19,39
+Lemna turionifera,Plant (strict freshwater habitat tag only),2018,157,87,50,46,39,14,31
+Lepisosteus oculatus,Fish,2015,23,3,1,1,1,1,0
+Lepisosteus oculatus,Fish,2018,23,3,1,1,1,1,0
+Lepisosteus platyrhincus,Fish,2015,5,1,1,1,1,1,0
+Lepisosteus platyrhincus,Fish,2018,5,1,1,1,1,1,0
+Lepomis auritus,Fish,2015,51,1,0,0,0,0,1
+Lepomis auritus,Fish,2018,51,1,0,0,0,0,1
+Lepomis cyanellus,Fish,2015,66,17,9,7,6,3,9
+Lepomis cyanellus,Fish,2018,67,16,8,6,6,3,7
+Lepomis gibbosus,Fish,2015,280,125,95,38,30,17,92
+Lepomis gibbosus,Fish,2018,292,113,84,37,28,16,82
+Lepomis gulosus,Fish,2015,51,0,0,0,0,0,0
+Lepomis gulosus,Fish,2018,51,0,0,0,0,0,0
+Lepomis humilis,Fish,2015,39,1,0,0,0,0,0
+Lepomis humilis,Fish,2018,39,1,0,0,0,0,0
+Lepomis macrochirus,Fish,2015,163,12,7,5,4,3,6
+Lepomis macrochirus,Fish,2018,163,12,7,5,4,3,6
+Lepomis marginatus,Fish,2015,16,2,0,0,0,0,0
+Lepomis marginatus,Fish,2018,17,1,0,0,0,0,0
+Lepomis megalotis,Fish,2015,40,1,1,1,1,1,0
+Lepomis megalotis,Fish,2018,40,1,1,1,1,1,0
+Lepomis microlophus,Fish,2015,48,2,0,0,0,0,2
+Lepomis microlophus,Fish,2018,48,2,0,0,0,0,2
+Lepomis miniatus,Fish,2015,15,1,1,1,1,1,0
+Lepomis miniatus,Fish,2018,15,1,1,1,1,1,0
+Lepomis punctatus,Fish,2015,20,1,0,0,0,0,0
+Lepomis punctatus,Fish,2018,21,0,0,0,0,0,0
+Leucaspius delineatus,Fish,2015,141,53,34,11,3,1,45
+Leucaspius delineatus,Fish,2018,148,46,29,11,4,1,38
+Leuciscus aspius,Fish,2015,178,78,34,12,11,8,56
+Leuciscus aspius,Fish,2018,188,68,26,8,7,5,48
+Leuciscus idus,Fish,2015,193,55,30,7,5,2,44
+Leuciscus idus,Fish,2018,201,47,24,6,3,1,36
+Leuciscus leuciscus,Fish,2015,199,47,19,4,3,1,40
+Leuciscus leuciscus,Fish,2018,204,42,16,5,2,1,35
+Lota lota,Fish,2015,232,55,30,12,8,3,41
+Lota lota,Fish,2018,244,43,24,11,7,2,32
+Lucania parva,Fish,2015,27,0,0,0,0,0,0
+Lucania parva,Fish,2018,27,0,0,0,0,0,0
+Luciobarbus graellsii,Fish,2015,10,1,0,0,0,0,0
+Luciobarbus graellsii,Fish,2018,11,0,0,0,0,0,0
+Luronium natans,Plant (strict freshwater habitat tag only),2015,64,16,5,4,4,4,3
+Luronium natans,Plant (strict freshwater habitat tag only),2018,72,8,1,0,0,0,2
+Lutjanus argentimaculatus,Fish,2015,101,58,35,6,6,2,49
+Lutjanus argentimaculatus,Fish,2018,110,49,30,4,4,0,43
+Luxilus chrysocephalus,Fish,2015,27,1,0,0,0,0,0
+Luxilus chrysocephalus,Fish,2018,28,0,0,0,0,0,0
+Luxilus cornutus,Fish,2015,49,1,0,0,0,0,0
+Luxilus cornutus,Fish,2018,49,1,0,0,0,0,0
+Lymnaea stagnalis,Gastropod,2015,331,175,129,6,3,2,170
+Lymnaea stagnalis,Gastropod,2018,360,146,103,4,3,1,141
+Lysichiton americanus,Plant (strict freshwater habitat tag only),2015,70,70,48,42,41,35,12
+Lysichiton americanus,Plant (strict freshwater habitat tag only),2018,88,52,31,29,27,26,9
+Maccullochella peelii,Fish,2015,6,0,0,0,0,0,0
+Maccullochella peelii,Fish,2018,6,0,0,0,0,0,0
+Macquaria ambigua,Fish,2015,6,1,1,1,1,1,0
+Macquaria ambigua,Fish,2018,7,0,0,0,0,0,0
+Macquaria novemaculeata,Fish,2015,5,0,0,0,0,0,0
+Macquaria novemaculeata,Fish,2018,5,0,0,0,0,0,0
+Magallana gigas,Bivalve,2015,141,118,62,9,5,2,108
+Magallana gigas,Bivalve,2018,162,97,45,5,3,1,89
+Marsilea drummondii,Plant (strict freshwater habitat tag only),2015,11,1,1,1,0,0,1
+Marsilea drummondii,Plant (strict freshwater habitat tag only),2018,11,1,1,1,1,0,0
+Marsilea quadrifolia,Plant (strict freshwater habitat tag only),2015,186,61,31,16,14,11,33
+Marsilea quadrifolia,Plant (strict freshwater habitat tag only),2018,209,38,15,5,3,1,27
+Mayaheros urophthalmus,Fish,2015,30,17,15,3,2,2,14
+Mayaheros urophthalmus,Fish,2018,33,14,12,1,1,1,12
+Melanoides tuberculata,Gastropod,2015,377,211,96,11,11,8,189
+Melanoides tuberculata,Gastropod,2018,411,177,72,8,8,7,157
+Melanotaenia splendida,Fish,2015,8,0,0,0,0,0,0
+Melanotaenia splendida,Fish,2018,8,0,0,0,0,0,0
+Menidia beryllina,Fish,2015,36,1,0,0,0,0,0
+Menidia beryllina,Fish,2018,37,0,0,0,0,0,0
+Micropterus dolomieu,Fish,2015,92,14,6,6,6,5,0
+Micropterus dolomieu,Fish,2018,100,6,1,1,1,0,0
+Micropterus punctulatus,Fish,2015,44,0,0,0,0,0,0
+Micropterus punctulatus,Fish,2018,44,0,0,0,0,0,0
+Micropterus salmoides,Fish,2015,243,29,18,11,11,11,12
+Micropterus salmoides,Fish,2018,253,19,11,8,8,8,5
+Minytrema melanops,Fish,2015,24,1,1,1,1,1,0
+Minytrema melanops,Fish,2018,24,1,1,1,1,1,0
+Misgurnus anguillicaudatus,Fish,2015,117,40,32,22,22,20,13
+Misgurnus anguillicaudatus,Fish,2018,123,34,27,18,18,18,12
+Misgurnus fossilis,Fish,2015,110,49,17,7,3,1,39
+Misgurnus fossilis,Fish,2018,118,41,11,4,2,0,32
+Misgurnus mizolepis,Fish,2015,35,1,0,0,0,0,0
+Misgurnus mizolepis,Fish,2018,35,1,0,0,0,0,0
+Morone americana,Fish,2015,39,2,2,2,2,2,0
+Morone americana,Fish,2018,41,0,0,0,0,0,0
+Morone chrysops,Fish,2015,44,4,0,0,0,0,1
+Morone chrysops,Fish,2018,46,2,0,0,0,0,0
+Morone saxatilis,Fish,2015,57,6,2,2,2,2,1
+Morone saxatilis,Fish,2018,58,5,2,2,2,2,0
+Moxostoma erythrurum,Fish,2015,34,0,0,0,0,0,0
+Moxostoma erythrurum,Fish,2018,34,0,0,0,0,0,0
+Moxostoma macrolepidotum,Fish,2015,41,0,0,0,0,0,0
+Moxostoma macrolepidotum,Fish,2018,41,0,0,0,0,0,0
+Mugil cephalus,Fish,2015,291,99,52,17,14,9,76
+Mugil cephalus,Fish,2018,310,80,41,12,12,7,60
+Mugil curema,Fish,2015,198,31,7,3,3,2,26
+Mugil curema,Fish,2018,200,29,6,2,2,2,25
+Myriophyllum aquaticum,Plant (strict freshwater habitat tag only),2015,260,169,93,44,31,15,116
+Myriophyllum aquaticum,Plant (strict freshwater habitat tag only),2018,284,145,76,35,30,12,93
+Myriophyllum spicatum,Plant (strict freshwater habitat tag only),2015,592,106,51,10,8,2,98
+Myriophyllum spicatum,Plant (strict freshwater habitat tag only),2018,601,97,47,10,6,2,89
+Myriophyllum verticillatum,Plant (strict freshwater habitat tag only),2015,434,73,43,23,13,5,53
+Myriophyllum verticillatum,Plant (strict freshwater habitat tag only),2018,442,65,36,21,11,3,46
+Najas flexilis,Plant (strict freshwater habitat tag only),2015,93,14,9,9,9,9,1
+Najas flexilis,Plant (strict freshwater habitat tag only),2018,105,2,1,1,1,1,0
+Najas marina,Plant (strict freshwater habitat tag only),2015,334,112,63,41,28,13,73
+Najas marina,Plant (strict freshwater habitat tag only),2018,349,97,50,34,26,10,58
+Najas minor,Plant (strict freshwater habitat tag only),2015,201,59,27,21,17,11,32
+Najas minor,Plant (strict freshwater habitat tag only),2018,215,45,17,11,10,6,27
+Nelumbo nucifera,Plant (strict freshwater habitat tag only),2015,217,278,179,54,40,20,219
+Nelumbo nucifera,Plant (strict freshwater habitat tag only),2018,263,232,141,41,30,16,185
+Neogobius fluviatilis,Fish,2015,83,40,24,9,7,4,31
+Neogobius fluviatilis,Fish,2018,88,35,21,8,7,4,26
+Neogobius melanostomus,Fish,2015,105,86,63,38,34,26,47
+Neogobius melanostomus,Fish,2018,126,65,42,25,22,17,38
+Nipponocypris temminckii,Fish,2015,55,1,1,1,1,0,0
+Nipponocypris temminckii,Fish,2018,55,1,1,1,1,1,0
+Nocomis biguttatus,Fish,2015,30,0,0,0,0,0,0
+Nocomis biguttatus,Fish,2018,30,0,0,0,0,0,0
+Nocomis leptocephalus,Fish,2015,13,0,0,0,0,0,0
+Nocomis leptocephalus,Fish,2018,13,0,0,0,0,0,0
+Nocomis micropogon,Fish,2015,20,1,1,1,1,1,0
+Nocomis micropogon,Fish,2018,20,1,1,1,1,1,0
+Notemigonus crysoleucas,Fish,2015,61,1,1,1,1,1,0
+Notemigonus crysoleucas,Fish,2018,61,1,1,1,1,1,0
+Notropis atherinoides,Fish,2015,47,0,0,0,0,0,0
+Notropis atherinoides,Fish,2018,47,0,0,0,0,0,0
+Notropis boops,Fish,2015,20,0,0,0,0,0,0
+Notropis boops,Fish,2018,20,0,0,0,0,0,0
+Notropis buccatus,Fish,2015,17,0,0,0,0,0,0
+Notropis buccatus,Fish,2018,17,0,0,0,0,0,0
+Notropis dorsalis,Fish,2015,26,0,0,0,0,0,0
+Notropis dorsalis,Fish,2018,26,0,0,0,0,0,0
+Notropis hudsonius,Fish,2015,45,1,0,0,0,0,0
+Notropis hudsonius,Fish,2018,46,0,0,0,0,0,0
+Notropis rubellus,Fish,2015,29,1,0,0,0,0,0
+Notropis rubellus,Fish,2018,29,1,0,0,0,0,0
+Notropis stramineus,Fish,2015,43,0,0,0,0,0,0
+Notropis stramineus,Fish,2018,43,0,0,0,0,0,0
+Notropis texanus,Fish,2015,31,0,0,0,0,0,0
+Notropis texanus,Fish,2018,31,0,0,0,0,0,0
+Notropis volucellus,Fish,2015,31,0,0,0,0,0,0
+Notropis volucellus,Fish,2018,31,0,0,0,0,0,0
+Noturus flavus,Fish,2015,40,1,0,0,0,0,0
+Noturus flavus,Fish,2018,40,1,0,0,0,0,0
+Noturus gyrinus,Fish,2015,42,2,0,0,0,0,0
+Noturus gyrinus,Fish,2018,42,2,0,0,0,0,0
+Nuphar advena,Plant (strict freshwater habitat tag only),2015,52,7,3,3,3,3,1
+Nuphar advena,Plant (strict freshwater habitat tag only),2018,55,4,1,1,1,1,0
+Nuphar lutea,Plant (strict freshwater habitat tag only),2015,403,116,79,11,6,3,105
+Nuphar lutea,Plant (strict freshwater habitat tag only),2018,420,99,62,6,2,1,91
+Nuphar pumila,Plant (strict freshwater habitat tag only),2015,179,25,13,10,8,6,10
+Nuphar pumila,Plant (strict freshwater habitat tag only),2018,192,12,4,2,2,1,6
+Nymphaea alba,Plant (strict freshwater habitat tag only),2015,386,169,105,34,20,3,137
+Nymphaea alba,Plant (strict freshwater habitat tag only),2018,413,142,81,29,16,4,114
+Nymphaea candida,Plant (strict freshwater habitat tag only),2015,204,56,31,21,18,13,29
+Nymphaea candida,Plant (strict freshwater habitat tag only),2018,216,44,22,17,16,11,18
+Nymphaea marliacea,Plant (strict freshwater habitat tag only),2015,37,88,40,35,28,21,27
+Nymphaea marliacea,Plant (strict freshwater habitat tag only),2018,41,84,36,32,28,18,21
+Nymphaea nouchali,Plant (strict freshwater habitat tag only),2015,205,165,85,5,4,2,155
+Nymphaea nouchali,Plant (strict freshwater habitat tag only),2018,223,147,71,7,4,2,139
+Nymphaea odorata,Plant (strict freshwater habitat tag only),2015,101,28,11,9,6,1,14
+Nymphaea odorata,Plant (strict freshwater habitat tag only),2018,102,27,10,8,7,1,12
+Nymphoides indica,Plant (strict freshwater habitat tag only),2015,313,82,41,4,1,1,79
+Nymphoides indica,Plant (strict freshwater habitat tag only),2018,327,68,31,5,2,1,65
+Nymphoides peltata,Plant (strict freshwater habitat tag only),2015,300,137,76,43,31,17,84
+Nymphoides peltata,Plant (strict freshwater habitat tag only),2018,328,109,57,30,25,11,67
+Oncorhynchus clarkii,Fish,2015,28,5,2,2,2,1,0
+Oncorhynchus clarkii,Fish,2018,31,2,2,2,2,1,0
+Oncorhynchus gorbuscha,Fish,2015,39,32,24,22,22,21,3
+Oncorhynchus gorbuscha,Fish,2018,63,8,4,2,2,2,3
+Oncorhynchus keta,Fish,2015,44,6,2,2,2,2,1
+Oncorhynchus keta,Fish,2018,45,5,2,2,2,2,1
+Oncorhynchus kisutch,Fish,2015,53,5,3,0,0,0,3
+Oncorhynchus kisutch,Fish,2018,55,3,2,0,0,0,2
+Oncorhynchus mykiss,Fish,2015,462,148,67,17,10,2,119
+Oncorhynchus mykiss,Fish,2018,484,126,53,14,9,1,101
+Oncorhynchus nerka,Fish,2015,48,5,2,2,2,1,1
+Oncorhynchus nerka,Fish,2018,50,3,1,1,1,0,1
+Oncorhynchus tshawytscha,Fish,2015,49,7,6,3,3,2,4
+Oncorhynchus tshawytscha,Fish,2018,51,5,4,2,2,1,3
+Oreochromis mossambicus,Fish,2015,221,136,66,15,9,3,123
+Oreochromis mossambicus,Fish,2018,248,109,55,9,9,3,96
+Oreochromis niloticus,Fish,2015,376,311,168,31,22,16,274
+Oreochromis niloticus,Fish,2018,442,245,118,19,16,10,216
+Oryzias sinensis,Fish,2015,16,21,19,3,3,1,18
+Oryzias sinensis,Fish,2018,21,16,14,4,4,2,12
+Osmerus eperlanus,Fish,2015,97,10,7,3,3,2,5
+Osmerus eperlanus,Fish,2018,100,7,4,3,2,1,3
+Osmerus mordax,Fish,2015,45,2,1,1,1,1,1
+Osmerus mordax,Fish,2018,45,2,1,1,1,1,1
+Pachychilon pictum,Fish,2015,16,3,2,0,0,0,3
+Pachychilon pictum,Fish,2018,17,2,2,0,0,0,2
+Pacifastacus leniusculus,Crayfish/crab (Malacostraca),2015,104,57,38,9,8,5,46
+Pacifastacus leniusculus,Crayfish/crab (Malacostraca),2018,111,50,31,9,6,4,41
+Perca flavescens,Fish,2015,61,1,0,0,0,0,0
+Perca flavescens,Fish,2018,62,0,0,0,0,0,0
+Perca fluviatilis,Fish,2015,391,142,93,17,10,5,126
+Perca fluviatilis,Fish,2018,410,123,77,16,9,5,109
+Percina caprodes,Fish,2015,39,0,0,0,0,0,0
+Percina caprodes,Fish,2018,39,0,0,0,0,0,0
+Percina maculata,Fish,2015,31,0,0,0,0,0,0
+Percina maculata,Fish,2018,31,0,0,0,0,0,0
+Percina nigrofasciata,Fish,2015,10,0,0,0,0,0,0
+Percina nigrofasciata,Fish,2018,10,0,0,0,0,0,0
+Percopsis omiscomaycus,Fish,2015,30,1,0,0,0,0,0
+Percopsis omiscomaycus,Fish,2018,30,1,0,0,0,0,0
+Peregriana labiata,Gastropod,2015,111,19,10,3,2,0,13
+Peregriana labiata,Gastropod,2018,121,9,5,1,0,0,7
+Petromyzon marinus,Fish,2015,111,12,5,3,3,3,6
+Petromyzon marinus,Fish,2018,112,11,5,3,3,3,6
+Phenacobius mirabilis,Fish,2015,30,0,0,0,0,0,0
+Phenacobius mirabilis,Fish,2018,30,0,0,0,0,0,0
+Phoxinus phoxinus,Fish,2015,305,35,15,2,0,0,28
+Phoxinus phoxinus,Fish,2018,311,29,11,1,0,0,22
+Physa fontinalis,Gastropod,2015,161,43,25,14,12,3,27
+Physa fontinalis,Gastropod,2018,170,34,19,10,10,4,21
+Physella acuta,Gastropod,2015,377,276,178,17,13,3,257
+Physella acuta,Gastropod,2018,417,236,148,17,12,4,217
+Physella gyrina,Gastropod,2015,65,5,3,1,1,0,4
+Physella gyrina,Gastropod,2018,66,4,2,1,1,0,3
+Pimephales notatus,Fish,2015,45,0,0,0,0,0,0
+Pimephales notatus,Fish,2018,45,0,0,0,0,0,0
+Pimephales promelas,Fish,2015,81,5,2,2,2,2,0
+Pimephales promelas,Fish,2018,81,5,2,2,2,2,0
+Pimephales vigilax,Fish,2015,31,0,0,0,0,0,0
+Pimephales vigilax,Fish,2018,31,0,0,0,0,0,0
+Pisidium amnicum,Bivalve,2015,122,45,22,5,4,1,41
+Pisidium amnicum,Bivalve,2018,127,40,18,4,2,0,38
+Pistia stratiotes,Plant (strict freshwater habitat tag only),2015,578,503,285,53,45,25,431
+Pistia stratiotes,Plant (strict freshwater habitat tag only),2018,640,441,239,43,39,18,376
+Planorbarius corneus,Gastropod,2015,218,169,128,17,12,2,150
+Planorbarius corneus,Gastropod,2018,242,145,108,15,10,3,129
+Planorbella trivolvis,Gastropod,2015,72,18,8,2,2,0,14
+Planorbella trivolvis,Gastropod,2018,75,15,6,2,2,0,12
+Planorbis carinatus,Gastropod,2015,132,49,16,10,8,2,31
+Planorbis carinatus,Gastropod,2018,138,43,13,9,6,2,27
+Platichthys flesus,Fish,2015,134,20,7,4,4,1,12
+Platichthys flesus,Fish,2018,137,17,6,4,4,1,10
+Poecilia latipinna,Fish,2015,50,21,11,4,4,2,17
+Poecilia latipinna,Fish,2018,51,20,10,3,3,2,17
+Poecilia mexicana,Fish,2015,106,14,9,1,1,1,13
+Poecilia mexicana,Fish,2018,108,12,7,0,0,0,12
+Poecilia reticulata,Fish,2015,274,250,132,32,24,21,210
+Poecilia reticulata,Fish,2018,297,227,114,31,25,20,185
+Pomacea maculata,Gastropod,2015,29,39,9,0,0,0,39
+Pomacea maculata,Gastropod,2018,34,34,7,0,0,0,34
+Pomoxis annularis,Fish,2015,61,2,1,1,1,1,0
+Pomoxis annularis,Fish,2018,61,2,1,1,1,1,0
+Pomoxis nigromaculatus,Fish,2015,60,2,1,1,1,1,0
+Pomoxis nigromaculatus,Fish,2018,60,2,1,1,1,1,0
+Pontederia crassipes,Plant (strict freshwater habitat tag only),2015,601,524,319,29,19,4,491
+Pontederia crassipes,Plant (strict freshwater habitat tag only),2018,660,465,270,26,18,3,432
+Ponticola kessleri,Fish,2015,53,9,7,6,6,5,2
+Ponticola kessleri,Fish,2018,57,5,3,2,2,1,2
+Potamogeton berchtoldii,Plant (strict freshwater habitat tag only),2015,416,26,11,6,3,1,16
+Potamogeton berchtoldii,Plant (strict freshwater habitat tag only),2018,424,18,7,3,2,0,13
+Potamogeton crispus,Plant (strict freshwater habitat tag only),2015,571,154,80,22,9,4,140
+Potamogeton crispus,Plant (strict freshwater habitat tag only),2018,589,136,67,21,10,2,121
+Potamogeton lucens,Plant (strict freshwater habitat tag only),2015,369,68,33,13,7,3,57
+Potamogeton lucens,Plant (strict freshwater habitat tag only),2018,374,63,30,12,10,3,51
+Potamogeton nodosus,Plant (strict freshwater habitat tag only),2015,474,168,92,37,25,8,133
+Potamogeton nodosus,Plant (strict freshwater habitat tag only),2018,495,147,75,29,25,8,110
+Potamogeton perfoliatus,Plant (strict freshwater habitat tag only),2015,471,89,54,12,8,3,77
+Potamogeton perfoliatus,Plant (strict freshwater habitat tag only),2018,482,78,45,10,7,2,67
+Potamogeton polygonifolius,Plant (strict freshwater habitat tag only),2015,187,16,11,8,8,5,4
+Potamogeton polygonifolius,Plant (strict freshwater habitat tag only),2018,190,13,8,6,6,4,3
+Potamogeton praelongus,Plant (strict freshwater habitat tag only),2015,237,33,14,8,8,3,15
+Potamogeton praelongus,Plant (strict freshwater habitat tag only),2018,242,28,12,8,6,3,12
+Potamogeton pusillus,Plant (strict freshwater habitat tag only),2015,538,48,20,12,9,2,32
+Potamogeton pusillus,Plant (strict freshwater habitat tag only),2018,547,39,13,7,5,0,27
+Potamogeton trichoides,Plant (strict freshwater habitat tag only),2015,190,39,15,12,5,2,22
+Potamogeton trichoides,Plant (strict freshwater habitat tag only),2018,196,33,11,10,7,1,15
+Potamopyrgus antipodarum,Gastropod,2015,238,86,62,18,14,5,69
+Potamopyrgus antipodarum,Gastropod,2018,254,70,46,15,12,5,55
+Proasellus coxalis,Crayfish/crab (Malacostraca),2015,71,21,15,5,4,2,13
+Proasellus coxalis,Crayfish/crab (Malacostraca),2018,84,8,4,3,2,0,2
+Proasellus meridianus,Crayfish/crab (Malacostraca),2015,43,10,7,3,3,1,7
+Proasellus meridianus,Crayfish/crab (Malacostraca),2018,47,6,5,1,1,1,5
+Procambarus acutus,Crayfish/crab (Malacostraca),2015,39,15,13,12,11,9,3
+Procambarus acutus,Crayfish/crab (Malacostraca),2018,42,12,10,10,10,10,1
+Procambarus clarkii,Crayfish/crab (Malacostraca),2015,161,149,118,13,11,4,137
+Procambarus clarkii,Crayfish/crab (Malacostraca),2018,205,105,76,8,6,3,98
+Proterorhinus semilunaris,Fish,2015,70,29,20,14,13,10,13
+Proterorhinus semilunaris,Fish,2018,80,19,11,6,5,4,12
+Pseudogobio esocinus,Fish,2015,57,0,0,0,0,0,0
+Pseudogobio esocinus,Fish,2018,57,0,0,0,0,0,0
+Pseudorasbora parva,Fish,2015,310,125,81,19,12,7,105
+Pseudorasbora parva,Fish,2018,328,107,67,17,10,3,90
+Pungitius pungitius,Fish,2015,169,28,14,7,4,1,20
+Pungitius pungitius,Fish,2018,176,21,9,4,3,0,15
+Pungtungia herzi,Fish,2015,43,5,2,1,1,0,1
+Pungtungia herzi,Fish,2018,44,4,1,0,0,0,1
+Pyganodon grandis,Bivalve,2015,47,4,2,1,1,0,3
+Pyganodon grandis,Bivalve,2018,47,4,2,1,1,0,3
+Pylodictis olivaris,Fish,2015,49,2,1,1,1,1,0
+Pylodictis olivaris,Fish,2018,51,0,0,0,0,0,0
+Radix auricularia,Gastropod,2015,268,127,67,12,9,1,107
+Radix auricularia,Gastropod,2018,280,115,56,9,6,0,98
+Ranunculus aquatilis,Plant (strict freshwater habitat tag only),2015,358,67,22,11,9,4,44
+Ranunculus aquatilis,Plant (strict freshwater habitat tag only),2018,364,61,19,10,8,4,39
+Rhamdia quelen,Fish,2015,183,12,6,1,0,0,12
+Rhamdia quelen,Fish,2018,187,8,2,0,0,0,8
+Rhinichthys atratulus,Fish,2015,44,0,0,0,0,0,0
+Rhinichthys atratulus,Fish,2018,44,0,0,0,0,0,0
+Rhinichthys cataractae,Fish,2015,57,1,1,1,1,1,0
+Rhinichthys cataractae,Fish,2018,58,0,0,0,0,0,0
+Rhinichthys osculus,Fish,2015,15,2,0,0,0,0,1
+Rhinichthys osculus,Fish,2018,17,0,0,0,0,0,0
+Rhinogobius brunneus,Fish,2015,31,15,10,6,5,5,6
+Rhinogobius brunneus,Fish,2018,34,12,8,4,4,4,5
+Rhithropanopeus harrisii,Crayfish/crab (Malacostraca),2015,58,40,28,15,13,7,24
+Rhithropanopeus harrisii,Crayfish/crab (Malacostraca),2018,68,30,19,10,7,4,20
+Rhodeus amarus,Fish,2015,219,61,33,7,5,2,50
+Rhodeus amarus,Fish,2018,222,58,30,6,5,2,47
+Rhodeus ocellatus,Fish,2015,74,32,27,2,2,2,27
+Rhodeus ocellatus,Fish,2018,81,25,20,2,2,0,20
+Riccia fluitans,Plant (strict freshwater habitat tag only),2015,338,96,51,33,25,5,51
+Riccia fluitans,Plant (strict freshwater habitat tag only),2018,356,78,39,29,21,4,37
+Ricciocarpos natans,Plant (strict freshwater habitat tag only),2015,271,121,57,42,28,7,72
+Ricciocarpos natans,Plant (strict freshwater habitat tag only),2018,285,107,46,34,27,5,56
+Rutilus rutilus,Fish,2015,349,121,80,13,5,2,113
+Rutilus rutilus,Fish,2018,365,105,66,12,5,1,97
+Sagittaria lancifolia,Plant (strict freshwater habitat tag only),2015,100,22,8,2,2,0,15
+Sagittaria lancifolia,Plant (strict freshwater habitat tag only),2018,101,21,7,2,2,0,13
+Sagittaria latifolia,Plant (strict freshwater habitat tag only),2015,178,59,35,29,26,20,19
+Sagittaria latifolia,Plant (strict freshwater habitat tag only),2018,184,53,29,24,22,18,16
+Sagittaria platyphylla,Plant (strict freshwater habitat tag only),2015,39,38,22,19,18,8,11
+Sagittaria platyphylla,Plant (strict freshwater habitat tag only),2018,41,36,20,18,17,9,8
+Sagittaria sagittifolia,Plant (strict freshwater habitat tag only),2015,366,60,40,10,8,3,48
+Sagittaria sagittifolia,Plant (strict freshwater habitat tag only),2018,373,53,33,9,6,1,42
+Salmo salar,Fish,2015,179,26,13,4,4,2,19
+Salmo salar,Fish,2018,189,16,6,3,3,1,11
+Salmo trutta,Fish,2015,420,101,58,11,7,4,83
+Salmo trutta,Fish,2018,444,77,43,9,6,3,62
+Salvelinus alpinus,Fish,2015,106,15,9,6,3,1,8
+Salvelinus alpinus,Fish,2018,109,12,7,5,2,1,6
+Salvelinus fontinalis,Fish,2015,217,34,17,7,6,3,22
+Salvelinus fontinalis,Fish,2018,226,25,12,6,4,2,16
+Salvelinus namaycush,Fish,2015,89,3,3,3,3,3,0
+Salvelinus namaycush,Fish,2018,91,1,1,1,1,1,0
+Salvinia minima,Plant (strict freshwater habitat tag only),2015,107,60,21,13,11,8,35
+Salvinia minima,Plant (strict freshwater habitat tag only),2018,115,52,18,12,11,8,28
+Salvinia molesta,Plant (strict freshwater habitat tag only),2015,123,147,74,22,18,8,115
+Salvinia molesta,Plant (strict freshwater habitat tag only),2018,139,131,64,24,17,8,100
+Salvinia natans,Plant (strict freshwater habitat tag only),2015,246,97,53,21,13,5,74
+Salvinia natans,Plant (strict freshwater habitat tag only),2018,262,81,46,18,14,3,60
+Sander lucioperca,Fish,2015,242,117,67,22,15,6,94
+Sander lucioperca,Fish,2018,258,101,54,17,11,3,82
+Sander vitreus,Fish,2015,70,1,0,0,0,0,0
+Sander vitreus,Fish,2018,70,1,0,0,0,0,0
+Scardinius erythrophthalmus,Fish,2015,307,106,76,20,9,1,93
+Scardinius erythrophthalmus,Fish,2018,322,91,61,17,7,0,78
+Semotilus atromaculatus,Fish,2015,54,0,0,0,0,0,0
+Semotilus atromaculatus,Fish,2018,54,0,0,0,0,0,0
+Semotilus corporalis,Fish,2015,19,1,1,1,1,1,0
+Semotilus corporalis,Fish,2018,19,1,1,1,1,1,0
+Silurus glanis,Fish,2015,196,111,61,29,21,9,83
+Silurus glanis,Fish,2018,211,96,50,25,19,6,70
+Sphaerium corneum,Bivalve,2015,183,54,26,0,0,0,54
+Sphaerium corneum,Bivalve,2018,189,48,21,0,0,0,48
+Spirodela polyrhiza,Plant (strict freshwater habitat tag only),2015,509,187,104,24,11,5,167
+Spirodela polyrhiza,Plant (strict freshwater habitat tag only),2018,536,160,86,17,3,1,147
+Squalidus gracilis,Fish,2015,43,5,5,5,5,4,0
+Squalidus gracilis,Fish,2018,44,4,4,4,4,4,0
+Squalius cephalus,Fish,2015,331,100,61,12,7,3,91
+Squalius cephalus,Fish,2018,345,86,49,11,7,1,77
+Stratiotes aloides,Plant (strict freshwater habitat tag only),2015,223,63,37,20,14,10,35
+Stratiotes aloides,Plant (strict freshwater habitat tag only),2018,227,59,34,19,14,9,31
+Strongylura marina,Fish,2015,69,12,4,3,2,1,8
+Strongylura marina,Fish,2018,70,11,3,2,2,1,7
+Stuckenia filiformis,Plant (strict freshwater habitat tag only),2015,254,22,10,6,6,6,10
+Stuckenia filiformis,Plant (strict freshwater habitat tag only),2018,257,19,7,3,3,3,10
+Stuckenia pectinata,Plant (strict freshwater habitat tag only),2015,655,92,41,17,8,1,78
+Stuckenia pectinata,Plant (strict freshwater habitat tag only),2018,674,73,26,10,5,0,62
+Terapon jarbua,Fish,2015,146,96,48,3,2,2,87
+Terapon jarbua,Fish,2018,155,87,40,1,1,1,80
+Terapon theraps,Fish,2015,46,20,10,2,1,1,16
+Terapon theraps,Fish,2018,48,18,8,1,1,0,14
+Thalia geniculata,Plant (strict freshwater habitat tag only),2015,244,85,43,9,8,6,73
+Thalia geniculata,Plant (strict freshwater habitat tag only),2018,253,76,35,7,4,2,68
+Theodoxus fluviatilis,Gastropod,2015,166,78,45,11,8,5,64
+Theodoxus fluviatilis,Gastropod,2018,181,63,34,9,7,5,51
+Thymallus thymallus,Fish,2015,188,29,14,6,5,3,19
+Thymallus thymallus,Fish,2018,190,27,13,7,5,3,17
+Tinca tinca,Fish,2015,305,93,48,16,7,3,77
+Tinca tinca,Fish,2018,313,85,42,17,8,2,67
+Trapa natans,Plant (strict freshwater habitat tag only),2015,301,121,74,18,12,6,94
+Trapa natans,Plant (strict freshwater habitat tag only),2018,326,96,56,10,6,0,78
+Trichopodus pectoralis,Fish,2015,50,31,19,1,1,0,30
+Trichopodus pectoralis,Fish,2018,59,22,13,1,1,0,21
+Triglochin striata,Plant (strict freshwater habitat tag only),2015,70,11,6,4,3,2,8
+Triglochin striata,Plant (strict freshwater habitat tag only),2018,70,11,6,4,3,2,8
+Umbra limi,Fish,2015,30,0,0,0,0,0,0
+Umbra limi,Fish,2018,30,0,0,0,0,0,0
+Umbra pygmaea,Fish,2015,26,5,1,1,1,1,0
+Umbra pygmaea,Fish,2018,27,4,1,1,1,1,0
+Vallisneria spiralis,Plant (strict freshwater habitat tag only),2015,174,41,16,10,7,6,24
+Vallisneria spiralis,Plant (strict freshwater habitat tag only),2018,179,36,12,8,5,3,20
+Valvata piscinalis,Gastropod,2015,203,35,17,2,1,1,31
+Valvata piscinalis,Gastropod,2018,208,30,14,2,1,1,26
+Vimba vimba,Fish,2015,122,37,12,8,5,2,22
+Vimba vimba,Fish,2018,126,33,10,7,4,2,20
+Viviparus viviparus,Gastropod,2015,120,92,62,10,8,5,81
+Viviparus viviparus,Gastropod,2018,125,87,58,9,7,5,76
+Wolffia arrhiza,Plant (strict freshwater habitat tag only),2015,124,45,28,20,14,5,23
+Wolffia arrhiza,Plant (strict freshwater habitat tag only),2018,132,37,22,18,15,4,12
+Xiphophorus hellerii,Fish,2015,110,65,38,14,9,7,53
+Xiphophorus hellerii,Fish,2018,121,54,31,10,9,5,42
+Zacco platypus,Fish,2015,75,3,3,0,0,0,3
+Zacco platypus,Fish,2018,75,3,3,0,0,0,3

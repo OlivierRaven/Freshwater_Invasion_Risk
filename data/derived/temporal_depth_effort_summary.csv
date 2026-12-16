@@ -1,0 +1,13 @@
+cutoff,taxon_group,n_species,usable_raw,usable_eff50,usable_eff100,usable_eff500,median_new_raw,median_new_eff100,share_new_unsampled
+2015,Bivalve,9,8,5,4,1,54,4,0.89
+2015,Crayfish/crab (Malacostraca),18,17,14,13,5,38,6,0.79
+2015,Fish,227,111,73,63,32,4,1,0.75
+2015,Gastropod,20,20,14,11,4,64.5,7,0.87
+2015,Plant (strict freshwater habitat tag only),70,69,64,60,42,77.5,12.5,0.74
+2015,ALL,344,225,170,151,84,21.5,3,0.77
+2018,Bivalve,9,8,4,3,0,48,2,0.92
+2018,Crayfish/crab (Malacostraca),18,17,12,10,2,27,5,0.78
+2018,Fish,227,101,57,50,20,3,1,0.75
+2018,Gastropod,20,19,11,11,4,53,5,0.87
+2018,Plant (strict freshwater habitat tag only),70,67,60,53,28,66.5,10,0.73
+2018,ALL,344,212,144,127,54,16.5,2,0.76

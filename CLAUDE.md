@@ -399,6 +399,143 @@ occurrence count comfortably above the marginal-species threshold.
 
   **Not yet done:** future-scenario (RCP2.6/RCP4.5) projections still aren't wired into any model — this batch is current-conditions only; the 11-variable predictor list is still not formally confirmed with the user; no decision yet on a richer algorithm ensemble vs. keeping GLM+RF. The actual research-question steps (Section 6 steps 4-8: compounding-risk stacking metric, null-model test, real-co-occurrence validation, biodiversity overlay) have not been started — this run only produces the per-species input layer they all depend on.
 
+- **DynQual found on the drive, 2026-12-16 — candidate replacement for or addition to FutureStreams. Not yet used in this project.** The user downloaded it on 2026-12-13 to 2026-12-15 for the Oriental river prawn postdoc project (`~/Documents/Education_work/PostDoc/Oriental_river_prawn/analysis.qmd`, which already has working code for DynQual monthly averaging, a GRQA temperature check, a temperature correction and future projection). Location: `Disk_OR/Freshwater_Invasion_Risk_data/dynqual/` (89 GB). Source: Jones et al. 2023, *GMD*, doi 10.5194/gmd-16-4481-2023. Historical data: Zenodo 10.5281/zenodo.7139222. Future data: Zenodo 10.5281/zenodo.7811612.
+  - **Contents:** 6 variables: water temperature, discharge, salinity (TDS), organic (BOD), pathogen (faecal coliform) and channel storage.
+    - Historical: monthly 1980-2019, 480 layers per file.
+    - Future: CMIP6/ISIMIP3b, 5 GCMs (GFDL, IPSL, MPI, MRI, UKESM) × SSP1-2.6 / SSP3-7.0 / SSP5-8.5 × 5 periods (2005-2020, then 20-year blocks to 2100), 12 monthly means per file.
+    - **Same 4320×2160 5-arcmin global grid as FutureStreams**, so it drops into the existing predictor pipeline with no resampling.
+  - **Checked 2026-12-16:** all 455 NetCDFs open with `terra`. One file is missing: `UKESM/ssp585/salinity_monthAvg_UKESM_ssp585_2005_2020.nc`. Its entry in the 38 GB `future_water_quality.zip` is corrupt ("bad zipfile offset"), so it must be re-downloaded on its own. **Unit trap:** historical water temperature is in °C, future water temperature in K.
+  - **Why it matters here:**
+    - (a) It is CMIP6/SSP-based, which removes the "FutureStreams is CMIP5/RCP-only" constraint.
+    - (b) The continuous monthly series to 2019 lets predictors be matched to a pre-2015/2018 window for the retrospective validation (Section 6 step 5a).
+    - (c) It adds water-quality axes (salinity, BOD, pathogens) that FutureStreams lacks. BOD and pathogens also act as human-pressure proxies, which links to Gallardo et al. 2015's human-footprint framing.
+  - **Caveats:**
+    - **There is no SSP2-4.5.** The Burgess et al. 2023 "plausible middle" is unavailable, so SSP1-2.6 would be the main scenario, with SSP3-7.0 as a caveated upper bound.
+    - The prawn work found DynQual salinity wrong in estuaries.
+    - The prawn work found biases in DynQual water temperature: Danube winters too cold, Indian summers too warm.
+    - Switching temperature and flow from FutureStreams to DynQual means refitting all 351 SDMs.
+  - Also new on the drive, from the same prawn work:
+    - `grqa/` (GRQA v1.4 measured river temperature, `TEMP_GRQA.csv`)
+    - `worldclim/` (current plus one MIROC6 SSP1-2.6 2041-2060 set)
+    - `river_prawn_cache/` (prawn-project intermediates; leave alone)
+  - **Decision pending with the user:** whether to use DynQual and how.
+
+- **Two standing rules, 2026-12-16, carried over from the river prawn project.** The user wants both kept in mind for every model in this project.
+
+  **1. The scenario and climate-model consensus keeps moving, so every choice must be dated and cited, not treated as settled.** Revises the 2026-10-14 RCP entry above.
+  - SSP5-8.5 / RCP8.5 is now called implausible:
+    - van Vuuren et al. 2026, the ScenarioMIP-CMIP7 paper, citing Hausfather & Peters 2020.
+    - CMIP7's new high scenario is based on SSP3, with lower forcing than SSP5-8.5.
+    - Carbon Brief's explainer gives about 3.3 °C by 2100 for it, against 3.7 °C for SSP3-7.0 and 4.7 °C for SSP5-8.5. Those numbers come from the explainer, not the paper.
+  - **Rule:** main range is SSP1-2.6 + SSP3-7.0 (or RCP2.6 + RCP4.5 for FutureStreams). SSP5-8.5 / RCP8.5 appears only as a labelled stress test or upper bound.
+    - SSP3-7.0 is the top of the plausible range, not a central case. Burgess et al. 2023 also flag it, and DynQual has no SSP2-4.5, so the two scenarios bracket current policies.
+  - **The "hot model" problem** (Hausfather et al. 2022): some CMIP6 models warm more than observations support.
+    - Of DynQual's five models, IPSL and UKESM run hot, and UKESM falls outside even the very likely range.
+    - The source is Frieler et al. 2026 (ISIMIP3b set-up), but only via a search summary. **Verify against the paper's table before citing.**
+    - **Rule:** report every future result with and without IPSL and UKESM.
+    - In the prawn results, dropping them barely moved the medians and mostly shrank the top of the range.
+  - **Same issue in this project's CMIP5 FutureStreams data.** The 2026-10-14 prototype future download used **hadgem + ipsl only**. As far as I know (not yet checked against a source), HadGEM2-ES and IPSL-CM5A-LR are among the higher-sensitivity models of the five.
+    - Do not draw conclusions from those two alone.
+    - Add gfdl, miroc and noresm before any future result is reported.
+  - **Long term:** switch to CMIP7 scenarios once ISIMIP/DynQual publish runs with them.
+
+  **2. Suitability is not spread.** SDMs (steps 1-4) say where a species *could* live, not whether or when it gets there. Arrival depends on:
+    - natural dispersal along rivers and canals
+    - above all, people: shipping and harbours, aquaculture, the pet/aquarium trade, bait
+  - Supporting literature:
+    - Capinha et al. 2012: crayfish distributions in Europe are explained by climate suitability plus propagule pressure, with propagule pressure dominant for *Procambarus clarkii*.
+    - Gallardo & Aldridge 2018: canal spread using suitability as resistance.
+    - bij de Vaate et al. 2002 and Leuven et al. 2009: the Danube-Main-Rhine corridors.
+    - Soto et al. 2023: Ponto-Caspian arrival time series, 265 sites.
+  - **This is more than a caveat here. It is a confounder of the central meltdown test (Section 6 step 4):**
+    - (a) **Co-occurrence through shared pathways is not facilitation.** Invaders pile up in the same ports, canals and aquaculture hubs because they arrive the same way. Observed co-occurrence can beat a naive null with no facilitation at all.
+      - The null model must hold introduction pressure constant: either a null that keeps per-cell richness or sampling effort fixed, or one with propagule-pressure covariates (ports and shipping, human footprint, canal distance, aquaculture).
+    - (b) **"Primed but not yet hit" only means something if the zone is reachable.** Retrospective validation (step 5a) must control for accessibility and propagule pressure. Otherwise a validation success may just show that well-connected places get invaded.
+    - (c) This adds to the existing SDM equilibrium-assumption limitation (Section 10; Howard et al. 2026).
+  - **Candidate addition:** propagule-pressure / accessibility covariates in the null model and the validation step, e.g. port and shipping density, the human footprint layer Gallardo et al. 2015 used, and distance to canals.
+    - HydroRIVERS has no canals, so canals would need adding by hand, as in the prawn project.
+    - Not decided yet.
+
+- **Temporal-depth check done, 2026-12-16 (Section 11 action 6). Verdict: the retrospective validation is feasible on data depth, but the "new region" target needs a sampling-effort correction before it can be trusted.**
+  - Script: `scripts/check_temporal_depth.R`, using GBIF year and GADM-1 facet counts over each species' full GBIF record set.
+    - Our own occurrence table could not be used: it is a capped sample of 1,000-5,000 records per species, newest first, so it under-counts old records.
+  - Outputs: `data/derived/temporal_depth_by_species.csv` and `temporal_depth_summary.csv`. The GBIF response cache is `temporal_depth_gbif_cache.rds`.
+  - **Records available to fit on before the cutoff:**
+    - 350/351 species have ≥500 GBIF records before 2015.
+    - Median 14,881; 5th percentile 2,721.
+    - The only exception is *Cyprinus rubrofuscus*, with 132.
+  - **Spread to test against after the cutoff** (≥5 GADM level-1 regions first recorded after the cutoff):
+
+    | Cutoff | Usable species | Fish | Plants | Gastropods | Crayfish/crabs | Bivalves |
+    |---|---|---|---|---|---|---|
+    | 2015 | 231/351 | 114/231 | 70/71 | 22/22 | 17/18 | 8/9 |
+    | 2018 | 218/351 | – | – | – | – | – |
+
+    - Fish spread least: median 4 new regions, against 38-82 for the other groups.
+    - Flagship invaders all show strong post-2015 spread, e.g. *Corbicula fluminea* +204 regions, *Procambarus clarkii* +149, *Dreissena polymorpha* +152, *Neogobius melanostomus* +86.
+    - **2015 is the better cutoff:** more usable species and a longer test window.
+  - **SInAS is useless as the validation target.** Only 5 alien first records from 2015 onward across all 351 species, and only 2,412 of 4,195 species × region rows carry a date. The validation must use GBIF.
+  - **Big caveat: not every "new region" is spread.** Some just reflect sampling growth: iNaturalist and other citizen science boomed after 2015, and plants such as *Pontederia crassipes* show +524 regions. The native range also fills in, because the GBIF counts are not restricted to the invaded range. Some regions appear through taxonomic splits: *Cyprinus rubrofuscus* has 132 pre-2015 records and +485 regions.
+    - **Fix:** count a region as newly invaded only if it was already well sampled for the target group before the cutoff, so that absence before the cutoff means something.
+    - Practical route: GBIF GADM-1 facet counts for the whole target group (all freshwater fish, molluscs, crustaceans and aquatic plants), split pre/post. This is cheap, a few dozen API calls.
+    - Restricting to the invaded range needs native ranges (e.g. SInAS alien regions or a native-range source) and is still to be decided.
+  - **Separate data-quality finding: 7 of the 351 modelled "species" are genera, not species:** *Apistogramma*, *Coregonus*, *Hypostomus*, *Nymphaea*, *Planorbella*, *Pterygoplichthys*, *Viviparus*.
+    - Each SDM pools a whole genus.
+    - This probably explains *Apistogramma*'s suspiciously high AUC of 0.999.
+    - They came through the SInAS list unchecked.
+    - **Decide:** drop them, or resolve each to its member species, before the stacking step. Leaving them in double-counts a genus as one "invader" in the per-cell species count.
+  - **Genus decision, 2026-12-16 (user: "split if possible, otherwise drop"): all 7 dropped, giving 344 species.**
+    - *Coregonus*, *Nymphaea*, *Planorbella* and *Viviparus*: every member species with ≥5,000 GBIF records already has its own SDM in the list (*C. albula*, *maraena*, *lavaretus*, *clupeaformis*, *artedi*; *N. alba*, *odorata*, *candida*, *marliacea*, *nouchali*; *P. trivolvis*; *V. viviparus*). So the genus entry is a pure duplicate, and the remaining members are all below the threshold.
+    - *Apistogramma*, *Hypostomus* and *Pterygoplichthys*: no member species clears the threshold (best: *P. pardalis* 1,449; *H. plecostomus* 692; *A. viejita* 50). Most genus records are not identified to species, so they cannot be split under the same inclusion rule.
+    - Rest of the list checked: 344 accepted species-rank names, no duplicate GBIF species keys, no subspecies.
+  - **Sampling-effort correction done, 2026-12-16** (`scripts/effort_correct_new_regions.R`).
+    - **Rule:** a post-cutoff "new region" counts only if (1) the species' taxon group already had ≥100 GBIF records there before the cutoff, using the group's study species as target group, and (2) the species has ≥2 post-cutoff records there.
+    - Sensitivity runs at ≥50 and ≥500.
+    - GBIF caps multi-taxonKey queries at about 100 keys (231 returned HTTP 400), so effort is queried in chunks of 100 and summed. Effort per region is in `data/derived/target_group_effort_gadm1.csv`.
+    - **Result: about 77% of the raw "new regions" had fewer than 100 group records before 2015.** Most apparent post-2015 spread was sampling growth, not invasion.
+    - **Usable species at the 2015 cutoff (≥5 corrected new regions):**
+
+      | Effort threshold | All | Fish | Plants | Crayfish/crabs | Gastropods | Bivalves |
+      |---|---|---|---|---|---|---|
+      | ≥100 (main) | **151/344** | 63 | 60 | 13 | 11 | 4 |
+      | ≥50 | 170 | – | – | – | – | – |
+      | ≥500 | 84 | – | – | – | – | – |
+
+      At 2018: 127 (≥100).
+    - **Bivalves become thin** (4 of 9 at ≥100, 1 at ≥500).
+    - Corrected values for flagship invaders look plausible: round goby +34, carp +29, Chinese mitten crab +15, *Procambarus* +11, *Corbicula* +10, *Dreissena polymorpha* +5.
+    - **Exclude *Cyprinus rubrofuscus* from the validation.** It keeps +179 corrected regions, almost certainly a taxonomic-split artifact (East Asian carp records re-identified after 2015) that effort cannot fix. It stays in the stack.
+    - **Still open:** the measure is not restricted to the invaded range, so native-range infill still counts. That needs native ranges per species.
+  - **First stacked maps built, 2026-12-16** (`scripts/stack_sdm_maps.R`, 344 species, current conditions).
+    - **Thresholds:** each species' saved mean map (GLM + RF) is cut at its own max-TSS threshold. Presence/background points are rebuilt exactly as in the batch (seed 42). Thresholds are in `data/derived/sdm_thresholds.csv`.
+      - Median threshold 427/1000; median TSS 0.80, range 0.61-0.98.
+      - Correlation with the mean of biomod2's run-level TSS cutoffs: only r=0.59. Ours run about 50 higher, as expected, because the averaged map differs from any single run.
+    - **Two stacks:**
+      - Sum of suitabilities: "expected species". Per-cell mean 63, range 25-128.
+      - Binary count: per-cell median 50, 95th percentile 137, max 177.
+    - Both stacks also exist per taxon group, in `outputs/stacked/` on Disk_OR. The figure is `outputs/figures/fig5_stacked_richness_current.png`.
+    - **NOT yet interpretable. Two real problems found:**
+      1. **Extrapolation into unsampled cold regions.** Predicted richness rises toward the pole and peaks where there is almost no data:
+
+         | Latitude band | Occurrence records | Records per 1,000 cells | Median binary richness |
+         |---|---|---|---|
+         | 70-90°N | 101 | 1.2 | **138** |
+         | 60-70°N | – | 40 | 114 |
+         | 30-45°N (best-sampled) | – | 847 | 39 |
+
+         - The batch ran with `build.clamping.mask = FALSE`, and its background is occurrence-based, so it never covers Arctic conditions.
+         - **Fix:** mask cells outside each species' training environment (MESS or biomod2 clamping mask) before stacking.
+      2. **Native and invaded ranges are pooled.** SInAS species are alien *somewhere*, but most GBIF records come from their native range, and many are Holarctic natives (*Lota lota*, *Salmo trutta*, *Radix auricularia*, *Potamogeton*).
+         - So the stack currently shows "where many Holarctic freshwater species could live", not "where invaders overlap".
+         - **For the meltdown test, count a species in a cell only where the cell lies outside its native range.**
+         - Candidate native-range sources:
+           - Fish: Tedesco et al. 2017 global freshwater fish database (basin-level native/exotic status).
+           - Plants: POWO/WCVP native distributions (TDWG level 3).
+           - Molluscs and crustaceans: harder; derive native as "not in SInAS/GRIIS alien regions" or take it from the literature.
+         - The same native ranges also fix the open native-infill issue in the validation measure above.
+    - **Smaller point:** the suitability-sum stack has a floor of about 25 expected species everywhere, from many small suitabilities adding up. Report the binary stack as the main one, and the suitability sum as the over-prediction check.
+  - Also: the renv project library had lost 17 package links (links last changed 2026-11-08). `renv::restore()` relinked them from cache with no version changes.
+
 ---
 
 ## 11. Immediate next actions
@@ -408,7 +545,7 @@ occurrence count comfortably above the marginal-species threshold.
 3. [ ] Finalize the 11-species shortlist (decide on the two marginal species).
 4. [ ] Pull and clean GBIF + SInAS occurrence data for the shortlist.
 5. [ ] Prototype the freshwater-SDM pipeline on 1-2 species before scaling to all 11.
-6. [ ] **(New, 2026-09-05, highest priority before committing to the Section 3a reframe)** Check occurrence-record temporal depth per shortlisted species — confirm whether a defensible pre/post historical cutoff (candidate 2015 or 2018) leaves enough clean records on both sides to support the retrospective validation step (Section 6 step 5a). This single check determines whether the Nature Communications-tier ambition (Section 9) is realistic or whether to proceed on the Global Change Biology / Diversity and Distributions fallback framing from the outset.
+6. [x] **(Done 2026-12-16. Feasible on data depth with a 2015 cutoff, 231/351 species usable; needs a sampling-effort correction. See the Section 10 entry of that date.) (New, 2026-09-05, highest priority before committing to the Section 3a reframe)** Check occurrence-record temporal depth per shortlisted species — confirm whether a defensible pre/post historical cutoff (candidate 2015 or 2018) leaves enough clean records on both sides to support the retrospective validation step (Section 6 step 5a). This single check determines whether the Nature Communications-tier ambition (Section 9) is realistic or whether to proceed on the Global Change Biology / Diversity and Distributions fallback framing from the outset.
 7. [ ] Pull the spatial data behind Overed-Sayer et al. (2025, *Nature*)'s IUCN freshwater fauna assessment (or confirm public availability) to support the Section 6 step 6 biodiversity/extinction-risk overlay.
 
 
