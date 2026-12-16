@@ -8,7 +8,7 @@
 # Usage: Rscript scripts/run_sdm_batch.R  (safe to interrupt/resume any time
 # -- already-successful species are skipped via data/derived/sdm_batch_results.csv)
 
-setwd("/Users/olivierraven/Documents/Education:work/Freshwater_Invasion_Risk")
+setwd("/Users/olivierraven/Documents/Education_work/Freshwater_Invasion_Risk")
 suppressMessages({
   library(tidyverse)
   library(terra)

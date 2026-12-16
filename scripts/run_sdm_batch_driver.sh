@@ -13,7 +13,7 @@
 #
 # Usage: nohup scripts/run_sdm_batch_driver.sh > /tmp/sdm_batch_driver.log 2>&1 &
 
-cd "/Users/olivierraven/Documents/Education:work/Freshwater_Invasion_Risk" || exit 1
+cd "/Users/olivierraven/Documents/Education_work/Freshwater_Invasion_Risk" || exit 1
 
 TARGET_LIST="data/derived/bulk_353_species_target_list.csv"
 RESULTS="data/derived/sdm_batch_results.csv"

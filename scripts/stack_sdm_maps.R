@@ -28,7 +28,7 @@
 #
 # Output (external drive): outputs/stacked/richness_{prob,binary}_{all,<group>}_current.tif
 #         data/derived/sdm_thresholds.csv, data/derived/stack_summary.csv
-#         outputs/figures/fig5_stacked_richness_current.png
+#         outputs/figures/figS_stacked_richness_unmasked.png
 #
 # Run: Rscript scripts/stack_sdm_maps.R  (~10-20 min)
 
@@ -170,7 +170,7 @@ fig_a <- map_panel(stacks$prob_all, "A. Expected number of suitable species (sum
                    "Expected\nspecies")
 fig_b <- map_panel(stacks$binary_all, "B. Number of species predicted suitable (each map cut at max-TSS threshold)",
                    "Species")
-png("outputs/figures/fig5_stacked_richness_current.png", width = 12, height = 11, units = "in", res = 200)
+png("outputs/figures/figS_stacked_richness_unmasked.png", width = 12, height = 11, units = "in", res = 200)
 grid::grid.newpage()
 grid::pushViewport(grid::viewport(layout = grid::grid.layout(2, 1)))
 print(fig_a, vp = grid::viewport(layout.pos.row = 1, layout.pos.col = 1))

@@ -534,6 +534,36 @@ occurrence count comfortably above the marginal-species threshold.
            - Molluscs and crustaceans: harder; derive native as "not in SInAS/GRIIS alien regions" or take it from the literature.
          - The same native ranges also fix the open native-infill issue in the validation measure above.
     - **Smaller point:** the suitability-sum stack has a floor of about 25 expected species everywhere, from many small suitabilities adding up. Report the binary stack as the main one, and the suitability sum as the over-prediction check.
+  - **Follow-up the same day: Arctic diagnosis corrected, coverage mask added, native ranges added for fish and plants.**
+    - **The Arctic peak was not extrapolation outside the training range.** Every predictor in Arctic cells lies within the training range (including the 273.25 K frozen floor), and an ExDet/Mahalanobis combination check flags 0% of cells >70°N. A clamping/MESS mask would therefore have done nothing.
+      - **The real cause is thin coverage inside the range.** Rivers with a warmest-month water temperature <285 K are 14.4% of river cells but 0.55% of the 556k occurrence points the target-group background is drawn from, about 26× under-represented.
+      - So the models barely see cold water as "available", and East Asian warm-temperate fish come out suitable in the Arctic: *Zacco platypus*, *Misgurnus anguillicaudatus* and *Oryzias sinensis* in more than 50% of Arctic cells.
+      - Warm-water species behave correctly: tilapia, *Pontederia*, *Pistia*, guppy and *Procambarus* are 0-2% suitable in the Arctic.
+    - **Coverage mask** (`scripts/coverage_mask.R`, `scripts/mask_stacks.R`).
+      - **Rule:** water temperature dominates the models (WT_mean is the top predictor for 220/344 species, WT_min for 76), so coverage is measured in WT_mean × WT_max space with 1 K bins. A cell is kept if its bin holds ≥100 occurrence points; sensitivity runs at 50 and 250.
+      - **Effect:** 74% of river cells are kept, but only 20% of cells >70°N, 54% at 60-70°N and 70% in the tropics.
+      - **Check:** in well-covered cells >60°N, the warm-temperate species drop to 4-14% suitable, while true boreal species (burbot, pike, Arctic char) stay at 90-100%. The mask works.
+      - **But the northern peak survives masking** (median 111 species at 60-70°N), because it comes from the species pool, i.e. Holarctic natives.
+      - **Proper fix, later:** refit with a background that represents cold water, e.g. target-group plus environmentally stratified points. Fold this into the DynQual refit if that goes ahead.
+      - Main figure: `outputs/figures/fig5_stacked_richness_current.png` (masked). The unmasked version was renamed to `figS_stacked_richness_unmasked.png`.
+    - **Native ranges** (`scripts/native_range_stacks.R`). The data is on Disk_OR under `native_ranges/`.
+      - **Fish:** Tedesco et al. 2017 (*Sci Data* 4:170141, CC0), 3,119 drainage basins with native/exotic status.
+        - All 227 fish match: 214 on the FishBase-valid name, 10 on the name in source, 3 by hand (*Chelon ramada* = *Liza ramada*; *Coptodon zillii* = *Tilapia zillii*; *Mayaheros urophthalmus* = *Cichlasoma urophthalmum*).
+        - 37 of our fish have no exotic basin at all in Tedesco.
+        - The basins cover 79% of covered river cells. Cells outside them are left out of the fish stacks.
+      - **Plants:** WCVP (Kew, 2026-06-04 release) native/introduced by TDWG level-3 region.
+        - 67/70 match, all as accepted names.
+        - *Riccia fluitans* and *Ricciocarpos natans* are liverworts, which WCVP (vascular plants only) does not cover, so they are left out.
+        - *Nymphaea marliacea* is a garden hybrid, so all its cells count as non-native.
+      - **Invertebrates** (47 crayfish/crabs, gastropods and bivalves): not done yet; there is no single global native-range source.
+      - **Stacks** (295 species, coverage-masked): non-native suitable / already invaded (suitable and recorded as introduced there) / primed (suitable, not native, not yet recorded). Figure: `outputs/figures/fig6_nonnative_stacks_current.png`.
+      - **Results:**
+        - Removing native ranges cuts the northern peak from a median of 111 species at 60-70°N to 48, with 13-27 elsewhere.
+        - Of each species' suitable cells (median): fish are 26% native, 1% already invaded, 69% primed and 24% outside the basin data; plants are 40% native, 0.7% invaded and 53% primed.
+        - **The "already invaded" map has face validity.** Its hotspots are the Colorado River basin (up to 34 species), the Great Lakes, western Europe, New Zealand and mainland Southeast Asia.
+        - **The primed map still peaks in Siberia, northern Canada and the Amur basin.** Some of that is real: cold-water species from one continent are suitable on the other, e.g. brown trout in North America. Some may be incomplete Tedesco species lists for remote basins, where "not recorded" does not mean absent.
+        - Large basins also cover many cells, so one basin's species list sets a big area.
+      - **Useful for the retrospective validation:** Tedesco's exotic records form a snapshot from about 2015-2017, which can serve as the pre-cutoff "already invaded" state.
   - Also: the renv project library had lost 17 package links (links last changed 2026-11-08). `renv::restore()` relinked them from cache with no version changes.
 
 ---
