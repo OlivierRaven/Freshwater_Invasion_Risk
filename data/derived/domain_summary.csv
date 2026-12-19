@@ -1,0 +1,10 @@
+measure,value
+cells with DynQual water data,2120225
+cells in domain,1203872
+share of water cells kept,0.5678038887382235
+cells kept by flow,1109039
+cells kept by lake only,94833
+share of records in domain,0.8618076399466955
+share of records kept by lake only,0.025483274016232325
+median share of a species' records lost,0.10675381263616557
+species losing > 25% of records,49

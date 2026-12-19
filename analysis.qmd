@@ -1057,6 +1057,161 @@ run_if_needed("dynqual_baseline", step_dynqual_baseline,
 print(terra::rast(file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif")))
 ```
 
+## 4c. River and lake domain (2026-12-19)
+
+All study species live in water, so models are fitted and projected only on cells that
+hold real rivers or lakes. At 5 arcmin every land cell has a modelled channel, so the
+filter uses flow and lakes (rule and reasons: `CLAUDE.md` Section 10, 2026-12-19):
+
+- a cell is kept if its DynQual mean flow over 1985-2014 is at least 0.5 m³/s (the
+  cut-off used for the background in the river prawn project), or
+- it touches a LakeATLAS lake of at least 1 km² (rasterized with ALL_TOUCHED, so small
+  lakes still count in every cell they cross).
+
+The table reports, per species, the share of its records that fall outside the domain.
+
+```{r}
+#| label: step-river-domain
+step_river_domain <- quote({
+  domain_dir <- file.path(data_root, "outputs", "domain")
+  dir.create(domain_dir, showWarnings = FALSE, recursive = TRUE)
+  terraOptions(tempdir = file.path(data_root, "terra_tmp"), memfrac = 0.4)
+
+  base <- rast(file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif"))
+  q_mean <- base[["Q_mean"]]
+  has_water_data <- !is.na(base[["WT_mean"]])
+
+  # lakes >= min_lake_km2 on the same 5-arcmin grid. gdal rasterize runs in GDAL's own
+  # code, so the 1.4M lake polygons never load into R (see Section 4, 2026-10-08).
+  lake_tif <- file.path(domain_dir, sprintf("lakes_ge%gkm2_5arcmin.tif", min_lake_km2))
+  sf::gdal_utils("rasterize",
+    source = file.path(hydroatlas_dir, "LakeATLAS_v10.gdb"),
+    destination = lake_tif,
+    options = c("-l", lake_layer, "-where", sprintf("%s >= %g", lake_area_field, min_lake_km2),
+                "-burn", "1", "-at", "-init", "0",
+                "-te", "-180", "-90", "180", "90", "-ts", "4320", "2160",
+                "-ot", "Byte", "-co", "COMPRESS=DEFLATE"))
+  lakes <- rast(lake_tif)
+  ext(lakes) <- ext(base); crs(lakes) <- crs(base)
+
+  domain <- ifel(has_water_data & ((!is.na(q_mean) & q_mean >= min_flow) | lakes == 1), 1, NA)
+  names(domain) <- "river_lake_domain"
+  writeRaster(domain, file.path(domain_dir, "river_lake_domain.tif"), overwrite = TRUE,
+              datatype = "INT1U", gdal = "COMPRESS=DEFLATE")
+
+  # how much of the grid and of the records the filter keeps
+  v_dom <- values(domain, mat = FALSE)
+  v_water <- values(has_water_data, mat = FALSE)
+  v_q <- values(q_mean, mat = FALSE)
+  v_lake <- values(lakes, mat = FALSE)
+  occ <- read_csv("data/derived/occurrences_with_predictors.csv",
+                  col_select = c(species_requested, decimalLatitude, decimalLongitude),
+                  show_col_types = FALSE)
+  cell <- cellFromXY(domain, as.matrix(occ[, c("decimalLongitude", "decimalLatitude")]))
+  occ$in_domain <- !is.na(v_dom[cell])
+  occ$flow_ok <- !is.na(v_q[cell]) & v_q[cell] >= min_flow
+  occ$lake_ok <- !is.na(v_lake[cell]) & v_lake[cell] == 1
+
+  loss <- occ |>
+    group_by(species_requested) |>
+    summarise(n_records = n(), n_in_domain = sum(in_domain),
+              share_lost = 1 - mean(in_domain), .groups = "drop") |>
+    arrange(desc(share_lost))
+  write_csv(loss, "data/derived/domain_record_loss.csv")
+
+  summary_tbl <- tibble(
+    measure = c("cells with DynQual water data", "cells in domain",
+                "share of water cells kept", "cells kept by flow", "cells kept by lake only",
+                "share of records in domain", "share of records kept by lake only",
+                "median share of a species' records lost", "species losing > 25% of records"),
+    value = c(sum(v_water, na.rm = TRUE), sum(!is.na(v_dom)),
+              sum(!is.na(v_dom)) / sum(v_water, na.rm = TRUE),
+              sum(v_water & !is.na(v_q) & v_q >= min_flow, na.rm = TRUE),
+              sum(!is.na(v_dom) & !(!is.na(v_q) & v_q >= min_flow)),
+              mean(occ$in_domain), mean(occ$in_domain & !occ$flow_ok),
+              median(loss$share_lost), sum(loss$share_lost > 0.25)))
+  write_csv(summary_tbl, "data/derived/domain_summary.csv")
+})
+run_if_needed("river_domain", step_river_domain,
+  inputs = c("data/derived/occurrences_with_predictors.csv",
+             file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif")),
+  outputs = c(file.path(data_root, "outputs", "domain", "river_lake_domain.tif"),
+              "data/derived/domain_record_loss.csv", "data/derived/domain_summary.csv"),
+  params = list(min_flow = 0.5, min_lake_km2 = 1,
+                lake_layer = "LakeATLAS_v10_pol", lake_area_field = "Lake_area"))
+```
+
+```{r}
+#| label: show-river-domain
+knitr::kable(read_csv("data/derived/domain_summary.csv", show_col_types = FALSE), digits = 3)
+knitr::kable(head(read_csv("data/derived/domain_record_loss.csv", show_col_types = FALSE), 15),
+             digits = 3, caption = "Species losing the largest share of records to the domain filter")
+```
+
+### Predictor table for the domain
+
+One row per domain cell with the DynQual water variables (1985-2014) and the 5 HydroATLAS
+variables kept by the 2026-10-14 correlation screen. The refit uses 9 of them: WT_mean,
+WT_range (warmest minus coldest month), logQ_mean, logQ_range and the 5 HydroATLAS
+variables. WT_max and WT_min stay in the table but are not used, because over the domain
+they correlate with WT_mean at r = 0.94-0.95. The refit fits and
+projects on this table instead of on rasters. That uses far less memory than projecting on the
+2.1M-cell global raster (the 2026-10-29 problem), and it avoids the terra multi-layer
+extraction bug. Each species' predictions are saved as one value per row of this table.
+
+```{r}
+#| label: step-domain-predictors
+step_domain_predictors <- quote({
+  domain_dir <- file.path(data_root, "outputs", "domain")
+  base <- rast(file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif"))
+  dom <- rast(file.path(domain_dir, "river_lake_domain.tif"))
+  cells <- which(!is.na(values(dom, mat = FALSE)))
+
+  # one layer at a time (multi-layer extraction drops rows, Section 4, 2026-10-08)
+  vals <- lapply(dynqual_vars, function(v) values(base[[v]], mat = FALSE)[cells])
+  for (v in hydro_vars) {
+    r <- rast(file.path(hydroatlas_dir, "rasterized", paste0(v, ".tif")))
+    ext(r) <- ext(base)
+    vals[[v]] <- values(r, mat = FALSE)[cells]
+  }
+  names(vals) <- c(dynqual_vars, hydro_vars)
+  xy <- xyFromCell(base, cells)
+  tab <- tibble(cell = cells, x = xy[, 1], y = xy[, 2], !!!vals)
+  # seasonal range of water temperature: WT_mean, WT_max and WT_min correlate at
+  # r = 0.83-0.95 over the domain, above the |r| > 0.8 rule, so the refit uses
+  # WT_mean + WT_range (r = -0.35) instead (CLAUDE.md, 2026-12-19)
+  tab$WT_range <- tab$WT_max - tab$WT_min
+  complete <- complete.cases(tab)
+  saveRDS(tab[complete, ], file.path(domain_dir, "domain_predictors.rds"))
+
+  # Spearman correlations on a random 200,000 domain cells; pairs above |0.8| are listed
+  set.seed(42)
+  smp <- tab[complete, ][sample.int(sum(complete), min(2e5, sum(complete))), c(dynqual_vars, "WT_range", hydro_vars)]
+  cm <- cor(smp, method = "spearman")
+  pairs <- as_tibble(as.table(cm), .name_repair = ~ c("var1", "var2", "rho")) |>
+    filter(as.character(var1) < as.character(var2)) |>
+    arrange(desc(abs(rho)))
+  write_csv(pairs, "data/derived/predictor_correlation_v2.csv")
+  write_csv(tibble(measure = c("domain cells", "cells with all predictors", "cells dropped (missing predictor)"),
+                   value = c(length(cells), sum(complete), sum(!complete))),
+            "data/derived/domain_predictors_summary.csv")
+})
+run_if_needed("domain_predictors", step_domain_predictors,
+  inputs = c(file.path(data_root, "outputs", "domain", "river_lake_domain.tif"),
+             file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif")),
+  outputs = c(file.path(data_root, "outputs", "domain", "domain_predictors.rds"),
+              "data/derived/predictor_correlation_v2.csv", "data/derived/domain_predictors_summary.csv"),
+  params = list(dynqual_vars = c("WT_mean", "WT_max", "WT_min", "logQ_mean", "logQ_range"),
+                hydro_vars = c("UPLAND_SKM", "CATCH_SKM", "ORD_CLAS", "slp_dg_cav", "ele_mt_cav")))
+```
+
+```{r}
+#| label: show-domain-predictors
+knitr::kable(read_csv("data/derived/domain_predictors_summary.csv", show_col_types = FALSE))
+knitr::kable(head(read_csv("data/derived/predictor_correlation_v2.csv", show_col_types = FALSE), 10),
+             digits = 2, caption = "Strongest predictor correlations over the domain (Spearman)")
+```
+
 ## 5. Individual species SDMs
 
 <!-- Section 6, step 3 of the proposal. First working prototype, one species
@@ -1486,6 +1641,140 @@ for (i in seq_along(species_to_run)) {
     sdm_results_path, append = file.exists(sdm_results_path)
   )
   message(sprintf("[%d/%d] %s: %s (%.1f min)", i, length(species_to_run), sp, result$status, runtime_min))
+}
+```
+
+### 5b. Refit on DynQual, river domain, mixed background (2026-12-19)
+
+Refit of all 344 species (the 351 minus the 7 genera) with the three changes decided on
+2026-12-19 (`CLAUDE.md` Section 10):
+
+1. DynQual 1985-2014 water temperature and flow instead of FutureStreams (Section 4b).
+2. Fitting and projection only within the river and lake domain (Section 4c).
+3. Background: 5,000 target-group points (records of the other study species, so
+   sampling bias is corrected as before) plus 5,000 random domain cells, so cold and remote
+   waters appear in the background at their real share of the domain. This replaces the
+   coverage mask (Section 6b) as the fix for the Arctic over-prediction.
+
+Presences are thinned to one per 5-arcmin cell. Same algorithms and validation as the first
+batch (GLM + RF, 2-fold CV, TSS and AUCroc), so differences come from the data, not the
+method. The max-TSS threshold of the averaged map is computed inside the batch on the
+same presence and background rows.
+
+The batch runs outside the render (many hours). `scripts/run_sdm_batch_v2.R` reads the
+chunks `setup`, `sdm-v2-functions` and `sdm-v2-batch` from this file and runs them, so
+the code lives only here. Start it with `scripts/run_sdm_batch_v2_driver.sh`.
+
+```{r}
+#| label: sdm-v2-functions
+sdm_v2_dir <- file.path(data_root, "outputs", "sdm_v2_dynqual")
+sdm_v2_vars <- c("WT_mean", "WT_range", "logQ_mean", "logQ_range",
+                 "UPLAND_SKM", "CATCH_SKM", "ORD_CLAS", "slp_dg_cav", "ele_mt_cav")
+sdm_v2_settings <- list(n_bg_target = 5000, n_bg_random = 5000, seed = 42)
+sdm_v2_paths <- list(
+  results = "data/derived/sdm_v2_results.csv",
+  evaluation = "data/derived/sdm_v2_evaluation.csv",
+  importance = "data/derived/sdm_v2_variable_importance.csv",
+  thresholds = "data/derived/sdm_v2_thresholds.csv")
+# the 344 species: genera dropped (CLAUDE.md, 2026-12-16)
+sdm_v2_species <- read_csv("data/derived/bulk_353_species_target_list.csv", show_col_types = FALSE) |>
+  filter(str_detect(species_requested, " ")) |>
+  pull(species_requested)
+
+# Domain table plus, per occurrence record, its row in that table (records outside the domain dropped)
+load_sdm_v2_inputs <- function() {
+  dom <- readRDS(file.path(data_root, "outputs", "domain", "domain_predictors.rds"))
+  template <- rast(file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif"))[[1]]
+  occ <- read_csv("data/derived/occurrences_with_predictors.csv",
+                  col_select = c(species_requested, decimalLatitude, decimalLongitude),
+                  show_col_types = FALSE)
+  occ$row <- match(cellFromXY(template, as.matrix(occ[, c("decimalLongitude", "decimalLatitude")])), dom$cell)
+  list(dom = dom, occ = occ[!is.na(occ$row), c("species_requested", "row")])
+}
+
+# max-TSS threshold on the 0-1000 scale: sensitivity on presences, specificity on background
+max_tss <- function(p_pres, p_bg) {
+  t <- 0:1000
+  sens <- 1 - ecdf(p_pres)(t - 0.5)
+  spec <- ecdf(p_bg)(t - 0.5)
+  i <- which.max(sens + spec - 1)
+  c(threshold = t[i], tss = sens[i] + spec[i] - 1)
+}
+
+fit_one_sdm_v2 <- function(species_name, inp, s = sdm_v2_settings) {
+  clean_name <- gsub("[^A-Za-z0-9]+", "_", species_name)  # hyphens etc. break biomod2's formulas
+  pres_rows <- unique(inp$occ$row[inp$occ$species_requested == species_name])  # thinned: one per cell
+  if (length(pres_rows) < 20) stop("fewer than 20 presence cells in the domain")
+
+  set.seed(s$seed)
+  tg_pool <- inp$occ$row[inp$occ$species_requested != species_name]
+  bg_target <- tg_pool[sample.int(length(tg_pool), s$n_bg_target)]
+  bg_random <- sample.int(nrow(inp$dom), s$n_bg_random)
+  rows <- c(pres_rows, bg_target, bg_random)
+  bg_idx <- (length(pres_rows) + 1):length(rows)
+
+  bm_data <- BIOMOD_FormatingData(
+    resp.var = c(rep(1, length(pres_rows)), rep(NA, length(bg_idx))),
+    resp.xy = as.matrix(inp$dom[rows, c("x", "y")]),
+    expl.var = as.data.frame(inp$dom[rows, sdm_v2_vars]),
+    resp.name = clean_name, dir.name = sdm_v2_dir, PA.nb.rep = 0)
+
+  bm_models <- BIOMOD_Modeling(
+    bm.format = bm_data, models = c("GLM", "RF"),
+    CV.strategy = "kfold", CV.k = 2, CV.nb.rep = 1,
+    OPT.strategy = "bigboss", var.import = 3,
+    metric.eval = c("TSS", "AUCroc"), seed.val = s$seed)
+
+  bm_proj <- BIOMOD_Projection(
+    bm.mod = bm_models, proj.name = "current",
+    new.env = as.data.frame(inp$dom[, sdm_v2_vars]),
+    new.env.xy = as.data.frame(inp$dom[, c("x", "y")]),
+    models.chosen = "all", build.clamping.mask = FALSE)
+
+  # unweighted mean of the run-level maps (as in the first batch), one value per domain row
+  pr <- get_predictions(bm_proj)
+  pred <- as.integer(round(tapply(pr$pred, factor(pr$points, levels = seq_len(nrow(inp$dom))), mean)))
+  saveRDS(pred, file.path(sdm_v2_dir, paste0(clean_name, "_pred_current.rds")))
+
+  thr <- max_tss(pred[pres_rows], pred[rows[bg_idx]])
+  write_csv(tibble(species = species_name, threshold = thr[["threshold"]], tss = thr[["tss"]],
+                   n_presence_cells = length(pres_rows),
+                   prevalence = mean(pred >= thr[["threshold"]])),
+            sdm_v2_paths$thresholds, append = file.exists(sdm_v2_paths$thresholds))
+  write_csv(get_evaluations(bm_models) |> mutate(species = species_name),
+            sdm_v2_paths$evaluation, append = file.exists(sdm_v2_paths$evaluation))
+  write_csv(get_variables_importance(bm_models) |> mutate(species = species_name),
+            sdm_v2_paths$importance, append = file.exists(sdm_v2_paths$importance))
+
+  rm(bm_data, bm_models, bm_proj, pr); invisible(gc(verbose = FALSE))
+  length(pres_rows)
+}
+```
+
+```{r}
+#| label: sdm-v2-batch
+#| eval: false
+# Run by scripts/run_sdm_batch_v2.R, one species per R process (the 2026-10-29 memory fix).
+# Species that succeeded, or failed twice, are skipped. Exits with status 3 when none are left.
+dir.create(sdm_v2_dir, showWarnings = FALSE, recursive = TRUE)
+prev <- if (file.exists(sdm_v2_paths$results)) read_csv(sdm_v2_paths$results, show_col_types = FALSE) else
+  tibble(species = character(), status = character())
+skip <- c(prev$species[prev$status == "success"],
+          prev |> filter(status == "failed") |> count(species) |> filter(n >= 2) |> pull(species))
+species_to_run <- head(setdiff(sdm_v2_species, skip), as.integer(Sys.getenv("SDM_BATCH_LIMIT", "1")))
+if (!length(species_to_run)) { message("=== SDM v2: no species left ==="); quit(status = 3) }
+
+inp <- load_sdm_v2_inputs()
+for (sp in species_to_run) {
+  t0 <- Sys.time()
+  res <- tryCatch(list(status = "success", error = NA_character_, n = fit_one_sdm_v2(sp, inp)),
+                  error = function(e) list(status = "failed", error = conditionMessage(e), n = NA_integer_))
+  mins <- round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 2)
+  write_csv(tibble(species = sp, status = res$status, n_presence_cells = res$n, runtime_min = mins,
+                   error = res$error, completed_at = as.character(Sys.time())),
+            sdm_v2_paths$results, append = file.exists(sdm_v2_paths$results))
+  message(sprintf("%s: %s (%.1f min)%s", sp, res$status, mins,
+                  if (is.na(res$error)) "" else paste(" --", res$error)))
 }
 ```
 

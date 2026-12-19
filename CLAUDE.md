@@ -619,6 +619,42 @@ occurrence count comfortably above the marginal-species threshold.
     - Stamps in `data/derived/.stamps/` are tracked in git, as in the prawn project.
     - Large inputs are fingerprinted through a small proxy file. For example, `sdm_batch_results.csv` stands in for the 351 SDM rasters, and the 2.5 GB DynQual NetCDFs are md5-checked inside the step rather than fingerprinted on every render.
     - Only the unattended SDM batch stays a script copy of its chunk, run by the driver.
+    - **Revised the same day for the refit batch:** `scripts/run_sdm_batch_v2.R` holds no model code at all. It reads the chunks `setup`, `sdm-v2-functions` and `sdm-v2-batch` from `analysis.qmd` and runs them, so the two cannot drift. Driver: `scripts/run_sdm_batch_v2_driver.sh` (one species per R process, `caffeinate` tied to the driver).
+
+- **Refit inputs built, 2026-12-19** (`analysis.qmd` Sections 4b, 4c, 5b).
+  - **DynQual baseline 1985-2014:** 2,120,225 cells with data.
+    - Water temperature runs 0.1-42.0 °C. 0.1 °C is DynQual's frozen floor.
+    - Mean flow runs 0 to about 130,000 m³/s.
+  - **River/lake domain:** 1,203,872 cells, 57% of DynQual water cells.
+    - 1,109,039 cells are kept by flow (≥0.5 m³/s) and 94,833 by lakes only (LakeATLAS `LakeATLAS_v10_pol`, `Lake_area` ≥1 km², ALL_TOUCHED).
+    - 11,426 domain cells lack a HydroATLAS value and are dropped, leaving 1,192,446 cells for modelling.
+  - **Records kept:** 86% of occurrence records fall in the domain; 2.5% are kept only through the lake rule.
+    - Median loss per species: 10.7%. 49 species lose more than 25%.
+    - The biggest losers are mostly coastal, estuarine or diadromous species: *Alosa sapidissima* 86%, *Terapon theraps* 84%, *Dicentrarchus labrax* 58%, *Mugil curema*, *Chelon labrosus*, *Lutjanus argentimaculatus*, *Rhithropanopeus harrisii*.
+    - Their lost records sit on coasts, so here the domain also does the freshwater/inland filter (Section 6 step 1) that was never built.
+    - A few brackish-tolerant plants and lake fish also lose a lot: *Stuckenia filiformis* 71%, *Najas marina* 55%, *Coregonus maraena* 77%.
+    - Per-species table: `data/derived/domain_record_loss.csv`. Check before trusting those species' maps.
+  - **Predictor change: WT_mean + WT_range instead of WT_mean + WT_max + WT_min.**
+    - Over the domain, the three correlate at r = 0.83-0.95 (WT_mean vs WT_min 0.95, vs WT_max 0.94), above the project's |r| > 0.8 rule.
+    - The rule now has to hold over the domain because half the background is random domain cells. Over occurrence cells they are 0.46-0.84.
+    - WT_range (warmest minus coldest month) correlates −0.35 with WT_mean over the domain and −0.07 over occurrence cells. Together with WT_mean it still carries the warm and cold extremes.
+    - The refit uses 9 predictors: WT_mean, WT_range, logQ_mean, logQ_range, UPLAND_SKM, CATCH_SKM, ORD_CLAS, slp_dg_cav, ele_mt_cav.
+    - No other pair exceeds |0.6|. Full table: `data/derived/predictor_correlation_v2.csv`.
+    - Easy to reverse: one line, `sdm_v2_vars`.
+  - **Smoke test, 3 species: it works, and the Arctic over-prediction is gone.**
+
+    | Species | Presence cells (thinned) | Time | max-TSS threshold | TSS | Share of domain suitable | Suitable 60-70°N | Suitable >70°N |
+    |---|---|---|---|---|---|---|---|
+    | *Zacco platypus* | 277 | 3.0 min | 319 | 0.90 | 2.5% | 0.1% (first batch: >50% of Arctic cells) | 0% |
+    | *Cyprinus carpio* | 3,408 | 5.3 min | – | 0.68 | 7.1% | 0% | 0% |
+    | *Procambarus clarkii* | 2,215 | 4.8 min | – | 0.73 | 7.9% | 0% | 0% |
+
+    - Carp is suitable mostly at 30-60°N and in the far south (48% of domain cells south of 30°S, i.e. southern Australia, where it is a major invader).
+    - Cross-validated AUC: carp 0.78-0.79, *Procambarus* 0.87-0.88, *Zacco* 0.95.
+      - Lower than the first batch (e.g. carp prototype 0.81-0.82 for RF). Expected: presences are now thinned to one per cell, which removes the inflation from many records in the same cell.
+    - Loading inputs takes 0.04 min: 1,192,446 domain rows; 476,423 records fall in the domain.
+    - Estimated full run: 344 × ~4.5 min ≈ 26 h.
+    - Results: `outputs/sdm_v2_dynqual/` on Disk_OR, plus `data/derived/sdm_v2_*.csv`.
 
 ---
 
