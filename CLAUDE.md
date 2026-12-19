@@ -566,6 +566,60 @@ occurrence count comfortably above the marginal-species threshold.
       - **Useful for the retrospective validation:** Tedesco's exotic records form a snapshot from about 2015-2017, which can serve as the pre-cutoff "already invaded" state.
   - Also: the renv project library had lost 17 package links (links last changed 2026-11-08). `renv::restore()` relinked them from cache with no version changes.
 
+- **Decisions 2026-12-19: refit all SDMs on DynQual, with a river filter and a new background (user: "yes go ahead").**
+  - **Data-set search before deciding** (web, 2026-12-19). No better or newer option was found:
+    - **FutureStreams has no CMIP6 update.** 2026 papers still use the 2022 CMIP5 version, e.g. *Nature Climate Change* 16:1061, doi 10.1038/s41558-026-02731-9, on thermal extremes in 9,809 freshwater species.
+    - **Environment90m** (*ESSD* 18:1541, 2026; hydrography.org/environment90m) was considered and rejected as the main source:
+      - Its climate variables are CHELSA *air* climate, not water temperature.
+      - Its flow is FLO1K, historical only.
+      - Its future GCMs are UKESM, MPI and IPSL; two of the three are "hot".
+      - It is 4.1 TB over 726M stream segments, not feasible globally on this 8 GB machine.
+      - It could serve later for regional zoom-ins.
+    - **Seubert et al. 2026** (*Earth's Future*, doi 10.1029/2025EF007982) is a CMIP6/ISIMIP3b multi-model river-flow ensemble, but covers flow only.
+    - **No global CMIP6 river water-temperature product was found other than DynQual.**
+  - **Why DynQual:**
+    - It is the only global dataset with water temperature *and* flow under CMIP6/SSPs.
+    - Its monthly series runs 1980-2019, so the environment can be matched to the pre-2015 period for the retrospective validation.
+    - It uses the same grid and hydrology-model family as FutureStreams.
+    - The prawn project already has working code for it.
+    - The existing FutureStreams fits become a robustness check on the choice of hydrology product.
+  - **Refit design:**
+    - **Predictors:**
+      - 5 DynQual water variables from monthly means over **1985-2014**: WT_mean, WT_max (warmest month), WT_min (coldest month), logQ_mean, logQ_range (log of highest/lowest monthly flow).
+      - The 5 HydroATLAS variables, unchanged.
+      - Q_zfw and Q_bfi are dropped: they cannot be derived from monthly data, and their importance was low.
+      - The 1985-2014 baseline ends before the 2015 cutoff, so the current models and the validation share it.
+    - **Not used as habitat predictors:**
+      - Salinity: wrong in estuaries.
+      - BOD and pathogens: they measure people more than habitat, so they go into the introduction-pressure part of the null model instead.
+    - **Futures (later):** each GCM's change from its own 2005-2020 run, added to the baseline (the prawn method).
+      - Main range: SSP1-2.6 + SSP3-7.0. SSP5-8.5 as stress test only.
+      - Report results with and without IPSL and UKESM.
+    - **River filter** (user, 2026-12-19: "our animals are all waterbound so we should only see them in rivers"):
+      - **Rule:** keep a cell only if mean flow ≥0.5 m³/s, or if it touches a LakeATLAS lake ≥1 km². 0.5 m³/s is the same cut-off the prawn project used for its background.
+      - **Why:** at 10 km every land cell has a modelled channel. 39% of cells average <0.5 m³/s, against 11% of occurrence records; 13.5% of cells average <0.1 m³/s, against 2.3% of records.
+      - Report the share of each species' records lost to the filter.
+    - **Background:** 50% target-group points, which keep the sampling-bias correction, plus 50% random points over the river/lake domain, so cold and remote waters are represented by their real share of the domain. This replaces the coverage mask as the fix for the Arctic problem.
+    - **Presences:** thinned to one per 5-arcmin cell.
+    - The GBIF sample is still the capped occurrence pull. The full GBIF Download-API pull remains a pre-publication task.
+  - **Workflow rule from the user (2026-12-19):** every analysis must end up in `analysis.qmd`, and long steps must only rerun when needed. Adopted the prawn project's `run_if_needed()` pattern: step code inside `quote()`, fingerprinted on code + settings + input-file md5, with stamps in `data/derived/.stamps/`.
+    - **Done 2026-12-19.** The standalone scripts named in the 2026-12-16 entries above were moved into `analysis.qmd` and deleted:
+
+      | Old script | Now in `analysis.qmd` |
+      |---|---|
+      | `check_temporal_depth.R` | Section 7a, step `temporal_depth` |
+      | `effort_correct_new_regions.R` | Section 7b, step `effort_correction` |
+      | `stack_sdm_maps.R` | Section 6a, step `stack_v1` |
+      | `coverage_mask.R`, `mask_stacks.R` | Section 6b, steps `coverage_mask`, `mask_stacks` |
+      | `native_range_stacks.R` | Section 6c, step `native_ranges` |
+      | `dynqual_baseline.R` | Section 4b, step `dynqual_baseline` (script kept only until its first run finishes) |
+
+    - The step runner is a new section right after Setup.
+    - The six steps that had already run were stamped as current with `ANALYSIS_STAMP_ONLY=true`, not rerun. A second pass reports all six "up to date, not run".
+    - Stamps in `data/derived/.stamps/` are tracked in git, as in the prawn project.
+    - Large inputs are fingerprinted through a small proxy file. For example, `sdm_batch_results.csv` stands in for the 351 SDM rasters, and the 2.5 GB DynQual NetCDFs are md5-checked inside the step rather than fingerprinted on every render.
+    - Only the unattended SDM batch stays a script copy of its chunk, run by the driver.
+
 ---
 
 ## 11. Immediate next actions
