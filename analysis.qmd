@@ -1212,6 +1212,44 @@ knitr::kable(head(read_csv("data/derived/predictor_correlation_v2.csv", show_col
              digits = 2, caption = "Strongest predictor correlations over the domain (Spearman)")
 ```
 
+### Sampling effort per domain cell (2026-12-20)
+
+Recording effort near each domain cell: log10(1 + GBIF records of all study species within a
+9 × 9-cell window, about 40 km). It is used as a bias covariate in the third fit
+(Section 5c; Warton, Renner & Ramp 2013, *PLoS ONE* 8:e79168). The models learn how
+recording effort shapes where records come from, and are then projected with effort set
+high everywhere, so a lack of records no longer reads as unsuitable habitat. Why: the
+second fit under-predicted the north (`CLAUDE.md`, 2026-12-20).
+
+```{r}
+#| label: step-sampling-effort
+step_sampling_effort <- quote({
+  dom <- readRDS(file.path(data_root, "outputs", "domain", "domain_predictors.rds"))
+  template <- rast(file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif"))[[1]]
+  occ <- read_csv("data/derived/occurrences_with_predictors.csv",
+                  col_select = c(decimalLongitude, decimalLatitude), show_col_types = FALSE)
+  counts <- tabulate(cellFromXY(template, as.matrix(occ)), nbins = ncell(template))
+  near <- focal(setValues(rast(template), counts), w = window_cells, fun = "sum", na.rm = TRUE)
+  effort <- log10(1 + values(near, mat = FALSE)[dom$cell])
+  saveRDS(effort, file.path(data_root, "outputs", "domain", "domain_effort.rds"))
+  write_csv(tibble(measure = c("domain cells", "share with no record within the window",
+                               "median effort", "95th percentile (projection value)"),
+                   value = c(length(effort), mean(effort == 0), median(effort), quantile(effort, 0.95))),
+            "data/derived/domain_effort_summary.csv")
+})
+run_if_needed("sampling_effort", step_sampling_effort,
+  inputs = c("data/derived/occurrences_with_predictors.csv",
+             file.path(data_root, "outputs", "domain", "domain_predictors.rds")),
+  outputs = c(file.path(data_root, "outputs", "domain", "domain_effort.rds"),
+              "data/derived/domain_effort_summary.csv"),
+  params = list(window_cells = 9))
+```
+
+```{r}
+#| label: show-sampling-effort
+knitr::kable(read_csv("data/derived/domain_effort_summary.csv", show_col_types = FALSE), digits = 3)
+```
+
 ## 5. Individual species SDMs
 
 <!-- Section 6, step 3 of the proposal. First working prototype, one species
@@ -1773,6 +1811,128 @@ for (sp in species_to_run) {
   write_csv(tibble(species = sp, status = res$status, n_presence_cells = res$n, runtime_min = mins,
                    error = res$error, completed_at = as.character(Sys.time())),
             sdm_v2_paths$results, append = file.exists(sdm_v2_paths$results))
+  message(sprintf("%s: %s (%.1f min)%s", sp, res$status, mins,
+                  if (is.na(res$error)) "" else paste(" --", res$error)))
+}
+```
+
+### 5c. Third fit: random background plus a sampling-effort covariate (2026-12-20)
+
+The second fit (5b) under-predicted the north: pike was suitable in 5% of 60-70°N domain
+cells and burbot in 12% (`CLAUDE.md`, 2026-12-20). Half its background is random
+domain cells, and the remote northern rivers have few records, so the models learned
+"remote cold water = absent". The first fit had the opposite error. The fix follows
+Warton, Renner & Ramp (2013):
+
+- background: 10,000 random domain cells, covering all environments in proportion
+  to their area;
+- one extra predictor, recording effort (Section 4c), so the models can attribute few
+  records to little recording rather than to bad habitat;
+- projection with effort set to its 95th percentile in every cell, i.e. "where would the
+  species be recorded if every river were as well surveyed as the best-surveyed 5%";
+- the max-TSS threshold is set on the predictions at the real effort of the presence and
+  background cells, then applied to the high-effort map.
+
+Same predictors, algorithms and validation as 5b otherwise. Tested on 4 species on
+2026-12-20 before the full run: pike was suitable in 88% of 60-70°N cells and burbot in
+99.6%, while carp stayed at 3% and *Zacco platypus* at 0.5% there. Cross-validated AUC
+is inflated by the effort predictor (it alone separates records from random cells), so do
+not compare it with 5a/5b. Compare the maps instead.
+
+The 5b results are kept as a sensitivity run. Run with
+`scripts/run_sdm_batch_v2_driver.sh v3` (same runner, chunks `sdm-v3-functions` and
+`sdm-v3-batch`).
+
+```{r}
+#| label: sdm-v3-functions
+sdm_v3_dir <- file.path(data_root, "outputs", "sdm_v3_effort")
+sdm_v3_vars <- c(sdm_v2_vars, "effort")
+sdm_v3_settings <- list(n_bg_random = 10000, effort_projection_quantile = 0.95, seed = 42)
+sdm_v3_paths <- list(
+  results = "data/derived/sdm_v3_results.csv",
+  evaluation = "data/derived/sdm_v3_evaluation.csv",
+  importance = "data/derived/sdm_v3_variable_importance.csv",
+  thresholds = "data/derived/sdm_v3_thresholds.csv")
+
+load_sdm_v3_inputs <- function(s = sdm_v3_settings) {
+  inp <- load_sdm_v2_inputs()
+  inp$dom$effort <- readRDS(file.path(data_root, "outputs", "domain", "domain_effort.rds"))
+  inp$effort_projection <- unname(quantile(inp$dom$effort, s$effort_projection_quantile))
+  inp
+}
+
+# mean over the run-level predictions, one value per row of new_env
+mean_projection <- function(bm_models, new_env, xy, name) {
+  pj <- BIOMOD_Projection(bm.mod = bm_models, proj.name = name, new.env = new_env,
+                          new.env.xy = xy, models.chosen = "all", build.clamping.mask = FALSE)
+  pr <- get_predictions(pj)
+  as.numeric(tapply(pr$pred, factor(pr$points, levels = seq_len(nrow(new_env))), mean))
+}
+
+fit_one_sdm_v3 <- function(species_name, inp, s = sdm_v3_settings) {
+  clean_name <- gsub("[^A-Za-z0-9]+", "_", species_name)
+  pres_rows <- unique(inp$occ$row[inp$occ$species_requested == species_name])  # one per cell
+  if (length(pres_rows) < 20) stop("fewer than 20 presence cells in the domain")
+  set.seed(s$seed)
+  bg_rows <- sample.int(nrow(inp$dom), s$n_bg_random)
+  rows <- c(pres_rows, bg_rows)
+  xy_fit <- as.data.frame(inp$dom[rows, c("x", "y")])
+  env_fit <- as.data.frame(inp$dom[rows, sdm_v3_vars])
+
+  bm_data <- BIOMOD_FormatingData(
+    resp.var = c(rep(1, length(pres_rows)), rep(NA, length(bg_rows))),
+    resp.xy = as.matrix(xy_fit), expl.var = env_fit,
+    resp.name = clean_name, dir.name = sdm_v3_dir, PA.nb.rep = 0)
+  bm_models <- BIOMOD_Modeling(
+    bm.format = bm_data, models = c("GLM", "RF"),
+    CV.strategy = "kfold", CV.k = 2, CV.nb.rep = 1,
+    OPT.strategy = "bigboss", var.import = 3,
+    metric.eval = c("TSS", "AUCroc"), seed.val = s$seed)
+
+  # threshold at the real effort of the fitting cells
+  p_fit <- mean_projection(bm_models, env_fit, xy_fit, "fit")
+  thr <- max_tss(p_fit[seq_along(pres_rows)], p_fit[-seq_along(pres_rows)])
+
+  # map at high effort everywhere
+  env_all <- as.data.frame(inp$dom[, sdm_v3_vars])
+  env_all$effort <- inp$effort_projection
+  pred <- as.integer(round(mean_projection(bm_models, env_all, as.data.frame(inp$dom[, c("x", "y")]), "current")))
+  saveRDS(pred, file.path(sdm_v3_dir, paste0(clean_name, "_pred_current.rds")))
+
+  write_csv(tibble(species = species_name, threshold = thr[["threshold"]], tss = thr[["tss"]],
+                   n_presence_cells = length(pres_rows), prevalence = mean(pred >= thr[["threshold"]])),
+            sdm_v3_paths$thresholds, append = file.exists(sdm_v3_paths$thresholds))
+  write_csv(get_evaluations(bm_models) |> mutate(species = species_name),
+            sdm_v3_paths$evaluation, append = file.exists(sdm_v3_paths$evaluation))
+  write_csv(get_variables_importance(bm_models) |> mutate(species = species_name),
+            sdm_v3_paths$importance, append = file.exists(sdm_v3_paths$importance))
+  rm(bm_data, bm_models); invisible(gc(verbose = FALSE))
+  length(pres_rows)
+}
+```
+
+```{r}
+#| label: sdm-v3-batch
+#| eval: false
+# Run by scripts/run_sdm_batch_v2.R with SDM_RUN=v3, one species per R process.
+# Species that succeeded, or failed twice, are skipped. Exits with status 3 when none are left.
+dir.create(sdm_v3_dir, showWarnings = FALSE, recursive = TRUE)
+prev <- if (file.exists(sdm_v3_paths$results)) read_csv(sdm_v3_paths$results, show_col_types = FALSE) else
+  tibble(species = character(), status = character())
+skip <- c(prev$species[prev$status == "success"],
+          prev |> filter(status == "failed") |> count(species) |> filter(n >= 2) |> pull(species))
+species_to_run <- head(setdiff(sdm_v2_species, skip), as.integer(Sys.getenv("SDM_BATCH_LIMIT", "1")))
+if (!length(species_to_run)) { message("=== SDM v3: no species left ==="); quit(status = 3) }
+
+inp <- load_sdm_v3_inputs()
+for (sp in species_to_run) {
+  t0 <- Sys.time()
+  res <- tryCatch(list(status = "success", error = NA_character_, n = fit_one_sdm_v3(sp, inp)),
+                  error = function(e) list(status = "failed", error = conditionMessage(e), n = NA_integer_))
+  mins <- round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 2)
+  write_csv(tibble(species = sp, status = res$status, n_presence_cells = res$n, runtime_min = mins,
+                   error = res$error, completed_at = as.character(Sys.time())),
+            sdm_v3_paths$results, append = file.exists(sdm_v3_paths$results))
   message(sprintf("%s: %s (%.1f min)%s", sp, res$status, mins,
                   if (is.na(res$error)) "" else paste(" --", res$error)))
 }

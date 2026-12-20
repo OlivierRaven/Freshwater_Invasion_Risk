@@ -655,6 +655,55 @@ occurrence count comfortably above the marginal-species threshold.
     - Loading inputs takes 0.04 min: 1,192,446 domain rows; 476,423 records fall in the domain.
     - Estimated full run: 344 × ~4.5 min ≈ 26 h.
     - Results: `outputs/sdm_v2_dynqual/` on Disk_OR, plus `data/derived/sdm_v2_*.csv`.
+  - **Full run started 19:34 on 2026-12-19.** Measured 3.3 min per species, so about 20 h in total.
+  - **Disk_OR dropped off at about 20:01 the same evening (second disk incident, after 2026-10-08).**
+    - The disk stayed attached as `disk4s1` but was unmounted. The cause is unknown: the system log shows nothing for that minute. A cable or USB power blip is most likely.
+    - The species running at the time, *Alisma lanceolatum*, failed with "error writing to connection".
+    - The batch was stopped so nothing would write during recovery.
+    - macOS's own exFAT check (FSKit) ran for about 8 minutes, then remounted the disk read-write. **No repair was needed.**
+    - Checks before restarting:
+      - All folder file counts match (GBIF 354, FutureStreams 36, HydroATLAS rasterized 9, first-batch SDM rasters 351).
+      - The domain table reads in full (1,192,446 rows, none incomplete).
+      - The baseline reads in full (2,120,225 valid cells).
+      - All 6 finished predictions have full length.
+      - The step-runner fingerprints of the DynQual baseline and the domain grid still match.
+    - The half-written *Alisma lanceolatum* biomod2 folder was deleted and the batch restarted. The species succeeded on retry (2.6 min).
+    - Its one "failed" row stays in `sdm_v2_results.csv` as an audit trail.
+  - **Run finished 10:19 on 2026-12-20: 344/344 species succeeded.**
+    - All 344 prediction files hold one value per domain row (1,192,446).
+    - Run time: 12.8 h in total, median 2.2 min per species.
+    - Presence cells after thinning: median 453. 5 species have <50 cells (*Acipenser transmontanus* 25, *Alosa aestivalis* 25, *Acipenser fulvescens* 28, *Osmerus eperlanus* 36, *Pachychilon pictum* 44).
+    - Max-TSS on the averaged map: median 0.82 (0.66-1.00). Share of the domain predicted suitable: median 4.4% (0.1-19%).
+    - Mean cross-validated AUC: GLM 0.90 (first batch 0.85), RF 0.92 (first batch 0.93).
+    - Binary richness, all 344 species, native ranges not removed: median by latitude band
+
+      | Band | First batch (masked) | Refit |
+      |---|---|---|
+      | 60-70°N | 111 | 2 |
+      | >70°N | – | 1 |
+      | 45-60°N | – | 17 |
+      | 30-45°N | – | 35 |
+      | 0-30°N | – | 10 |
+      | 0-30°S | – | 7 |
+      | south of 30°S | – | 42 |
+
+  - **Problem found: the refit now under-predicts the north.** Boreal natives that occur through most northern rivers are predicted suitable in only a small share of 60-70°N domain cells:
+
+    | Species | Suitable at 60-70°N |
+    |---|---|
+    | *Esox lucius* | 5% |
+    | *Lota lota* | 12% |
+    | *Salvelinus alpinus* | 12% |
+    | *Perca fluviatilis* | 5% |
+    | *Salmo trutta* | 2% |
+    | *Coregonus lavaretus* | 26% |
+
+    - **Cause:** the random half of the background puts many points in Siberian and northern Canadian rivers, which are a large share of the domain but have few GBIF records. The model therefore learns "remote cold water = absent". That is sampling bias, which the target-group half only partly cancels.
+    - So the first batch and the refit bracket the truth in the north: the first over-predicts (warm species in the Arctic), the refit under-predicts (boreal species missing).
+    - **Candidate fix, under test:** random domain background plus a sampling-effort covariate (Warton, Renner & Ramp 2013, *PLoS ONE* 8:e79168, "bias correction" by conditioning on observer effort).
+      - Effort = log10(1 + records of all study species within a 9×9-cell window, about 40 km).
+      - Models are fitted with it and projected with effort fixed at its 95th percentile everywhere, so low recording no longer reads as unsuitable.
+    - **Do not stack the refit maps until this is settled.**
 
 ---
 
