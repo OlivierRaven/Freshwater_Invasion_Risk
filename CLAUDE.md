@@ -781,6 +781,50 @@ occurrence count comfortably above the marginal-species threshold.
       - v3 P10 as the main sensitivity run: it ties v2 for fish and corrects for recording effort.
       - Report how much of v2's northern under-prediction falls outside native ranges.
       - Pending the user's decision.
+- **Invertebrate extension and invertebrate native ranges, 2026-12-21** (user: "download the extra species and then fit them with the model run"; World of Crayfish for crayfish, user will supply the API; SInAS/GRIIS for snails and mussels "but check first").
+  - **Why:** the user noticed only 294 species in the checklist test. All 344 are still modelled; the 47 invertebrates were left out of the test only because they have no global checklist.
+    - Lowering the record threshold for every group would make the set *more* fish-heavy:
+
+      | Minimum GBIF records | Fish share | Invertebrates |
+      |---|---|---|
+      | ≥1,000 | 70% | 77 |
+      | ≥100 | 71% | 137 |
+
+    - So the threshold was lowered for invertebrates only.
+  - **Extension** (`analysis.qmd` 3b, step `invert_extension`, 15.6 min):
+    - Bivalves, gastropods and crayfish/crabs with 250-4,999 GBIF records, not already in the set.
+    - 73 candidates. *Pontogammarus* (genus) and *Procambarus acutus* subsp. *acutus* were left out. 71 species pulled: 13 bivalves, 30 gastropods, 28 crayfish/crabs/amphipods.
+    - 67,369 records after deduplication, median 636 per species (minimum: *Borysthenia naticina*, 30).
+    - Pulled as in 3a, up to 5,000 per species, which is the whole record set for most.
+    - Invertebrates now: 118 (22 bivalves, 50 gastropods, 46 crayfish/crabs/amphipods). Total set: 415.
+  - **Model code change (5b):**
+    - `sdm_v2_species` now adds the extension species. `load_sdm_v2_inputs()` reads the extension records with `tg = FALSE`.
+    - The target-group background stays drawn from the original 344-species records only, so the existing fits are unchanged and reproducible (same rows, same seed).
+    - The extension is fitted with the v2 (DynQual) design only. v3 is not rerun.
+    - The fit started about 13:15 on 2026-12-21 (driver log `outputs/sdm_v2_ext_driver.log`), about 4-5 min per species, expected to finish about 18:30.
+  - **SInAS/GRIIS country rule for invertebrate native ranges: built, checked, NOT reliable enough** (`analysis.qmd` 6e, step `sinas_native_ranges`).
+    - **Rule:**
+      - "introduced" where SInAS lists the species as alien in the country (SInAS 2.5 includes GRIIS: `origDB`);
+      - "native" where the species has ≥10 GBIF records (full record set, country facet) and is not SInAS-listed;
+      - countries are Natural Earth 10m admin-0, ISO3.
+    - **Bug found and fixed on the way:** the `locationID` numbers in SInAS 2.5 do not match those in the current `Config/AllLocations.xlsx` on GitHub (Australia 13 vs 20). Now matched on location *name* (incl. variants). All 225 locations used by our species match. Alien records for sub-locations (Hawaii, Alaska, Tasmania, Canaries, Sardinia...) are counted, not mapped.
+    - **Check:** the same rule applied to fish and plants, compared cell by cell over the domain with Tedesco basins and WCVP regions. Medians across species, cell-weighted in brackets:
+
+      | Rule | Group | Native area labelled introduced | Introduced area labelled introduced | Introduced area labelled native |
+      |---|---|---|---|---|
+      | SInAS alien wins | Fish | 64% (50%) | 94% (84%) | 0.4% |
+      | SInAS alien wins | Plants | 5% (17%) | 92% (89%) | 0% |
+      | Alien listing on a "home" continent → uncertain | Fish | 0% (14%) | 0% (41%) | 0.4% |
+      | Alien listing on a "home" continent → uncertain | Plants | 0% (0.5%) | 9% (43%) | 0% |
+
+    - **Reading:** the rule almost never hides an invasion (introduced labelled native ≤0.4%). But a country is too coarse a unit. Where a species is native in one part of a country and introduced in another (bass in the USA; carp in China and Russia, where GRIIS lists it), the plain rule labels much native range "introduced". The home-continent variant removes that error but then misses most within-continent introductions (e.g. within Europe or North America).
+    - **Neither version is good enough to decide where an invertebrate is non-native for the invader stacks.**
+  - **Proposed instead:** IUCN Red List spatial data.
+    - Freshwater ranges are mapped to HydroBASINS sub-catchments with an origin code (native/introduced).
+    - It needs the user's free IUCN account (non-commercial download), and is needed anyway for the Overed-Sayer et al. 2025 extinction-risk overlay (Section 6 step 6).
+    - Fallback for species IUCN lacks: hand-coded native regions from the literature, with a source per species.
+    - Crayfish: World of Crayfish API (user to supply).
+    - Pending the user.
   - **Third disk incident, found about 11:50 on 2026-12-21.** Disk_OR was attached (`disk4s1`) but unmounted again; no system-log entry for when. Nothing was writing at the time (the v3 run ended 01:22, my last reads were about 02:00). This time `diskutil mount disk4s1` worked at once, without a check or repair. Verified afterwards: GBIF 354 files, FutureStreams 36 + documentation, HydroATLAS rasterized 9, first-batch SDM folder complete, 344 v2 and 344 v3 predictions all full length, domain table 1,192,446 rows with none incomplete, effort 1,192,446 values. Three drop-outs in two months (2026-10-08, 2026-12-19, 2026-12-21) point to the cable, USB port or enclosure. **Worth checking the hardware and keeping a backup of `outputs/domain/` and the v2/v3 predictions.**
 
 ---

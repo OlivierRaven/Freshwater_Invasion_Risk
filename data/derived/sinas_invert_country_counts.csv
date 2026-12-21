@@ -1,0 +1,119 @@
+taxon_group,species_requested,native,introduced,n_sub_locations_ignored
+Bivalve,Anodontites trapesialis,8,1,NA
+Bivalve,Corbicula fluminalis,8,22,NA
+Bivalve,Corbicula fluminea,13,39,NA
+Bivalve,Corbicula largillierti,4,4,NA
+Bivalve,Dreissena bugensis,6,19,NA
+Bivalve,Dreissena polymorpha,6,36,NA
+Bivalve,Euglesa casertana,28,1,NA
+Bivalve,Euglesa compressa,4,2,NA
+Bivalve,Euglesa henslowana,18,1,NA
+Bivalve,Euglesa supina,12,1,NA
+Bivalve,Magallana gigas,7,69,2
+Bivalve,Musculium transversum,3,5,NA
+Bivalve,Mytilopsis leucophaeata,2,17,NA
+Bivalve,Odhneripisidium moitessierianum,10,1,NA
+Bivalve,Pisidium amnicum,20,2,NA
+Bivalve,Potamocorbula amurensis,6,4,NA
+Bivalve,Pyganodon grandis,2,1,NA
+Bivalve,Sinanodonta lauta,4,1,NA
+Bivalve,Sinanodonta woodiana,11,26,NA
+Bivalve,Sphaerium corneum,21,3,NA
+Bivalve,Sphaerium rivicola,9,1,NA
+Bivalve,Unio mancus,5,1,NA
+Crayfish/crab (Malacostraca),Asellus aquaticus,27,2,NA
+Crayfish/crab (Malacostraca),Astacus astacus,26,2,NA
+Crayfish/crab (Malacostraca),Atyaephyra desmarestii,5,8,NA
+Crayfish/crab (Malacostraca),Caecidotea communis,2,1,NA
+Crayfish/crab (Malacostraca),Chaetogammarus ischnus,3,14,NA
+Crayfish/crab (Malacostraca),Chelicorophium curvispinum,2,22,NA
+Crayfish/crab (Malacostraca),Chelicorophium robustum,1,9,NA
+Crayfish/crab (Malacostraca),Cherax destructor,0,12,1
+Crayfish/crab (Malacostraca),Cherax quadricarinatus,8,31,NA
+Crayfish/crab (Malacostraca),Crangonyx pseudogracilis,3,11,NA
+Crayfish/crab (Malacostraca),Cryptorchestia cavimana,3,8,NA
+Crayfish/crab (Malacostraca),Dikerogammarus haemobaphes,4,17,NA
+Crayfish/crab (Malacostraca),Dikerogammarus villosus,3,23,NA
+Crayfish/crab (Malacostraca),Echinogammarus berilloni,2,5,NA
+Crayfish/crab (Malacostraca),Eriocheir sinensis,2,33,NA
+Crayfish/crab (Malacostraca),Faxonius immunis,2,4,NA
+Crayfish/crab (Malacostraca),Faxonius juvenilis,1,2,NA
+Crayfish/crab (Malacostraca),Faxonius limosus,3,25,NA
+Crayfish/crab (Malacostraca),Faxonius obscurus,1,1,NA
+Crayfish/crab (Malacostraca),Faxonius rusticus,1,3,NA
+Crayfish/crab (Malacostraca),Faxonius virilis,2,4,NA
+Crayfish/crab (Malacostraca),Gammarus fasciatus,1,2,NA
+Crayfish/crab (Malacostraca),Gammarus lacustris,17,1,NA
+Crayfish/crab (Malacostraca),Gammarus pulex,18,2,NA
+Crayfish/crab (Malacostraca),Gammarus roeselii,12,6,NA
+Crayfish/crab (Malacostraca),Hemimysis anomala,1,22,NA
+Crayfish/crab (Malacostraca),Limnomysis benedeni,3,18,NA
+Crayfish/crab (Malacostraca),Macrobrachium amazonicum,4,2,NA
+Crayfish/crab (Malacostraca),Macrobrachium nipponense,7,10,NA
+Crayfish/crab (Malacostraca),Macrobrachium rosenbergii,9,48,1
+Crayfish/crab (Malacostraca),Neocaridina davidi,6,2,NA
+Crayfish/crab (Malacostraca),Obesogammarus crassus,2,8,NA
+Crayfish/crab (Malacostraca),Pacifastacus leniusculus,2,29,1
+Crayfish/crab (Malacostraca),Penaeus japonicus,4,24,NA
+Crayfish/crab (Malacostraca),Pontastacus leptodactylus,8,18,NA
+Crayfish/crab (Malacostraca),Pontogammarus maeoticus,3,2,NA
+Crayfish/crab (Malacostraca),Pontogammarus robustoides,5,11,NA
+Crayfish/crab (Malacostraca),Potamon ibericum,8,2,NA
+Crayfish/crab (Malacostraca),Proasellus coxalis,11,10,NA
+Crayfish/crab (Malacostraca),Proasellus meridianus,8,3,NA
+Crayfish/crab (Malacostraca),Procambarus acutus,3,3,NA
+Crayfish/crab (Malacostraca),Procambarus alleni,1,1,NA
+Crayfish/crab (Malacostraca),Procambarus clarkii,7,43,NA
+Crayfish/crab (Malacostraca),Procambarus fallax,1,7,NA
+Crayfish/crab (Malacostraca),Procambarus virginalis,5,5,NA
+Crayfish/crab (Malacostraca),Rhithropanopeus harrisii,3,35,NA
+Gastropod,Ampullaceana balthica,32,2,NA
+Gastropod,Aplus dorbignyi,7,2,NA
+Gastropod,Biomphalaria glabrata,5,4,NA
+Gastropod,Biomphalaria straminea,4,1,NA
+Gastropod,Bithynia tentaculata,29,3,NA
+Gastropod,Borysthenia naticina,2,1,NA
+Gastropod,Carychium minimum,31,1,NA
+Gastropod,Cipangopaludina chinensis,3,6,1
+Gastropod,Cipangopaludina japonica,2,2,NA
+Gastropod,Esperiana esperi,2,1,NA
+Gastropod,Ferrissia californica,5,21,NA
+Gastropod,Galba cubensis,7,2,NA
+Gastropod,Galba truncatula,36,4,NA
+Gastropod,Gyraulus chinensis,2,12,NA
+Gastropod,Gyraulus parvus,12,10,NA
+Gastropod,Helisoma anceps,2,3,NA
+Gastropod,Indoplanorbis exustus,8,2,NA
+Gastropod,Ladislavella catascopium,3,2,NA
+Gastropod,Lithoglyphus naticoides,4,12,NA
+Gastropod,Lymnaea stagnalis,43,2,NA
+Gastropod,Marisa cornuarietis,8,4,NA
+Gastropod,Melanoides tuberculata,44,47,1
+Gastropod,Menetus dilatatus,3,8,NA
+Gastropod,Mieniplotia scabra,19,3,NA
+Gastropod,Orientogalba ollula,4,1,NA
+Gastropod,Peregriana labiata,15,1,NA
+Gastropod,Physa fontinalis,22,2,NA
+Gastropod,Physella acuta,35,37,1
+Gastropod,Physella gyrina,2,4,NA
+Gastropod,Physella pomilia,1,1,NA
+Gastropod,Planorbarius corneus,31,7,NA
+Gastropod,Planorbella duryi,3,18,1
+Gastropod,Planorbella trivolvis,3,2,NA
+Gastropod,Planorbis carinatus,19,1,NA
+Gastropod,Pomacea canaliculata,11,25,1
+Gastropod,Pomacea glauca,4,2,NA
+Gastropod,Pomacea maculata,6,11,NA
+Gastropod,Pomacea paludosa,3,1,NA
+Gastropod,Potamopyrgus antipodarum,9,38,NA
+Gastropod,Pseudosuccinea columella,12,19,1
+Gastropod,Radix auricularia,32,5,NA
+Gastropod,Sinotaia quadrata,7,1,NA
+Gastropod,Tarebia granifera,11,9,1
+Gastropod,Theodoxus danubialis,7,1,NA
+Gastropod,Theodoxus fluviatilis,29,5,NA
+Gastropod,Theodoxus major,7,1,NA
+Gastropod,Valvata piscinalis,25,2,NA
+Gastropod,Viviparus acerosus,6,2,NA
+Gastropod,Viviparus ater,1,4,NA
+Gastropod,Viviparus viviparus,17,5,NA

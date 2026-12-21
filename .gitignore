@@ -52,3 +52,4 @@ references/references_pdfs/
 
 # (Full 351-species batch run completed 2026-11-02 -- these 3 files are now
 # tracked below instead of ignored, as the final, authoritative results.)
+data/derived/invert_ext_gbif_occurrences_clean.csv

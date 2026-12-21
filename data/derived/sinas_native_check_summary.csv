@@ -1,0 +1,5 @@
+rule,group,native_as_introduced_cellweighted,introduced_as_introduced_cellweighted,species,native_as_native,native_as_introduced,introduced_as_introduced,introduced_as_native,introduced_as_not_recorded,derived_native_truly_native,derived_introduced_truly_introduced
+status,Fish,0.499,0.844,227,0.328,0.641,0.936,0.004,0.003,0.232,0.065
+status,Plant,0.171,0.886,67,0.707,0.051,0.919,0,0.04,0.59,0.058
+status_home_continent,Fish,0.141,0.406,227,0.328,0,0,0.004,0.003,0.232,0.036
+status_home_continent,Plant,0.005,0.431,67,0.707,0,0.088,0,0.04,0.59,0.085

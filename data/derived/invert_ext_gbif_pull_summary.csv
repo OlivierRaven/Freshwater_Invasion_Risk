@@ -1,0 +1,72 @@
+usageKey,species_requested,taxon_group,n_occurrences,n_clean,pulled
+7923404,Anodontites trapesialis,Bivalve,481,398,TRUE
+9025372,Aplus dorbignyi,Gastropod,470,368,TRUE
+4309705,Atyaephyra desmarestii,Crayfish/crab (Malacostraca),1313,960,TRUE
+2291021,Biomphalaria glabrata,Gastropod,562,455,TRUE
+8142380,Biomphalaria straminea,Gastropod,654,489,TRUE
+8187261,Borysthenia naticina,Gastropod,469,30,TRUE
+2205843,Caecidotea communis,Crayfish/crab (Malacostraca),576,403,TRUE
+4315713,Chaetogammarus ischnus,Crayfish/crab (Malacostraca),887,552,TRUE
+6460946,Chelicorophium robustum,Crayfish/crab (Malacostraca),574,332,TRUE
+4648609,Cherax quadricarinatus,Crayfish/crab (Malacostraca),648,613,TRUE
+9738098,Cipangopaludina chinensis,Gastropod,4105,3296,TRUE
+2292566,Cipangopaludina japonica,Gastropod,805,636,TRUE
+5189032,Corbicula fluminalis,Bivalve,1554,1142,TRUE
+8140432,Corbicula largillierti,Bivalve,605,527,TRUE
+7563173,Cryptorchestia cavimana,Crayfish/crab (Malacostraca),622,557,TRUE
+4315703,Dikerogammarus haemobaphes,Crayfish/crab (Malacostraca),4143,1330,TRUE
+4315705,Dikerogammarus villosus,Crayfish/crab (Malacostraca),4070,1993,TRUE
+4315760,Echinogammarus berilloni,Crayfish/crab (Malacostraca),1872,645,TRUE
+7484032,Esperiana esperi,Gastropod,433,155,TRUE
+9940792,Euglesa compressa,Bivalve,2233,1646,TRUE
+7403632,Euglesa supina,Bivalve,3426,2042,TRUE
+8930656,Faxonius immunis,Crayfish/crab (Malacostraca),2345,2248,TRUE
+8721209,Faxonius juvenilis,Crayfish/crab (Malacostraca),423,332,TRUE
+8819510,Faxonius obscurus,Crayfish/crab (Malacostraca),498,459,TRUE
+9520065,Ferrissia californica,Gastropod,2854,2026,TRUE
+7675714,Galba cubensis,Gastropod,419,292,TRUE
+2219837,Gammarus fasciatus,Crayfish/crab (Malacostraca),897,672,TRUE
+4562197,Gyraulus chinensis,Gastropod,993,932,TRUE
+5189722,Helisoma anceps,Gastropod,3566,2783,TRUE
+2220312,Hemimysis anomala,Crayfish/crab (Malacostraca),874,682,TRUE
+5784747,Indoplanorbis exustus,Gastropod,353,262,TRUE
+8343100,Ladislavella catascopium,Gastropod,1115,828,TRUE
+2220347,Limnomysis benedeni,Crayfish/crab (Malacostraca),4265,1995,TRUE
+5777912,Lithoglyphus naticoides,Gastropod,1779,1103,TRUE
+2224710,Macrobrachium amazonicum,Crayfish/crab (Malacostraca),517,352,TRUE
+2224515,Macrobrachium nipponense,Crayfish/crab (Malacostraca),2557,1931,TRUE
+2224546,Macrobrachium rosenbergii,Crayfish/crab (Malacostraca),482,223,TRUE
+2292586,Marisa cornuarietis,Gastropod,751,684,TRUE
+5189713,Menetus dilatatus,Gastropod,1790,1546,TRUE
+7843893,Mieniplotia scabra,Gastropod,674,501,TRUE
+2286719,Musculium transversum,Bivalve,1391,1034,TRUE
+2287076,Mytilopsis leucophaeata,Bivalve,1845,1075,TRUE
+11689892,Neocaridina davidi,Crayfish/crab (Malacostraca),378,886,TRUE
+4315742,Obesogammarus crassus,Crayfish/crab (Malacostraca),463,157,TRUE
+7983644,Odhneripisidium moitessierianum,Bivalve,3047,1499,TRUE
+9686469,Orientogalba ollula,Gastropod,622,531,TRUE
+2223429,Penaeus japonicus,Crayfish/crab (Malacostraca),778,266,TRUE
+9685279,Physella pomilia,Gastropod,471,369,TRUE
+5189745,Planorbella duryi,Gastropod,1016,687,TRUE
+2292582,Pomacea canaliculata,Gastropod,3805,3365,TRUE
+7638948,Pomacea glauca,Gastropod,255,175,TRUE
+2292584,Pomacea paludosa,Gastropod,1976,1738,TRUE
+8946295,Pontastacus leptodactylus,Crayfish/crab (Malacostraca),2778,2290,TRUE
+7392352,Pontogammarus maeoticus,Crayfish/crab (Malacostraca),266,133,TRUE
+4315140,Pontogammarus robustoides,Crayfish/crab (Malacostraca),923,344,TRUE
+2288926,Potamocorbula amurensis,Bivalve,732,645,TRUE
+4417542,Potamon ibericum,Crayfish/crab (Malacostraca),364,315,TRUE
+2227203,Procambarus alleni,Crayfish/crab (Malacostraca),271,230,TRUE
+2227309,Procambarus fallax,Crayfish/crab (Malacostraca),541,389,TRUE
+9442269,Procambarus virginalis,Crayfish/crab (Malacostraca),494,501,TRUE
+2291334,Pseudosuccinea columella,Gastropod,2419,2957,TRUE
+9937173,Sinanodonta lauta,Bivalve,359,185,TRUE
+4559541,Sinanodonta woodiana,Bivalve,2847,2581,TRUE
+6125992,Sinotaia quadrata,Gastropod,1362,1214,TRUE
+5855596,Sphaerium rivicola,Bivalve,1481,1240,TRUE
+2300928,Tarebia granifera,Gastropod,1523,962,TRUE
+4561966,Theodoxus danubialis,Gastropod,302,169,TRUE
+10705526,Theodoxus major,Gastropod,281,77,TRUE
+4374771,Unio mancus,Bivalve,3893,2328,TRUE
+5778081,Viviparus acerosus,Gastropod,279,302,TRUE
+5778077,Viviparus ater,Gastropod,1124,305,TRUE
