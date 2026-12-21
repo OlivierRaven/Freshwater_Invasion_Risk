@@ -901,7 +901,26 @@ occurrence count comfortably above the marginal-species threshold.
       - and key molluscs and crayfish: *Dreissena polymorpha* (other *Dreissena*, incl. *D. bugensis*, are in IUCN), *Pomacea canaliculata*, *Cherax destructor*, *Physella gyrina*, *Potamocorbula amurensis*.
 
       Many are the Ponto-Caspian invaders at the centre of the Gallardo & Aldridge meltdown literature.
-    - **Proposed:** hand-coded native regions from the literature for these 52 species, with a source per species, mapped to HydroBASINS, to be reviewed by the user. Pending the user.
+    - **Proposed:** hand-coded native regions from the literature for these 52 species, with a source per species, mapped to HydroBASINS, to be reviewed by the user. **User approved 2026-12-21** ("yes and use scienceecosystem to do the searches"); draft built, see the next entry.
+  - **Literature-based native regions for the 52 invertebrates without IUCN ranges: DRAFT built 2026-12-21, waiting for the user's review** (`analysis.qmd` 6g, step `invert_native`, 0.5 min).
+    - **Input, hand-edited:** `data/manual/invert_native_regions.csv`. One row per species: native area, uncertain area, the region in words, source and DOI, how much of the source was read (`source_check`), confidence, notes.
+    - Areas are written in a small token language: whole countries (`GBR`), part of a country in a box (`USA[lon1;lon2;lat1;lat2]`), boxes, continents, `pc[km]` (Ponto-Caspian), `basin[lon;lat]` (a whole river system, e.g. the Murray-Darling for *Cherax destructor*), `&sink[km]` (estuarine species, near the sea only), and `-` to take an area out (e.g. `-IRL` for *Gammarus pulex*).
+    - **Ponto-Caspian rule** (13 species: the amphipods and mysids, *Dreissena polymorpha*, *Theodoxus major*, *Cryptorchestia cavimana*):
+      - Definition from Copilaș-Ciocianu et al. 2023 (*Freshw Biol*, doi 10.1111/fwb.14210; read in full text): "the Azov, Black and Caspian seas, their adjacent lagoons and estuaries/deltas".
+      - Implemented as HydroBASINS level-8 sub-catchments of river systems whose outlet lies on the Black/Azov or Caspian Sea, at most 300 km along the river from the sea. The 300 km is my choice; the check reports 150 and 600 km too. 184 river systems end in the Black/Azov Sea, 202 in the Caspian.
+      - *Dikerogammarus villosus*: Black/Azov only (Rewicz et al. 2015); the Caspian exclusion is from my own knowledge, to check.
+    - **Sources:** found through ScienceEcosystem searches. Where only the title or abstract was read, the row says so.
+      - Read in full text: Copilaș-Ciocianu et al. 2023; Messiaen et al. 2010 (*Belg J Zool*, doi 10.26496/bjz.2010.187), which gives the origins of *E. berilloni* (Iberian Peninsula), *G. roeselii* and *P. coxalis* (southern Europe), *O. cavimana* (Ponto-Caspian), and says the status of *P. meridianus* is debated.
+      - **No source found for 10 species**, ranges from my own knowledge, to source before use: *Caecidotea communis*, *Planorbella duryi*, *P. trivolvis*, *Helisoma anceps*, *Menetus dilatatus*, *Ladislavella catascopium*, *Pyganodon grandis*, *Rhithropanopeus harrisii*, *Pomacea glauca* (and *Musculium transversum* rests on a 1916 catalogue).
+    - **Confidence:** high 12, medium 25, low 15.
+    - **Check** (`data/derived/invert_native_check.csv`; review map `outputs/figures/figS_invert_native_regions.png`):
+      - Known invaders have few record cells inside their native regions: *Dreissena polymorpha* 1%, *D. villosus* 3%, *Chelicorophium curvispinum* 2%, *Hemimysis* 2%, *Crangonyx pseudogracilis* 1%, *Eriocheir sinensis* 6%, *Ferrissia californica* 27%.
+      - Species sampled mostly at home have most inside: *Asellus aquaticus* 99%, *Pyganodon grandis* 99.8%, *Helisoma anceps* 99%, *Gammarus pulex* 98%.
+      - The Ponto-Caspian share hardly changes between 150 and 600 km (e.g. *D. haemobaphes* 5% to 7%), except *Theodoxus major* (54% to 75%).
+      - **Conflicts with SInAS** (record cells in a SInAS-alien country that the regions call native): *Gammarus pulex* in GBR (SInAS lists GBR as alien; I treat Great Britain as native, Ireland and Isle of Man as introduced); *G. fasciatus* in CAN; Ponto-Caspian species in UKR/RUS (expected: SInAS lists whole countries where only the upstream reservoirs are invaded); *Cherax destructor* in AUS (expected: translocated within Australia).
+      - *Corbicula largillierti*: only 2% of record cells in the native area; most are in the USA, which may be misidentified *C. fluminea* forms. Flagged.
+    - `uncertain` areas will be left out of the non-native stacks, so a disputed native area never counts as invaded.
+    - Output cells per species on Disk_OR: `outputs/domain/invert_native_cells.rds`.
   - **World of Crayfish API checked, 2026-12-21** (user could no longer find it on world.crayfish.ro).
     - The public machine endpoint is `https://world.crayfish.ro/services/api/check-engine.php` (check-Engine v1.1, API v1.2, beta). No login; 30 requests/min.
     - Parameters: `baseline` (species, required), `compare`, `country`, `continent`, `year_from`, `year_to`, `baseline_mode`, `seed`, `permutations`, `stale_years`.
