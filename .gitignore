@@ -53,3 +53,5 @@ references/references_pdfs/
 # (Full 351-species batch run completed 2026-11-02 -- these 3 files are now
 # tracked below instead of ignored, as the final, authoritative results.)
 data/derived/invert_ext_gbif_occurrences_clean.csv
+# IUCN range data: Red List terms forbid redistribution (and 255 MB)
+data/derived/iucn_ranges_our_species.csv

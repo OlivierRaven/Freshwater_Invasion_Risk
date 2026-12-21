@@ -3095,6 +3095,260 @@ run_if_needed("sinas_native_ranges", step_sinas_native_ranges,
 knitr::kable(read_csv("data/derived/sinas_native_check_summary.csv", show_col_types = FALSE), digits = 3)
 ```
 
+### 6f. IUCN native and introduced ranges by sub-catchment (2026-12-21)
+
+The country-level SInAS rule (6e) was too coarse. IUCN Red List spatial data, downloaded
+by the user on 2026-12-21 under the Red List terms of use, give each assessed species'
+range per HydroBASINS level-8 sub-catchment, with an origin code. Tables: fish, plants,
+molluscs, crayfish, shrimps (no separate crab table was available). Codes (IUCN mapping
+metadata v6.3):
+
+- origin 1 native, 2 reintroduced → **native**; 3 introduced, 6 assisted colonisation →
+  **introduced**; 4 vagrant, 5 origin uncertain → **uncertain**;
+- presence 1-3 (extant, probably extant, possibly extant) kept; 4-6 (possibly extinct,
+  extinct, presence uncertain) dropped.
+
+Names are matched exactly, then through GBIF synonyms of our species' GBIF keys (IUCN
+crayfish assessments date from 2010 and use e.g. *Orconectes* for *Faxonius*). Level-8
+basins (HydroBASINS v1c "standard", 9 regions) are rasterized to the 5-arcmin grid; the
+132 crayfish rows coded at level 10 are left out. The result is checked against Tedesco
+(fish) and WCVP (plants) exactly as in 6e.
+
+```{r}
+#| label: step-iucn-ranges
+step_iucn_ranges <- quote({
+  suppressPackageStartupMessages({ library(tidyverse); library(terra); library(sf); library(data.table) })
+  nr_dir <- file.path(data_root, "native_ranges")
+  iucn_dir <- file.path(nr_dir, "iucn")
+  dom <- readRDS(file.path(data_root, "outputs", "domain", "domain_predictors.rds"))
+  template <- rast(file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif"))[[1]]
+
+  species <- bind_rows(
+    read_csv("data/derived/bulk_353_species_target_list.csv", show_col_types = FALSE),
+    read_csv("data/derived/invert_ext_species_target_list.csv", show_col_types = FALSE)) |>
+    filter(str_count(species_requested, " ") == 1, !str_detect(species_requested, "[(),]")) |>
+    distinct(usageKey, species_requested, taxon_group)
+
+  # ---- read the IUCN tables, keeping only candidate names ----
+  files <- list.files(iucn_dir, pattern = "hybas_table.*[.]csv$", recursive = TRUE, full.names = TRUE)
+  files <- files[!grepl("/[.]_", files)]
+  read_iucn <- function(names) rbindlist(lapply(files, function(f) {
+    d <- fread(f, select = c("hybas_id", "sci_name", "presence", "origin", "category", "class"),
+               colClasses = list(character = "hybas_id"))
+    d <- d[sci_name %in% names]
+    d[, table := sub("_hybas_table.*", "", basename(f))]
+    d
+  }))
+  iucn <- read_iucn(species$species_requested)
+  name_map <- tibble(species_requested = unique(iucn$sci_name), iucn_name = species_requested, via = "exact")
+
+  # GBIF synonyms for the species not matched exactly (cached)
+  syn_cache <- "data/derived/gbif_synonyms_cache.rds"
+  syn <- if (file.exists(syn_cache)) readRDS(syn_cache) else list()
+  todo <- species |> filter(!species_requested %in% name_map$species_requested, !species_requested %in% names(syn))
+  for (i in seq_len(nrow(todo))) {
+    r <- tryCatch(rgbif::name_usage(key = todo$usageKey[i], data = "synonyms", limit = 200)$data,
+                  error = function(e) NULL)
+    syn[[todo$species_requested[i]]] <- if (is.null(r) || !nrow(r)) character(0) else
+      unique(word(r$canonicalName %||% r$scientificName, 1, 2))
+    Sys.sleep(0.2)
+  }
+  saveRDS(syn, syn_cache)
+  syn_tab <- enframe(syn[!names(syn) %in% name_map$species_requested], "species_requested", "iucn_name") |>
+    unnest(iucn_name) |> filter(!is.na(iucn_name))
+  iucn_syn <- read_iucn(unique(syn_tab$iucn_name))
+  syn_hits <- syn_tab |> filter(iucn_name %in% iucn_syn$sci_name) |> group_by(species_requested) |>
+    slice(1) |> ungroup() |> mutate(via = "GBIF synonym")
+  name_map <- bind_rows(name_map, syn_hits)
+  iucn <- rbindlist(list(iucn, iucn_syn[sci_name %in% syn_hits$iucn_name]))
+
+  ranges <- as_tibble(iucn) |>
+    inner_join(name_map, by = c("sci_name" = "iucn_name"), relationship = "many-to-many") |>
+    filter(presence %in% 1:3, substr(hybas_id, 2, 3) == "08") |>
+    mutate(status = case_when(origin %in% c(1, 2) ~ "native", origin %in% c(3, 6) ~ "introduced",
+                              TRUE ~ "uncertain")) |>
+    group_by(species_requested, hybas_id) |>
+    summarise(status = case_when(any(status == "native") ~ "native", any(status == "introduced") ~ "introduced",
+                                 TRUE ~ "uncertain"),
+              iucn_name = first(sci_name), category = first(category), table = first(table), .groups = "drop")
+  write_csv(ranges, "data/derived/iucn_ranges_our_species.csv")
+  write_csv(name_map, "data/derived/iucn_name_match.csv")
+
+  # ---- HydroBASINS level 8 per domain cell ----
+  hb <- map_dfr(list.files(file.path(nr_dir, "hydrobasins"), pattern = "^hybas_.*_lev08_v1c[.]shp$",
+                           recursive = TRUE, full.names = TRUE) |> keep(\(f) !grepl("/[.]_", f)),
+                \(f) st_read(f, quiet = TRUE) |> transmute(hybas_id = format(HYBAS_ID, scientific = FALSE, trim = TRUE)))
+  hb$bid <- seq_len(nrow(hb))
+  hybas_cell <- hb$hybas_id[values(rasterize(vect(hb), template, field = "bid"), mat = FALSE)[dom$cell]]
+  saveRDS(hybas_cell, file.path(data_root, "outputs", "domain", "domain_hybas08.rds"))
+  cat("Level-8 basins:", nrow(hb), "| domain cells with a basin:", sum(!is.na(hybas_cell)), "of", nrow(dom), "\n")
+
+  # ---- coverage of our species ----
+  in_stacks <- read_csv("data/derived/worms_habitat_check.csv", show_col_types = FALSE) |>
+    dplyr::select(species_requested, in_stacks)
+  coverage <- species |> left_join(in_stacks, by = "species_requested") |>
+    left_join(ranges |> count(species_requested, status) |> pivot_wider(names_from = status, values_from = n,
+                                                                         names_prefix = "basins_", values_fill = 0),
+              by = "species_requested") |>
+    left_join(name_map |> dplyr::select(species_requested, iucn_name, via), by = "species_requested") |>
+    mutate(across(starts_with("basins_"), ~ replace_na(.x, 0L)), in_iucn = !is.na(iucn_name))
+  write_csv(coverage, "data/derived/iucn_coverage.csv")
+  print(coverage |> filter(in_stacks) |> group_by(taxon_group) |>
+          summarise(species = n(), in_iucn = sum(in_iucn), with_native_basins = sum(basins_native > 0),
+                    with_introduced_basins = sum(basins_introduced > 0), .groups = "drop"))
+
+  # ---- check against Tedesco (fish) and WCVP (plants) ----
+  matches <- read_csv("data/derived/native_range_match.csv", show_col_types = FALSE) |>
+    filter(!is.na(matched_as), species_requested != "Nymphaea marliacea")
+  ted <- read_delim(file.path(nr_dir, "tedesco2017", "extracted", "Occurrence_Table.csv"), delim = ";",
+                    col_types = cols(.default = "c"), locale = locale(encoding = "latin1")) |>
+    filter(`7.Occurrence.Status` == "valid") |>
+    transmute(region = `1.Basin.Name`, status = `3.Native.Exotic.Status`,
+              name = gsub(".", " ", `6.Fishbase.Valid.Species.Name`, fixed = TRUE))
+  wdist <- fread(file.path(nr_dir, "wcvp", "extracted", "wcvp_distribution.csv"), sep = "|", quote = "") |>
+    as_tibble() |> filter(extinct == 0, location_doubtful == 0) |>
+    transmute(region = area_code_l3, status = if_else(introduced == 1, "exotic", "native"),
+              name = as.character(plant_name_id))
+  region_cell <- function(shp, field) {
+    v <- st_read(shp, quiet = TRUE); v$rid <- seq_len(nrow(v))
+    v[[field]][values(rasterize(vect(v), template, field = "rid"), mat = FALSE)[dom$cell]]
+  }
+  truth_regions <- list(
+    Fish = region_cell(file.path(nr_dir, "tedesco2017", "extracted", "Basin042017_3119.shp"), "BasinName"),
+    Plant = region_cell(file.path(nr_dir, "tdwg_level3", "level3.shp"), "LEVEL3_COD"))
+  check <- map_dfr(seq_len(nrow(matches)), function(k) {
+    sp <- matches$species_requested[k]
+    r <- ranges |> filter(species_requested == sp)
+    if (!nrow(r)) return(NULL)
+    grp <- if (matches$taxon_group[k] == "Fish") "Fish" else "Plant"
+    cl <- (if (grp == "Fish") ted else wdist) |> filter(name == matches$matched_as[k])
+    reg <- truth_regions[[grp]]
+    truth <- case_when(is.na(reg) ~ NA_character_,
+                       reg %in% cl$region[cl$status == "native"] ~ "native",
+                       reg %in% cl$region[cl$status == "exotic"] ~ "introduced",
+                       TRUE ~ "not recorded")
+    derived <- coalesce(r$status[match(hybas_cell, r$hybas_id)], "not recorded")
+    ok <- !is.na(truth) & !is.na(hybas_cell)
+    tibble(species_requested = sp, group = grp,
+           cells_native = sum(ok & truth == "native"), cells_introduced = sum(ok & truth == "introduced"),
+           iucn_has_introduced = any(r$status == "introduced"),
+           native_as_native = mean(derived[ok & truth == "native"] == "native"),
+           native_as_introduced = mean(derived[ok & truth == "native"] == "introduced"),
+           introduced_as_introduced = mean(derived[ok & truth == "introduced"] == "introduced"),
+           introduced_as_native = mean(derived[ok & truth == "introduced"] == "native"),
+           introduced_as_not_recorded = mean(derived[ok & truth == "introduced"] == "not recorded"),
+           derived_native_truly_native = mean(truth[ok & derived == "native"] == "native"),
+           derived_introduced_truly_introduced = mean(truth[ok & derived == "introduced"] == "introduced"))
+  })
+  write_csv(check, "data/derived/iucn_check_species.csv")
+  check_summary <- check |> group_by(group) |>
+    summarise(native_as_introduced_cellweighted = round(weighted.mean(native_as_introduced, cells_native, na.rm = TRUE), 3),
+              introduced_as_introduced_cellweighted = round(weighted.mean(introduced_as_introduced, cells_introduced, na.rm = TRUE), 3),
+              species = n(), species_with_introduced_basins = sum(iucn_has_introduced),
+              across(-c(species_requested, cells_native, cells_introduced, iucn_has_introduced, ends_with("cellweighted")),
+                     ~ round(median(.x, na.rm = TRUE), 3)), .groups = "drop")
+  write_csv(check_summary, "data/derived/iucn_check_summary.csv")
+  print(check_summary, width = Inf)
+})
+run_if_needed("iucn_ranges", step_iucn_ranges,
+  inputs = c("data/derived/bulk_353_species_target_list.csv", "data/derived/invert_ext_species_target_list.csv",
+             "data/derived/worms_habitat_check.csv", "data/derived/native_range_match.csv"),
+  outputs = c("data/derived/iucn_ranges_our_species.csv", "data/derived/iucn_name_match.csv",
+              "data/derived/iucn_coverage.csv", "data/derived/iucn_check_species.csv",
+              "data/derived/iucn_check_summary.csv"))
+```
+
+```{r}
+#| label: show-iucn-ranges
+knitr::kable(read_csv("data/derived/iucn_check_summary.csv", show_col_types = FALSE), digits = 3)
+```
+
+IUCN is reliable where it marks a species native (94-99% of those cells are native in
+Tedesco/WCVP) but often maps only part of the native range, and it maps introduced ranges
+for few species (fish: 52 of 196). The candidate rule for invertebrates therefore combines
+the two sources, and is checked on fish and plants:
+
+- **native**: IUCN native basin, or country "native" by the SInAS + GBIF rule (6e);
+- **introduced**: IUCN introduced basin, or SInAS-alien country outside IUCN native basins;
+- otherwise not recorded.
+
+```{r}
+#| label: step-native-rule-check
+step_native_rule_check <- quote({
+  suppressPackageStartupMessages({ library(tidyverse); library(terra); library(sf) })
+  nr_dir <- file.path(data_root, "native_ranges")
+  dom <- readRDS(file.path(data_root, "outputs", "domain", "domain_predictors.rds"))
+  template <- rast(file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif"))[[1]]
+  hybas_cell <- readRDS(file.path(data_root, "outputs", "domain", "domain_hybas08.rds"))
+  ne <- st_read(file.path(nr_dir, "naturalearth", "ne_10m_admin_0_countries.shp"), quiet = TRUE) |>
+    transmute(iso3 = ISO_A3_EH) |> filter(iso3 != "-99")
+  ne$cid <- seq_len(nrow(ne))
+  country_cell <- ne$iso3[values(rasterize(vect(ne), template, field = "cid"), mat = FALSE)[dom$cell]]
+  country_status <- read_csv("data/derived/sinas_country_status.csv", show_col_types = FALSE)
+  iucn <- read_csv("data/derived/iucn_ranges_our_species.csv", show_col_types = FALSE, col_types = cols(hybas_id = "c"))
+
+  combined_status <- function(sp) {
+    s <- country_status |> filter(species_requested == sp)
+    r <- iucn |> filter(species_requested == sp)
+    cs <- coalesce(s$status[match(country_cell, s$iso3)], "not recorded")
+    is <- r$status[match(hybas_cell, r$hybas_id)]
+    case_when(is %in% "native" ~ "native", is %in% "introduced" ~ "introduced", cs == "native" ~ "native",
+              cs == "introduced" ~ "introduced", TRUE ~ "not recorded")
+  }
+
+  matches <- read_csv("data/derived/native_range_match.csv", show_col_types = FALSE) |>
+    filter(!is.na(matched_as), species_requested != "Nymphaea marliacea")
+  ted <- read_delim(file.path(nr_dir, "tedesco2017", "extracted", "Occurrence_Table.csv"), delim = ";",
+                    col_types = cols(.default = "c"), locale = locale(encoding = "latin1")) |>
+    filter(`7.Occurrence.Status` == "valid") |>
+    transmute(region = `1.Basin.Name`, status = `3.Native.Exotic.Status`,
+              name = gsub(".", " ", `6.Fishbase.Valid.Species.Name`, fixed = TRUE))
+  wdist <- data.table::fread(file.path(nr_dir, "wcvp", "extracted", "wcvp_distribution.csv"), sep = "|", quote = "") |>
+    as_tibble() |> filter(extinct == 0, location_doubtful == 0) |>
+    transmute(region = area_code_l3, status = if_else(introduced == 1, "exotic", "native"),
+              name = as.character(plant_name_id))
+  region_cell <- function(shp, field) {
+    v <- st_read(shp, quiet = TRUE); v$rid <- seq_len(nrow(v))
+    v[[field]][values(rasterize(vect(v), template, field = "rid"), mat = FALSE)[dom$cell]]
+  }
+  truth_regions <- list(
+    Fish = region_cell(file.path(nr_dir, "tedesco2017", "extracted", "Basin042017_3119.shp"), "BasinName"),
+    Plant = region_cell(file.path(nr_dir, "tdwg_level3", "level3.shp"), "LEVEL3_COD"))
+
+  res <- map_dfr(seq_len(nrow(matches)), function(k) {
+    sp <- matches$species_requested[k]
+    grp <- if (matches$taxon_group[k] == "Fish") "Fish" else "Plant"
+    cl <- (if (grp == "Fish") ted else wdist) |> filter(name == matches$matched_as[k])
+    reg <- truth_regions[[grp]]
+    truth <- case_when(is.na(reg) ~ NA_character_,
+                       reg %in% cl$region[cl$status == "native"] ~ "native",
+                       reg %in% cl$region[cl$status == "exotic"] ~ "introduced",
+                       TRUE ~ "not recorded")
+    derived <- combined_status(sp)
+    ok <- !is.na(truth) & !is.na(country_cell)
+    tn <- ok & truth == "native"; ti <- ok & truth == "introduced"
+    tibble(species_requested = sp, group = grp, in_iucn = sp %in% iucn$species_requested,
+           cells_native = sum(tn), cells_introduced = sum(ti),
+           native_as_introduced = mean(derived[tn] == "introduced"), native_as_native = mean(derived[tn] == "native"),
+           introduced_as_introduced = mean(derived[ti] == "introduced"), introduced_as_native = mean(derived[ti] == "native"))
+  })
+  write_csv(res, "data/derived/native_rule_check_species.csv")
+  summ <- res |> group_by(group, in_iucn) |>
+    summarise(native_as_introduced_cellweighted = weighted.mean(native_as_introduced, cells_native, na.rm = TRUE),
+              introduced_as_introduced_cellweighted = weighted.mean(introduced_as_introduced, cells_introduced, na.rm = TRUE),
+              species = n(),
+              across(c(native_as_introduced, native_as_native, introduced_as_introduced, introduced_as_native),
+                     ~ median(.x, na.rm = TRUE)), .groups = "drop") |>
+    mutate(across(where(is.double), ~ round(.x, 3)))
+  write_csv(summ, "data/derived/native_rule_check_summary.csv")
+  print(summ, width = Inf)
+})
+run_if_needed("native_rule_check", step_native_rule_check,
+  inputs = c("data/derived/sinas_country_status.csv", "data/derived/iucn_ranges_our_species.csv",
+             "data/derived/native_range_match.csv"),
+  outputs = c("data/derived/native_rule_check_species.csv", "data/derived/native_rule_check_summary.csv"))
+```
+
 ### 6d. Null-model test
 
 <!-- FILL IN: spatial randomization null-model test on the refitted,

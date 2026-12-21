@@ -1,0 +1,416 @@
+usageKey,species_requested,taxon_group,in_stacks,basins_introduced,basins_native,basins_uncertain,iucn_name,via,in_iucn
+9809222,Abramis brama,Fish,TRUE,4599,18131,0,Abramis brama,exact,TRUE
+2402120,Acipenser fulvescens,Fish,TRUE,0,6875,0,Acipenser fulvescens,exact,TRUE
+2402122,Acipenser transmontanus,Fish,TRUE,0,784,0,Acipenser transmontanus,exact,TRUE
+2360305,Alburnoides bipunctatus,Fish,TRUE,18,3366,0,Alburnoides bipunctatus,exact,TRUE
+2362925,Alburnus alburnus,Fish,TRUE,2353,13182,0,Alburnus alburnus,exact,TRUE
+2865152,Alisma gramineum,Plant (strict freshwater habitat tag only),TRUE,0,22019,0,Alisma gramineum,exact,TRUE
+2865125,Alisma lanceolatum,Plant (strict freshwater habitat tag only),TRUE,0,22753,0,Alisma lanceolatum,exact,TRUE
+2865100,Alisma plantago-aquatica,Plant (strict freshwater habitat tag only),TRUE,0,83674,0,Alisma plantago-aquatica,exact,TRUE
+2412708,Alosa aestivalis,Fish,TRUE,0,855,0,Alosa aestivalis,exact,TRUE
+2412740,Alosa pseudoharengus,Fish,TRUE,5,2074,0,Alosa pseudoharengus,exact,TRUE
+2412661,Alosa sapidissima,Fish,TRUE,3796,1957,0,Alosa sapidissima,exact,TRUE
+2394514,Ambloplites rupestris,Fish,TRUE,0,5769,0,Ambloplites rupestris,exact,TRUE
+2340977,Ameiurus melas,Fish,TRUE,0,8624,0,Ameiurus melas,exact,TRUE
+2340969,Ameiurus natalis,Fish,TRUE,0,7994,0,Ameiurus natalis,exact,TRUE
+2340989,Ameiurus nebulosus,Fish,TRUE,0,0,0,NA,NA,FALSE
+5207891,Amia calva,Fish,TRUE,0,0,0,NA,NA,FALSE
+9991201,Ampullaceana balthica,Gastropod,TRUE,28,1266,0,Ampullaceana balthica,exact,TRUE
+5212973,Anguilla anguilla,Fish,TRUE,0,0,0,NA,NA,FALSE
+5712356,Anguilla australis,Fish,TRUE,0,0,0,NA,NA,FALSE
+5212956,Anguilla rostrata,Fish,TRUE,0,0,0,NA,NA,FALSE
+5204681,Apeltes quadracus,Fish,TRUE,0,1220,0,Apeltes quadracus,exact,TRUE
+2401749,Aphredoderus sayanus,Fish,TRUE,0,2663,0,Aphredoderus sayanus,exact,TRUE
+2400265,Aplodinotus grunniens,Fish,TRUE,0,11901,0,Aplodinotus grunniens,exact,TRUE
+5330661,Arum italicum,Plant (strict freshwater habitat tag only),FALSE,0,0,0,NA,NA,FALSE
+2206247,Asellus aquaticus,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+2226998,Astacus astacus,Crayfish/crab (Malacostraca),TRUE,1493,7697,0,Astacus astacus,exact,TRUE
+5204344,Astyanax mexicanus,Fish,TRUE,0,218,0,Astyanax mexicanus,exact,TRUE
+2411944,Atherina boyeri,Fish,TRUE,0,0,0,Atherina boyeri,exact,TRUE
+2346754,Atractosteus spatula,Fish,TRUE,0,278,0,Atractosteus spatula,exact,TRUE
+2650107,Azolla filiculoides,Plant (strict freshwater habitat tag only),TRUE,0,0,0,NA,NA,FALSE
+2864546,Baldellia ranunculoides,Plant (strict freshwater habitat tag only),TRUE,0,3126,0,Baldellia ranunculoides,exact,TRUE
+2367033,Ballerus ballerus,Fish,TRUE,0,9152,0,Ballerus ballerus,exact,TRUE
+5204862,Barbatula barbatula,Fish,TRUE,25,12092,0,Barbatula barbatula,exact,TRUE
+5739539,Barbus barbus,Fish,TRUE,280,4994,0,Barbus barbus,exact,TRUE
+2299854,Bithynia tentaculata,Gastropod,TRUE,350,2183,0,Bithynia tentaculata,exact,TRUE
+2359471,Blicca bjoerkna,Fish,TRUE,0,14411,0,Blicca bjoerkna,exact,TRUE
+2882443,Cabomba caroliniana,Plant (strict freshwater habitat tag only),TRUE,0,0,0,NA,NA,FALSE
+5372487,Callitriche stagnalis,Plant (strict freshwater habitat tag only),TRUE,0,8683,0,Callitriche stagnalis,exact,TRUE
+2361357,Campostoma anomalum,Fish,TRUE,0,3706,0,Campostoma anomalum,exact,TRUE
+2361339,Campostoma oligolepis,Fish,TRUE,0,1127,0,Campostoma oligolepis,exact,TRUE
+2371467,Caquetaia kraussii,Fish,TRUE,0,554,0,Caquetaia kraussii,exact,TRUE
+4286942,Carassius auratus,Fish,TRUE,0,1772,0,Carassius auratus,exact,TRUE
+2366645,Carassius carassius,Fish,TRUE,0,0,0,Carassius carassius,exact,TRUE
+2366634,Carassius gibelio,Fish,TRUE,0,1772,0,Carassius auratus,GBIF synonym,TRUE
+2358948,Carpiodes carpio,Fish,TRUE,0,4040,0,Carpiodes carpio,exact,TRUE
+2358950,Carpiodes cyprinus,Fish,TRUE,0,4906,0,Carpiodes cyprinus,exact,TRUE
+2291066,Carychium minimum,Gastropod,FALSE,0,0,0,NA,NA,FALSE
+4286868,Catostomus catostomus,Fish,TRUE,0,27745,0,Catostomus catostomus,exact,TRUE
+2359014,Catostomus commersonii,Fish,TRUE,0,0,0,NA,NA,FALSE
+2882398,Ceratophyllum demersum,Plant (strict freshwater habitat tag only),TRUE,0,9802,0,Ceratophyllum submersum,GBIF synonym,TRUE
+2882404,Ceratophyllum submersum,Plant (strict freshwater habitat tag only),TRUE,0,9802,0,Ceratophyllum submersum,exact,TRUE
+4284921,Channa argus,Fish,TRUE,455,571,0,Channa argus,exact,TRUE
+4314683,Chelicorophium curvispinum,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+2400863,Chelon labrosus,Fish,TRUE,0,2603,0,Chelon labrosus,exact,TRUE
+9234296,Chelon ramada,Fish,TRUE,0,2557,0,Chelon ramada,exact,TRUE
+4417558,Cherax destructor,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+2360551,Chondrostoma nasus,Fish,TRUE,452,4119,0,Chondrostoma nasus,exact,TRUE
+5202793,Clarias gariepinus,Fish,TRUE,836,14659,90,Clarias gariepinus,exact,TRUE
+2361174,Clinostomus funduloides,Fish,TRUE,0,743,0,Clinostomus funduloides,exact,TRUE
+2368185,Cobitis taenia,Fish,TRUE,0,7616,0,Cobitis taenia,exact,TRUE
+2370703,Coptodon zillii,Fish,TRUE,0,12845,0,Coptodon zillii,exact,TRUE
+8190231,Corbicula fluminea,Bivalve,TRUE,0,782,0,Corbicula aurea,GBIF synonym,TRUE
+2351027,Coregonus albula,Fish,TRUE,0,22104,0,Coregonus albula,exact,TRUE
+2351092,Coregonus artedi,Fish,TRUE,0,20285,0,Coregonus artedi,exact,TRUE
+2351119,Coregonus clupeaformis,Fish,TRUE,785,26917,0,Coregonus clupeaformis,exact,TRUE
+2351211,Coregonus lavaretus,Fish,TRUE,0,0,0,Coregonus lavaretus,exact,TRUE
+2351174,Coregonus maraena,Fish,TRUE,0,4349,0,Coregonus maraena,exact,TRUE
+2334177,Cottus asper,Fish,TRUE,0,1845,0,Cottus asper,exact,TRUE
+2334131,Cottus bairdii,Fish,TRUE,0,10793,0,Cottus bairdii,exact,TRUE
+2217982,Crangonyx pseudogracilis,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+2362030,Ctenopharyngodon idella,Fish,TRUE,0,2708,0,Ctenopharyngodon idella,exact,TRUE
+2356556,Culaea inconstans,Fish,TRUE,0,13060,0,Culaea inconstans,exact,TRUE
+5207666,Cyprinella lutrensis,Fish,TRUE,5,4040,0,Cyprinella lutrensis,exact,TRUE
+5207691,Cyprinella spiloptera,Fish,TRUE,0,2903,0,Cyprinella spiloptera,exact,TRUE
+5207640,Cyprinella venusta,Fish,TRUE,0,1594,0,Cyprinella venusta,exact,TRUE
+4284440,Cyprinodon variegatus,Fish,TRUE,1,860,0,Cyprinodon variegatus,exact,TRUE
+4286975,Cyprinus carpio,Fish,TRUE,0,6987,0,Cyprinus carpio,exact,TRUE
+2367196,Cyprinus rubrofuscus,Fish,TRUE,1,7914,3183,Cyprinus rubrofuscus,exact,TRUE
+2394622,Dicentrarchus labrax,Fish,TRUE,0,2131,0,Dicentrarchus labrax,exact,TRUE
+2413541,Dorosoma cepedianum,Fish,TRUE,0,7971,0,Dorosoma cepedianum,exact,TRUE
+2413553,Dorosoma petenense,Fish,TRUE,0,583,0,Dorosoma petenense,exact,TRUE
+2287073,Dreissena bugensis,Bivalve,TRUE,5990,1130,0,Dreissena bugensis,exact,TRUE
+2287072,Dreissena polymorpha,Bivalve,TRUE,0,0,0,NA,NA,FALSE
+5329263,Elodea densa,Plant (strict freshwater habitat tag only),TRUE,0,0,0,NA,NA,FALSE
+5329212,Elodea nuttallii,Plant (strict freshwater habitat tag only),TRUE,0,3577,0,Elodea nuttallii,exact,TRUE
+2394551,Enneacanthus gloriosus,Fish,TRUE,0,970,0,Enneacanthus gloriosus,exact,TRUE
+2358939,Erimyzon sucetta,Fish,TRUE,0,2187,0,Erimyzon sucetta,exact,TRUE
+2225776,Eriocheir sinensis,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+4284046,Esox americanus,Fish,TRUE,0,3996,0,Esox americanus,exact,TRUE
+2346633,Esox lucius,Fish,TRUE,0,62839,0,Esox lucius,exact,TRUE
+2346634,Esox masquinongy,Fish,TRUE,0,0,0,NA,NA,FALSE
+2346629,Esox niger,Fish,TRUE,0,0,0,NA,NA,FALSE
+2382397,Etheostoma blennioides,Fish,TRUE,0,1624,0,Etheostoma blennioides,exact,TRUE
+2382341,Etheostoma caeruleum,Fish,TRUE,0,1970,0,Etheostoma caeruleum,exact,TRUE
+2382319,Etheostoma nigrum,Fish,TRUE,0,10354,0,Etheostoma nigrum,exact,TRUE
+2382257,Etheostoma olmstedi,Fish,TRUE,0,0,0,NA,NA,FALSE
+2382365,Etheostoma zonale,Fish,TRUE,0,1544,0,Etheostoma zonale,exact,TRUE
+7664805,Euglesa casertana,Bivalve,TRUE,0,20502,0,Euglesa casertana,exact,TRUE
+7857878,Euglesa henslowana,Bivalve,TRUE,0,16792,0,Euglesa henslowana,exact,TRUE
+8909595,Faxonius limosus,Crayfish/crab (Malacostraca),TRUE,38538,7705,0,Orconectes limosus,GBIF synonym,TRUE
+8979506,Faxonius rusticus,Crayfish/crab (Malacostraca),TRUE,5245,2171,0,Orconectes rusticus,GBIF synonym,TRUE
+8971201,Faxonius virilis,Crayfish/crab (Malacostraca),TRUE,7703,22550,0,Orconectes virilis,GBIF synonym,TRUE
+5712054,Fundulus diaphanus,Fish,TRUE,0,0,0,NA,NA,FALSE
+5712056,Fundulus heteroclitus,Fish,TRUE,0,0,0,NA,NA,FALSE
+5203690,Fundulus notatus,Fish,TRUE,0,2516,0,Fundulus notatus,exact,TRUE
+5203644,Fundulus zebrinus,Fish,TRUE,627,378,0,Fundulus zebrinus,exact,TRUE
+2291336,Galba truncatula,Gastropod,TRUE,0,16496,0,Galba truncatula,exact,TRUE
+2350580,Gambusia affinis,Fish,TRUE,0,5168,97,Gambusia affinis,exact,TRUE
+2350570,Gambusia holbrooki,Fish,TRUE,0,1146,0,Gambusia holbrooki,exact,TRUE
+2219867,Gammarus lacustris,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+2219853,Gammarus pulex,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+5864277,Gammarus roeselii,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+4286327,Gasterosteus aculeatus,Fish,TRUE,937,17204,0,Gasterosteus aculeatus,exact,TRUE
+7769592,Geophagus brasiliensis,Fish,TRUE,0,541,0,Geophagus brasiliensis,exact,TRUE
+4409628,Gobio gobio,Fish,TRUE,756,4744,0,Gobio gobio,exact,TRUE
+4409629,Gobio lozanoi,Fish,TRUE,9,200,791,Gobio lozanoi,exact,TRUE
+5209574,Gymnocephalus cernua,Fish,TRUE,870,31329,0,Gymnocephalus cernua,exact,TRUE
+2290996,Gyraulus parvus,Gastropod,TRUE,0,1043,0,Gyraulus parvus,exact,TRUE
+2365991,Hemibarbus longirostris,Fish,TRUE,0,0,0,NA,NA,FALSE
+2367280,Hemiculter leucisculus,Fish,TRUE,0,0,0,NA,NA,FALSE
+2373136,Herichthys cyanoguttatus,Fish,TRUE,87,874,0,Herichthys cyanoguttatus,exact,TRUE
+2352230,Hoplias malabaricus,Fish,TRUE,0,20788,0,Hoplias malabaricus,exact,TRUE
+2364391,Hybognathus placitus,Fish,TRUE,0,1572,0,Hybognathus placitus,exact,TRUE
+5329570,Hydrilla verticillata,Plant (strict freshwater habitat tag only),TRUE,0,75395,0,Hydrilla verticillata,exact,TRUE
+5329266,Hydrocharis morsus-ranae,Plant (strict freshwater habitat tag only),TRUE,0,12329,0,Hydrocharis morsus-ranae,exact,TRUE
+2358931,Hypentelium nigricans,Fish,TRUE,0,2992,0,Hypentelium nigricans,exact,TRUE
+2362473,Hypophthalmichthys molitrix,Fish,TRUE,0,0,0,NA,NA,FALSE
+5202525,Ictalurus furcatus,Fish,TRUE,0,2245,0,Ictalurus furcatus,exact,TRUE
+5202520,Ictalurus punctatus,Fish,TRUE,0,0,0,NA,NA,FALSE
+2359075,Ictiobus bubalus,Fish,TRUE,0,4030,0,Ictiobus bubalus,exact,TRUE
+2412271,Labidesthes sicculus,Fish,TRUE,0,0,0,NA,NA,FALSE
+2865565,Lagarosiphon major,Plant (strict freshwater habitat tag only),TRUE,0,621,0,Lagarosiphon major,exact,TRUE
+2393172,Lates calcarifer,Fish,TRUE,0,267,0,Lates calcarifer,exact,TRUE
+2867569,Lemna gibba,Plant (strict freshwater habitat tag only),TRUE,0,19861,0,Lemna gibba,exact,TRUE
+2867589,Lemna minor,Plant (strict freshwater habitat tag only),TRUE,0,22920,0,Lemna minor,exact,TRUE
+2867614,Lemna minuta,Plant (strict freshwater habitat tag only),TRUE,0,4575,0,Lemna minuta,exact,TRUE
+2867631,Lemna turionifera,Plant (strict freshwater habitat tag only),TRUE,0,0,0,NA,NA,FALSE
+2346692,Lepisosteus oculatus,Fish,TRUE,0,293,0,Lepisosteus oculatus,exact,TRUE
+2346698,Lepisosteus platyrhincus,Fish,TRUE,0,363,0,Lepisosteus platyrhincus,exact,TRUE
+2394491,Lepomis auritus,Fish,TRUE,0,1877,0,Lepomis auritus,exact,TRUE
+2394494,Lepomis cyanellus,Fish,TRUE,210,5648,0,Lepomis cyanellus,exact,TRUE
+2394486,Lepomis gibbosus,Fish,TRUE,0,4822,0,Lepomis gibbosus,exact,TRUE
+2394507,Lepomis gulosus,Fish,TRUE,0,4365,0,Lepomis gulosus,exact,TRUE
+2394483,Lepomis humilis,Fish,TRUE,0,3945,0,Lepomis humilis,exact,TRUE
+2394503,Lepomis macrochirus,Fish,TRUE,0,0,0,NA,NA,FALSE
+2394497,Lepomis marginatus,Fish,TRUE,0,1532,0,Lepomis marginatus,exact,TRUE
+2394510,Lepomis megalotis,Fish,TRUE,0,4088,0,Lepomis megalotis,exact,TRUE
+2394501,Lepomis microlophus,Fish,TRUE,0,2863,0,Lepomis microlophus,exact,TRUE
+2394505,Lepomis miniatus,Fish,TRUE,0,1775,0,Lepomis miniatus,exact,TRUE
+2394499,Lepomis punctatus,Fish,TRUE,0,689,0,Lepomis punctatus,exact,TRUE
+2362881,Leucaspius delineatus,Fish,TRUE,5936,8937,0,Leucaspius delineatus,exact,TRUE
+5851603,Leuciscus aspius,Fish,TRUE,1285,11038,145,Leuciscus aspius,exact,TRUE
+4409643,Leuciscus idus,Fish,TRUE,271,27847,0,Leuciscus idus,exact,TRUE
+4409641,Leuciscus leuciscus,Fish,TRUE,54,12727,0,Leuciscus leuciscus,exact,TRUE
+2415460,Lota lota,Fish,TRUE,85,68508,0,Lota lota,exact,TRUE
+2349567,Lucania parva,Fish,TRUE,0,677,0,Lucania parva,exact,TRUE
+2363097,Luciobarbus graellsii,Fish,TRUE,33,201,0,Luciobarbus graellsii,exact,TRUE
+2864775,Luronium natans,Plant (strict freshwater habitat tag only),TRUE,0,362,0,Luronium natans,exact,TRUE
+2385069,Lutjanus argentimaculatus,Fish,TRUE,0,0,0,NA,NA,FALSE
+2366993,Luxilus chrysocephalus,Fish,TRUE,0,2630,0,Luxilus chrysocephalus,exact,TRUE
+2366967,Luxilus cornutus,Fish,TRUE,0,7045,0,Luxilus cornutus,exact,TRUE
+2291253,Lymnaea stagnalis,Gastropod,TRUE,70,4362,0,Lymnaea stagnalis,exact,TRUE
+2869311,Lysichiton americanus,Plant (strict freshwater habitat tag only),TRUE,0,2337,0,Lysichiton americanus,exact,TRUE
+2380484,Maccullochella peelii,Fish,TRUE,0,279,0,Maccullochella peelii,exact,TRUE
+5209327,Macquaria ambigua,Fish,TRUE,0,451,0,Macquaria ambigua,exact,TRUE
+5209329,Macquaria novemaculeata,Fish,TRUE,0,0,0,NA,NA,FALSE
+7820753,Magallana gigas,Bivalve,FALSE,0,0,0,NA,NA,FALSE
+7275825,Marsilea drummondii,Plant (strict freshwater habitat tag only),TRUE,0,0,0,NA,NA,FALSE
+5274875,Marsilea quadrifolia,Plant (strict freshwater habitat tag only),TRUE,0,47821,0,Marsilea quadrifolia,exact,TRUE
+9539561,Mayaheros urophthalmus,Fish,TRUE,0,495,0,Mayaheros urophthalmus,exact,TRUE
+4362965,Melanoides tuberculata,Gastropod,TRUE,0,1012,0,Melanoides tuberculata,exact,TRUE
+4284264,Melanotaenia splendida,Fish,TRUE,0,345,0,Melanotaenia splendida,exact,TRUE
+2412295,Menidia beryllina,Fish,TRUE,27,998,0,Menidia beryllina,exact,TRUE
+5211250,Micropterus dolomieu,Fish,TRUE,0,6331,0,Micropterus dolomieu,exact,TRUE
+5211245,Micropterus punctulatus,Fish,TRUE,0,2672,0,Micropterus punctulatus,exact,TRUE
+2394563,Micropterus salmoides,Fish,TRUE,0,9213,0,Micropterus salmoides,exact,TRUE
+2358945,Minytrema melanops,Fish,TRUE,0,3197,0,Minytrema melanops,exact,TRUE
+2367919,Misgurnus anguillicaudatus,Fish,TRUE,172,8884,8,Misgurnus fossilis,GBIF synonym,TRUE
+2367936,Misgurnus fossilis,Fish,TRUE,172,8884,8,Misgurnus fossilis,exact,TRUE
+2367907,Misgurnus mizolepis,Fish,TRUE,0,0,0,NA,NA,FALSE
+2394604,Morone americana,Fish,TRUE,2,1233,0,Morone americana,exact,TRUE
+2394598,Morone chrysops,Fish,TRUE,0,3573,0,Morone chrysops,exact,TRUE
+2394612,Morone saxatilis,Fish,TRUE,90744,1440,0,Morone saxatilis,exact,TRUE
+2358966,Moxostoma erythrurum,Fish,TRUE,0,3160,0,Moxostoma erythrurum,exact,TRUE
+2359006,Moxostoma macrolepidotum,Fish,TRUE,0,9392,0,Moxostoma macrolepidotum,exact,TRUE
+8189568,Mugil cephalus,Fish,TRUE,0,8777,0,Mugil cephalus,exact,TRUE
+2400641,Mugil curema,Fish,TRUE,0,2391,0,Mugil curema,exact,TRUE
+5361785,Myriophyllum aquaticum,Plant (strict freshwater habitat tag only),TRUE,0,0,0,NA,NA,FALSE
+5361760,Myriophyllum spicatum,Plant (strict freshwater habitat tag only),TRUE,0,26039,0,Myriophyllum spicatum,exact,TRUE
+5361779,Myriophyllum verticillatum,Plant (strict freshwater habitat tag only),TRUE,0,13333,0,Myriophyllum verticillatum,exact,TRUE
+5329315,Najas flexilis,Plant (strict freshwater habitat tag only),TRUE,0,0,0,NA,NA,FALSE
+5329324,Najas marina,Plant (strict freshwater habitat tag only),TRUE,0,96871,0,Najas marina,exact,TRUE
+5329434,Najas minor,Plant (strict freshwater habitat tag only),TRUE,0,77227,0,Najas minor,exact,TRUE
+2882449,Nelumbo nucifera,Plant (strict freshwater habitat tag only),TRUE,0,0,0,NA,NA,FALSE
+2379105,Neogobius fluviatilis,Fish,TRUE,0,0,0,Neogobius fluviatilis,exact,TRUE
+2379089,Neogobius melanostomus,Fish,TRUE,0,0,0,Neogobius melanostomus,exact,TRUE
+2360929,Nipponocypris temminckii,Fish,TRUE,0,0,0,NA,NA,FALSE
+2365443,Nocomis biguttatus,Fish,TRUE,0,2250,0,Nocomis biguttatus,exact,TRUE
+2365439,Nocomis leptocephalus,Fish,TRUE,0,868,0,Nocomis leptocephalus,exact,TRUE
+2365441,Nocomis micropogon,Fish,TRUE,269,1224,0,Nocomis micropogon,exact,TRUE
+2363714,Notemigonus crysoleucas,Fish,TRUE,0,9867,0,Notemigonus crysoleucas,exact,TRUE
+2362170,Notropis atherinoides,Fish,TRUE,0,14489,0,Notropis atherinoides,exact,TRUE
+2362225,Notropis boops,Fish,TRUE,0,857,0,Notropis boops,exact,TRUE
+2362253,Notropis buccatus,Fish,TRUE,0,0,0,NA,NA,FALSE
+2366615,Notropis dorsalis,Fish,TRUE,0,1834,0,Notropis dorsalis,exact,TRUE
+2362185,Notropis hudsonius,Fish,TRUE,0,13830,0,Notropis hudsonius,exact,TRUE
+2362326,Notropis rubellus,Fish,TRUE,0,2112,0,Notropis rubellus,exact,TRUE
+2362216,Notropis stramineus,Fish,TRUE,0,5213,0,Notropis stramineus,exact,TRUE
+2362312,Notropis texanus,Fish,TRUE,0,1500,0,Notropis texanus,exact,TRUE
+2362211,Notropis volucellus,Fish,TRUE,0,6606,0,Notropis volucellus,exact,TRUE
+2341033,Noturus flavus,Fish,TRUE,0,3665,0,Noturus flavus,exact,TRUE
+2341016,Noturus gyrinus,Fish,TRUE,0,4400,0,Noturus gyrinus,exact,TRUE
+6434985,Nuphar advena,Plant (strict freshwater habitat tag only),TRUE,0,0,0,NA,NA,FALSE
+7551339,Nuphar lutea,Plant (strict freshwater habitat tag only),TRUE,0,13953,0,Nuphar lutea,exact,TRUE
+6435002,Nuphar pumila,Plant (strict freshwater habitat tag only),TRUE,0,0,0,NA,NA,FALSE
+2882437,Nymphaea alba,Plant (strict freshwater habitat tag only),TRUE,0,13021,0,Nymphaea alba,exact,TRUE
+7410966,Nymphaea candida,Plant (strict freshwater habitat tag only),TRUE,0,13021,0,Nymphaea alba,GBIF synonym,TRUE
+7802465,Nymphaea marliacea,Plant (strict freshwater habitat tag only),TRUE,0,0,0,NA,NA,FALSE
+7326947,Nymphaea nouchali,Plant (strict freshwater habitat tag only),TRUE,10912,54310,0,Nymphaea nouchali,exact,TRUE
+2882412,Nymphaea odorata,Plant (strict freshwater habitat tag only),TRUE,0,0,0,NA,NA,FALSE
+5341503,Nymphoides indica,Plant (strict freshwater habitat tag only),TRUE,0,12824,0,Nymphoides indica,exact,TRUE
+8810827,Nymphoides peltata,Plant (strict freshwater habitat tag only),TRUE,0,7974,0,Nymphoides peltata,exact,TRUE
+5711980,Oncorhynchus clarkii,Fish,TRUE,1867,3856,0,Oncorhynchus clarkii,exact,TRUE
+5204037,Oncorhynchus gorbuscha,Fish,TRUE,2474,7466,0,Oncorhynchus gorbuscha,exact,TRUE
+5204014,Oncorhynchus keta,Fish,TRUE,0,9792,0,Oncorhynchus keta,exact,TRUE
+5204034,Oncorhynchus kisutch,Fish,TRUE,0,5516,0,Oncorhynchus kisutch,exact,TRUE
+5204019,Oncorhynchus mykiss,Fish,TRUE,0,3191,0,Oncorhynchus mykiss,exact,TRUE
+5204039,Oncorhynchus nerka,Fish,TRUE,0,0,0,NA,NA,FALSE
+5204024,Oncorhynchus tshawytscha,Fish,TRUE,0,6503,0,Oncorhynchus tshawytscha,exact,TRUE
+2372396,Oreochromis mossambicus,Fish,TRUE,0,1622,0,Oreochromis mossambicus,exact,TRUE
+4285694,Oreochromis niloticus,Fish,TRUE,0,10785,0,Oreochromis niloticus,exact,TRUE
+2368375,Oryzias sinensis,Fish,TRUE,0,688,0,Oryzias sinensis,exact,TRUE
+2410854,Osmerus eperlanus,Fish,TRUE,0,3390,0,Osmerus eperlanus,exact,TRUE
+4283983,Osmerus mordax,Fish,TRUE,1,7694,0,Osmerus mordax,exact,TRUE
+2360041,Pachychilon pictum,Fish,TRUE,187,78,0,Pachychilon pictum,exact,TRUE
+2226990,Pacifastacus leniusculus,Crayfish/crab (Malacostraca),TRUE,10,2322,0,Pacifastacus leniusculus,exact,TRUE
+2382004,Perca flavescens,Fish,TRUE,0,13755,0,Perca flavescens,exact,TRUE
+8140485,Perca fluviatilis,Fish,TRUE,7180,35536,0,Perca fluviatilis,exact,TRUE
+2382103,Percina caprodes,Fish,TRUE,0,9838,0,Percina caprodes,exact,TRUE
+2382061,Percina maculata,Fish,TRUE,0,3615,0,Percina maculata,exact,TRUE
+2382032,Percina nigrofasciata,Fish,TRUE,0,840,0,Percina nigrofasciata,exact,TRUE
+2401709,Percopsis omiscomaycus,Fish,TRUE,0,15366,0,Percopsis omiscomaycus,exact,TRUE
+10075852,Peregriana labiata,Gastropod,TRUE,0,0,0,NA,NA,FALSE
+8236498,Petromyzon marinus,Fish,TRUE,38,4595,0,Petromyzon marinus,exact,TRUE
+2363799,Phenacobius mirabilis,Fish,TRUE,0,2168,0,Phenacobius mirabilis,exact,TRUE
+4409653,Phoxinus phoxinus,Fish,TRUE,238,629,215,Phoxinus phoxinus,exact,TRUE
+7568032,Physa fontinalis,Gastropod,TRUE,0,10578,0,Physa fontinalis,exact,TRUE
+5189806,Physella acuta,Gastropod,TRUE,0,37,0,Physella acuta,exact,TRUE
+5189789,Physella gyrina,Gastropod,TRUE,0,0,0,NA,NA,FALSE
+2367736,Pimephales notatus,Fish,TRUE,0,6916,0,Pimephales notatus,exact,TRUE
+2367742,Pimephales promelas,Fish,TRUE,0,14140,0,Pimephales promelas,exact,TRUE
+2367733,Pimephales vigilax,Fish,TRUE,0,2995,57,Pimephales vigilax,exact,TRUE
+2286691,Pisidium amnicum,Bivalve,TRUE,0,561,0,Pisidium amnicum,exact,TRUE
+2870583,Pistia stratiotes,Plant (strict freshwater habitat tag only),TRUE,0,26127,0,Pistia stratiotes,exact,TRUE
+2290946,Planorbarius corneus,Gastropod,TRUE,0,23574,0,Planorbarius corneus,exact,TRUE
+5189748,Planorbella trivolvis,Gastropod,TRUE,0,0,0,NA,NA,FALSE
+5778419,Planorbis carinatus,Gastropod,TRUE,0,1039,0,Planorbis carinatus,exact,TRUE
+2409330,Platichthys flesus,Fish,TRUE,2,2170,0,Platichthys flesus,exact,TRUE
+5203752,Poecilia latipinna,Fish,TRUE,0,1198,0,Poecilia latipinna,exact,TRUE
+8400492,Poecilia mexicana,Fish,TRUE,0,1391,0,Poecilia mexicana,exact,TRUE
+2350050,Poecilia reticulata,Fish,TRUE,0,667,76,Poecilia reticulata,exact,TRUE
+7532642,Pomacea maculata,Gastropod,TRUE,0,4586,0,Pomacea maculata,exact,TRUE
+2394534,Pomoxis annularis,Fish,TRUE,0,4399,0,Pomoxis annularis,exact,TRUE
+2394526,Pomoxis nigromaculatus,Fish,TRUE,0,6155,0,Pomoxis nigromaculatus,exact,TRUE
+2765942,Pontederia crassipes,Plant (strict freshwater habitat tag only),TRUE,0,0,0,NA,NA,FALSE
+4285968,Ponticola kessleri,Fish,TRUE,0,0,0,Ponticola kessleri,exact,TRUE
+6389089,Potamogeton berchtoldii,Plant (strict freshwater habitat tag only),TRUE,0,15466,0,Potamogeton berchtoldii,exact,TRUE
+5301162,Potamogeton crispus,Plant (strict freshwater habitat tag only),TRUE,0,17595,0,Potamogeton crispus,exact,TRUE
+5301141,Potamogeton lucens,Plant (strict freshwater habitat tag only),TRUE,0,15013,0,Potamogeton lucens,exact,TRUE
+5301233,Potamogeton nodosus,Plant (strict freshwater habitat tag only),TRUE,0,92608,0,Potamogeton nodosus,exact,TRUE
+5301200,Potamogeton perfoliatus,Plant (strict freshwater habitat tag only),TRUE,0,21434,0,Potamogeton perfoliatus,exact,TRUE
+5301226,Potamogeton polygonifolius,Plant (strict freshwater habitat tag only),TRUE,0,111565,0,Potamogeton natans,GBIF synonym,TRUE
+5301213,Potamogeton praelongus,Plant (strict freshwater habitat tag only),TRUE,0,18931,0,Potamogeton praelongus,exact,TRUE
+8351789,Potamogeton pusillus,Plant (strict freshwater habitat tag only),TRUE,0,136156,0,Potamogeton pusillus,exact,TRUE
+5642073,Potamogeton trichoides,Plant (strict freshwater habitat tag only),TRUE,0,53660,0,Potamogeton trichoides,exact,TRUE
+5192470,Potamopyrgus antipodarum,Gastropod,TRUE,0,575,0,Potamopyrgus antipodarum,exact,TRUE
+2205951,Proasellus coxalis,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+2206086,Proasellus meridianus,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+2227289,Procambarus acutus,Crayfish/crab (Malacostraca),TRUE,0,7923,1129,Procambarus acutus,exact,TRUE
+2227300,Procambarus clarkii,Crayfish/crab (Malacostraca),TRUE,66546,4315,0,Procambarus clarkii,exact,TRUE
+2379245,Proterorhinus semilunaris,Fish,TRUE,766,1487,0,Proterorhinus semilunaris,exact,TRUE
+2366349,Pseudogobio esocinus,Fish,TRUE,0,0,0,NA,NA,FALSE
+2362868,Pseudorasbora parva,Fish,TRUE,0,3600,0,Pseudorasbora parva,exact,TRUE
+5739510,Pungitius pungitius,Fish,TRUE,0,46659,0,Pungitius pungitius,exact,TRUE
+2367018,Pungtungia herzi,Fish,TRUE,0,380,0,Pungtungia herzi,exact,TRUE
+2287951,Pyganodon grandis,Bivalve,TRUE,0,0,0,NA,NA,FALSE
+2341077,Pylodictis olivaris,Fish,TRUE,0,5292,0,Pylodictis olivaris,exact,TRUE
+5189888,Radix auricularia,Gastropod,TRUE,0,96336,0,Radix auricularia,exact,TRUE
+3033464,Ranunculus aquatilis,Plant (strict freshwater habitat tag only),TRUE,0,6966,0,Ranunculus aquatilis,exact,TRUE
+2343735,Rhamdia quelen,Fish,TRUE,0,9680,0,Rhamdia quelen,exact,TRUE
+2359823,Rhinichthys atratulus,Fish,TRUE,0,3430,0,Rhinichthys atratulus,exact,TRUE
+2359811,Rhinichthys cataractae,Fish,TRUE,0,18621,0,Rhinichthys cataractae,exact,TRUE
+2359791,Rhinichthys osculus,Fish,TRUE,0,2480,27,Rhinichthys osculus,exact,TRUE
+2377583,Rhinogobius brunneus,Fish,TRUE,0,29,0,Rhinogobius sowerbyi,GBIF synonym,TRUE
+2227663,Rhithropanopeus harrisii,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+2360842,Rhodeus amarus,Fish,TRUE,7053,3799,0,Rhodeus amarus,exact,TRUE
+4286934,Rhodeus ocellatus,Fish,TRUE,407,55,0,Rhodeus ocellatus,exact,TRUE
+8244689,Riccia fluitans,Plant (strict freshwater habitat tag only),TRUE,0,0,0,NA,NA,FALSE
+2688638,Ricciocarpos natans,Plant (strict freshwater habitat tag only),TRUE,0,0,0,NA,NA,FALSE
+2359706,Rutilus rutilus,Fish,TRUE,1233,12787,0,Rutilus rutilus,exact,TRUE
+5328895,Sagittaria lancifolia,Plant (strict freshwater habitat tag only),TRUE,0,0,0,NA,NA,FALSE
+5328909,Sagittaria latifolia,Plant (strict freshwater habitat tag only),TRUE,0,7308,0,Sagittaria latifolia,exact,TRUE
+5329007,Sagittaria platyphylla,Plant (strict freshwater habitat tag only),TRUE,0,0,0,NA,NA,FALSE
+5328882,Sagittaria sagittifolia,Plant (strict freshwater habitat tag only),TRUE,0,14130,0,Sagittaria sagittifolia,exact,TRUE
+7595433,Salmo salar,Fish,TRUE,0,7938,0,Salmo salar,exact,TRUE
+8215487,Salmo trutta,Fish,TRUE,0,12519,0,Salmo trutta,exact,TRUE
+4284021,Salvelinus alpinus,Fish,TRUE,75,24403,0,Salvelinus alpinus,exact,TRUE
+2351271,Salvelinus fontinalis,Fish,TRUE,0,14586,0,Salvelinus fontinalis,exact,TRUE
+2351327,Salvelinus namaycush,Fish,TRUE,0,28843,0,Salvelinus namaycush,exact,TRUE
+5274860,Salvinia minima,Plant (strict freshwater habitat tag only),TRUE,0,0,0,NA,NA,FALSE
+5274863,Salvinia molesta,Plant (strict freshwater habitat tag only),TRUE,0,0,0,NA,NA,FALSE
+5274858,Salvinia natans,Plant (strict freshwater habitat tag only),TRUE,0,15506,0,Salvinia natans,exact,TRUE
+2382155,Sander lucioperca,Fish,TRUE,8076,13415,0,Sander lucioperca,exact,TRUE
+2382172,Sander vitreus,Fish,TRUE,0,17962,0,Sander vitreus,exact,TRUE
+2362635,Scardinius erythrophthalmus,Fish,TRUE,357,15266,0,Scardinius erythrophthalmus,exact,TRUE
+2360481,Semotilus atromaculatus,Fish,TRUE,0,8119,0,Semotilus atromaculatus,exact,TRUE
+2360492,Semotilus corporalis,Fish,TRUE,0,2762,0,Semotilus corporalis,exact,TRUE
+2337607,Silurus glanis,Fish,TRUE,2475,13252,0,Silurus glanis,exact,TRUE
+2286709,Sphaerium corneum,Bivalve,TRUE,0,32048,0,Sphaerium corneum,exact,TRUE
+4097481,Spirodela polyrhiza,Plant (strict freshwater habitat tag only),TRUE,0,132159,0,Spirodela polyrhiza,exact,TRUE
+4287002,Squalidus gracilis,Fish,TRUE,0,528,0,Squalidus gracilis,exact,TRUE
+2365685,Squalius cephalus,Fish,TRUE,10,12671,0,Squalius cephalus,exact,TRUE
+5329192,Stratiotes aloides,Plant (strict freshwater habitat tag only),TRUE,69,10214,0,Stratiotes aloides,exact,TRUE
+5208028,Strongylura marina,Fish,TRUE,0,7784,0,Strongylura marina,exact,TRUE
+8375218,Stuckenia filiformis,Plant (strict freshwater habitat tag only),TRUE,0,0,0,NA,NA,FALSE
+7871428,Stuckenia pectinata,Plant (strict freshwater habitat tag only),TRUE,0,130464,0,Stuckenia pectinata,exact,TRUE
+2374521,Terapon jarbua,Fish,TRUE,0,0,0,NA,NA,FALSE
+2374535,Terapon theraps,Fish,TRUE,0,5211,0,Terapon theraps,exact,TRUE
+5303044,Thalia geniculata,Plant (strict freshwater habitat tag only),TRUE,0,0,0,NA,NA,FALSE
+2291444,Theodoxus fluviatilis,Gastropod,TRUE,0,7208,690,Theodoxus fluviatilis,exact,TRUE
+5203999,Thymallus thymallus,Fish,TRUE,1116,7834,28,Thymallus thymallus,exact,TRUE
+2362524,Tinca tinca,Fish,TRUE,0,18680,744,Tinca tinca,exact,TRUE
+3188757,Trapa natans,Plant (strict freshwater habitat tag only),TRUE,24853,52492,0,Trapa natans,exact,TRUE
+5211177,Trichopodus pectoralis,Fish,TRUE,0,774,550,Trichopodus pectoralis,exact,TRUE
+2865321,Triglochin striata,Plant (strict freshwater habitat tag only),FALSE,0,0,0,NA,NA,FALSE
+5203110,Umbra limi,Fish,TRUE,0,3851,0,Umbra limi,exact,TRUE
+5203111,Umbra pygmaea,Fish,TRUE,0,550,0,Umbra pygmaea,exact,TRUE
+2865526,Vallisneria spiralis,Plant (strict freshwater habitat tag only),TRUE,1561,56839,0,Vallisneria spiralis,exact,TRUE
+2298076,Valvata piscinalis,Gastropod,TRUE,0,1198,0,Valvata piscinalis,exact,TRUE
+2360504,Vimba vimba,Fish,TRUE,458,6556,0,Vimba vimba,exact,TRUE
+5725685,Viviparus viviparus,Gastropod,TRUE,0,10492,0,Viviparus viviparus,exact,TRUE
+5330092,Wolffia arrhiza,Plant (strict freshwater habitat tag only),TRUE,0,20590,0,Wolffia arrhiza,exact,TRUE
+8246728,Xiphophorus hellerii,Fish,TRUE,0,477,0,Xiphophorus hellerii,exact,TRUE
+2365787,Zacco platypus,Fish,TRUE,0,938,0,Zacco platypus,exact,TRUE
+7923404,Anodontites trapesialis,Bivalve,TRUE,0,260,0,Anodontites trapesialis,exact,TRUE
+9025372,Aplus dorbignyi,Gastropod,FALSE,0,0,0,NA,NA,FALSE
+4309705,Atyaephyra desmarestii,Crayfish/crab (Malacostraca),TRUE,0,4015,0,Atyaephyra desmarestii,exact,TRUE
+2291021,Biomphalaria glabrata,Gastropod,TRUE,0,163,0,Biomphalaria glabrata,exact,TRUE
+8142380,Biomphalaria straminea,Gastropod,TRUE,0,3884,0,Biomphalaria straminea,exact,TRUE
+8187261,Borysthenia naticina,Gastropod,TRUE,0,3817,0,Borysthenia naticina,exact,TRUE
+2205843,Caecidotea communis,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+4315713,Chaetogammarus ischnus,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+6460946,Chelicorophium robustum,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+4648609,Cherax quadricarinatus,Crayfish/crab (Malacostraca),TRUE,11747,5347,0,Cherax quadricarinatus,exact,TRUE
+9738098,Cipangopaludina chinensis,Gastropod,TRUE,0,13195,0,Cipangopaludina chinensis,exact,TRUE
+2292566,Cipangopaludina japonica,Gastropod,TRUE,0,0,0,NA,NA,FALSE
+5189032,Corbicula fluminalis,Bivalve,TRUE,0,13544,0,Corbicula fluminalis,exact,TRUE
+8140432,Corbicula largillierti,Bivalve,TRUE,0,0,0,NA,NA,FALSE
+7563173,Cryptorchestia cavimana,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+4315703,Dikerogammarus haemobaphes,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+4315705,Dikerogammarus villosus,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+4315760,Echinogammarus berilloni,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+7484032,Esperiana esperi,Gastropod,TRUE,0,1129,0,Esperiana esperi,exact,TRUE
+9940792,Euglesa compressa,Bivalve,TRUE,0,0,0,NA,NA,FALSE
+7403632,Euglesa supina,Bivalve,TRUE,0,12750,0,Euglesa supina,exact,TRUE
+8930656,Faxonius immunis,Crayfish/crab (Malacostraca),TRUE,1095,18286,0,Orconectes immunis,GBIF synonym,TRUE
+8721209,Faxonius juvenilis,Crayfish/crab (Malacostraca),TRUE,551,56,0,Orconectes juvenilis,GBIF synonym,TRUE
+8819510,Faxonius obscurus,Crayfish/crab (Malacostraca),TRUE,4794,899,0,Orconectes obscurus,GBIF synonym,TRUE
+9520065,Ferrissia californica,Gastropod,TRUE,0,0,0,NA,NA,FALSE
+7675714,Galba cubensis,Gastropod,TRUE,0,0,0,NA,NA,FALSE
+2219837,Gammarus fasciatus,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+4562197,Gyraulus chinensis,Gastropod,TRUE,0,0,0,NA,NA,FALSE
+5189722,Helisoma anceps,Gastropod,TRUE,0,0,0,NA,NA,FALSE
+2220312,Hemimysis anomala,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+5784747,Indoplanorbis exustus,Gastropod,TRUE,0,20962,0,Indoplanorbis exustus,exact,TRUE
+8343100,Ladislavella catascopium,Gastropod,TRUE,0,0,0,NA,NA,FALSE
+2220347,Limnomysis benedeni,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+5777912,Lithoglyphus naticoides,Gastropod,TRUE,7,7820,0,Lithoglyphus naticoides,exact,TRUE
+2224710,Macrobrachium amazonicum,Crayfish/crab (Malacostraca),TRUE,0,17397,0,Macrobrachium amazonicum,exact,TRUE
+2224515,Macrobrachium nipponense,Crayfish/crab (Malacostraca),TRUE,0,17961,0,Macrobrachium nipponense,exact,TRUE
+2224546,Macrobrachium rosenbergii,Crayfish/crab (Malacostraca),TRUE,0,25072,0,Macrobrachium rosenbergii,exact,TRUE
+2292586,Marisa cornuarietis,Gastropod,TRUE,0,0,0,NA,NA,FALSE
+5189713,Menetus dilatatus,Gastropod,TRUE,0,0,0,NA,NA,FALSE
+7843893,Mieniplotia scabra,Gastropod,TRUE,354,7243,101,Mieniplotia scabra,exact,TRUE
+2286719,Musculium transversum,Bivalve,TRUE,0,0,0,NA,NA,FALSE
+2287076,Mytilopsis leucophaeata,Bivalve,TRUE,0,0,0,NA,NA,FALSE
+11689892,Neocaridina davidi,Crayfish/crab (Malacostraca),TRUE,2,1167,0,Neocaridina denticulata,GBIF synonym,TRUE
+4315742,Obesogammarus crassus,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+7983644,Odhneripisidium moitessierianum,Bivalve,TRUE,320,5167,0,Odhneripisidium moitessierianum,exact,TRUE
+9686469,Orientogalba ollula,Gastropod,TRUE,0,0,0,NA,NA,FALSE
+2223429,Penaeus japonicus,Crayfish/crab (Malacostraca),FALSE,0,0,0,NA,NA,FALSE
+9685279,Physella pomilia,Gastropod,TRUE,0,0,0,NA,NA,FALSE
+5189745,Planorbella duryi,Gastropod,TRUE,0,0,0,NA,NA,FALSE
+2292582,Pomacea canaliculata,Gastropod,TRUE,0,0,0,NA,NA,FALSE
+7638948,Pomacea glauca,Gastropod,TRUE,0,0,0,NA,NA,FALSE
+2292584,Pomacea paludosa,Gastropod,TRUE,0,0,0,NA,NA,FALSE
+8946295,Pontastacus leptodactylus,Crayfish/crab (Malacostraca),TRUE,7326,6806,0,Pontastacus leptodactylus,exact,TRUE
+7392352,Pontogammarus maeoticus,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+4315140,Pontogammarus robustoides,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+2288926,Potamocorbula amurensis,Bivalve,TRUE,0,0,0,NA,NA,FALSE
+4417542,Potamon ibericum,Crayfish/crab (Malacostraca),TRUE,0,0,0,NA,NA,FALSE
+2227203,Procambarus alleni,Crayfish/crab (Malacostraca),TRUE,0,243,0,Procambarus alleni,exact,TRUE
+2227309,Procambarus fallax,Crayfish/crab (Malacostraca),TRUE,0,249,0,Procambarus fallax,exact,TRUE
+9442269,Procambarus virginalis,Crayfish/crab (Malacostraca),TRUE,0,249,0,Procambarus fallax,GBIF synonym,TRUE
+2291334,Pseudosuccinea columella,Gastropod,TRUE,0,0,0,NA,NA,FALSE
+9937173,Sinanodonta lauta,Bivalve,TRUE,11,24,0,Sinanodonta lauta,exact,TRUE
+4559541,Sinanodonta woodiana,Bivalve,TRUE,1159,31,0,Sinanodonta woodiana,exact,TRUE
+6125992,Sinotaia quadrata,Gastropod,TRUE,0,0,0,NA,NA,FALSE
+5855596,Sphaerium rivicola,Bivalve,TRUE,0,9439,0,Sphaerium rivicola,exact,TRUE
+2300928,Tarebia granifera,Gastropod,TRUE,0,19042,0,Tarebia granifera,exact,TRUE
+4561966,Theodoxus danubialis,Gastropod,TRUE,0,671,0,Theodoxus danubialis,exact,TRUE
+10705526,Theodoxus major,Gastropod,TRUE,0,0,0,NA,NA,FALSE
+4374771,Unio mancus,Bivalve,TRUE,0,1100,0,Unio mancus,exact,TRUE
+5778081,Viviparus acerosus,Gastropod,TRUE,44,2356,0,Viviparus acerosus,exact,TRUE
+5778077,Viviparus ater,Gastropod,TRUE,0,2076,0,Viviparus ater,exact,TRUE

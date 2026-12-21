@@ -863,6 +863,45 @@ occurrence count comfortably above the marginal-species threshold.
     - Fallback for species IUCN lacks: hand-coded native regions from the literature, with a source per species.
     - Crayfish: World of Crayfish API (user to supply).
     - **User decision 2026-12-21: "yes do the iucn per catchment is much better".** IUCN downloads need the user's own login (the spatial-data page returns 403 to scripted requests). Species list for the search: `data/derived/invertebrate_species_for_iucn.csv` (118: 22 bivalves, 50 gastropods, 46 Malacostraca, of which 16 are crayfish). Expect poor IUCN coverage for amphipods, isopods and mysids, which are rarely assessed. Files go on Disk_OR under `native_ranges/iucn/`.
+  - **IUCN data received and processed, 2026-12-21** (`analysis.qmd` 6f, steps `iucn_ranges` (16.8 min) and `native_rule_check`).
+    - **Files** (Disk_OR, originals in `IUCN/`, unzipped to `native_ranges/iucn/`): HydroBASINS tables for fish, plants, molluscs, crayfish, shrimps. They hold 20,954 species in total (fish 14,526, molluscs 3,697, plants 1,527, shrimps 699, crayfish 505).
+      - No crab table: the crab link redirected the user to the crayfish file, and the crayfish table holds only Astacidae, Cambaridae and Parastacidae.
+      - Each zip contains the IUCN mapping metadata v6.3 and the Terms of Use v3.1.
+    - **Terms (user accepted, use pre-authorised):** attribution as given in the metadata; aggregated use only, no redistribution. IUCN "welcomes collaboration and possible co-authorship, and to comment prior to publication" for publications making substantial use of the data. **Manuscript checklist: IUCN attribution, and consider offering IUCN a pre-submission read (discuss with Kusabs).**
+    - **Units:** IUCN codes ranges per HydroBASINS level 8; 132 crayfish rows are level 10 and are left out.
+      - HydroBASINS v1c standard level 8 for 9 regions was downloaded to `native_ranges/hydrobasins/`: 190,675 basins, covering 1,191,452 of 1,192,446 domain cells. Basin per domain cell saved as `outputs/domain/domain_hybas08.rds`.
+      - Coding: origin 1/2 → native, 3/6 → introduced, 4/5 → uncertain; presence 4-6 dropped.
+    - **Name matching:** 296 species exact, 15 through GBIF synonyms (cached in `data/derived/gbif_synonyms_cache.rds`).
+    - **Coverage of the 409 species in the stacks:**
+
+      | Group | In IUCN | With introduced basins |
+      |---|---|---|
+      | Fish | 202/227 | 52 |
+      | Plants | 47/68 | 4 |
+      | Bivalves | 14/21 | 4 |
+      | Crayfish/crabs/amphipods | 20/45 | 12 |
+      | Gastropods | 28/48 | 6 |
+
+      Crayfish introduced ranges are well mapped: 145,048 introduced vs 86,818 native basin rows.
+    - **Checked against Tedesco/WCVP:**
+      - Where IUCN says native it is almost always right (94-99% of those cells are native in the checklists).
+      - But IUCN native maps cover only about 30% of checklist native area (cell-weighted; e.g. roach 25%, pike 60%), partly because the checklists are coarse.
+      - IUCN rarely maps introduced ranges: for fish, 99% of checklist-introduced cells are "not recorded" in IUCN.
+    - **Combined rule** (native = IUCN native basin or SInAS+GBIF country-native; introduced = IUCN introduced basin or SInAS-alien country outside IUCN native basins). Results for species that are in IUCN; cell-weighted in brackets:
+
+      | Group | Native area labelled introduced | Introduced area detected | Introduced area labelled native |
+      |---|---|---|---|
+      | Fish | 39% (35%), against 64% (50%) for the country rule alone | 92% | 2% |
+      | Plants | 2% (11%), against 5% (17%) | 94% | 0.3% |
+
+      Better than countries alone, but the fish error stays large.
+    - **Not in IUCN (52 of 114 invertebrates in the stacks):**
+      - all amphipods, isopods and mysids (e.g. *Dikerogammarus villosus*, *Gammarus* spp., *Hemimysis anomala*, *Chelicorophium*, *Pontogammarus*);
+      - the crabs (*Eriocheir sinensis*, *Potamon ibericum*, *Rhithropanopeus harrisii*);
+      - and key molluscs and crayfish: *Dreissena polymorpha* (other *Dreissena*, incl. *D. bugensis*, are in IUCN), *Pomacea canaliculata*, *Cherax destructor*, *Physella gyrina*, *Potamocorbula amurensis*.
+
+      Many are the Ponto-Caspian invaders at the centre of the Gallardo & Aldridge meltdown literature.
+    - **Proposed:** hand-coded native regions from the literature for these 52 species, with a source per species, mapped to HydroBASINS, to be reviewed by the user. Pending the user.
   - **World of Crayfish API checked, 2026-12-21** (user could no longer find it on world.crayfish.ro).
     - The public machine endpoint is `https://world.crayfish.ro/services/api/check-engine.php` (check-Engine v1.1, API v1.2, beta). No login; 30 requests/min.
     - Parameters: `baseline` (species, required), `compare`, `country`, `continent`, `year_from`, `year_to`, `baseline_mode`, `seed`, `permutations`, `stale_years`.

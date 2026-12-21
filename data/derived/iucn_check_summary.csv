@@ -1,0 +1,3 @@
+group,native_as_introduced_cellweighted,introduced_as_introduced_cellweighted,species,species_with_introduced_basins,native_as_native,native_as_introduced,introduced_as_introduced,introduced_as_native,introduced_as_not_recorded,derived_native_truly_native,derived_introduced_truly_introduced
+Fish,0.003,0.027,196,52,0.255,0,0,0.001,0.989,0.962,0.39
+Plant,0.001,0.013,47,4,0.274,0,0,0,1,0.971,0.479
