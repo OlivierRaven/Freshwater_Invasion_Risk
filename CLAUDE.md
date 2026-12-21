@@ -210,6 +210,38 @@ By group at the ≥1,000 threshold: Fish 465, Plants 121 (see caveat below), Gas
 
 ---
 
+## 3c. Definitions: native, non-native, invasive (standing rule, decided with the user 2026-12-21)
+
+These definitions apply to every analysis and to the manuscript.
+
+**Terms.**
+- **Native:** the species reached the place without human help.
+- **Non-native** (= alien = introduced): it reached the place because of people, either carried (ships, aquaculture, the pet/aquarium trade, bait, stocking) or along a route people built (canal, water transfer). This follows Blackburn et al. 2011 (*TREE*, doi 10.1016/j.tree.2011.03.023) and the IUCN/CBD usage.
+- **Invasive** is a separate label: in Blackburn et al. a non-native that spreads; in policy (IUCN, EU) a non-native that causes harm. The paper uses **"non-native"** for status and "invasive" only for the general topic. Our pool comes from SInAS (alien *somewhere*), so not every species is invasive.
+- **Time baseline:** 1500 CE, as in SInAS. Movements through corridors opened before 1500 count as native.
+
+**Climate-driven range shifts are not introductions.** A species that follows warming into new areas without being carried stays native. Essl et al. 2019 (*BioScience*, doi 10.1093/biosci/biz101) call these "neonatives"; a reply (doi 10.1093/biosci/biz159) objects to the new word, not the idea. Neither term is needed in the paper.
+
+**Unit: the river system, not the country.** A strictly aquatic species cannot cross a watershed divide on its own, so arriving in a new river system almost always means human help, while spread within its own connected system is natural. Native ranges are expressed as sets of HydroBASINS sub-catchments.
+- Countries are used only as input shorthand, snapped to basins.
+- **Exceptions:** snails, small crustaceans and aquatic plants are carried between basins by waterbirds (Green & Figuerola 2005, doi 10.1111/j.1366-9516.2005.00147.x; Reynolds et al. 2015, doi 10.1111/ddi.12334). Brackish and migratory species move along coasts. For these the divide is leaky; plants stay on WCVP regions.
+
+**Corridors.** Canals and inter-basin water transfers are human transport (the "corridor" pathway). A species reaching a new river system through one is non-native there, even if it swam. Dams do not change status, but they block natural spread and their reservoirs act as stepping stones.
+
+**Status categories per species and cell:**
+
+| Status | Example | Main meltdown test |
+|---|---|---|
+| Native | *D. villosus*, lower Danube | not counted |
+| Native river system: outside the native area but in the same connected river system (natural or human-aided spread within the system, e.g. reservoirs, climate) | *D. villosus*, upper Danube; Ponto-Caspian amphipods, upper Dnieper reservoirs | not counted; counted in a sensitivity run |
+| Non-native, corridor-reachable: in a river system connected to the native systems by a canal or water transfer | *D. villosus*, Rhine | counted |
+| Non-native, other (transport only) | *Crangonyx pseudogracilis*, Britain | counted |
+| Uncertain / cryptogenic | *G. roeselii*, central Europe | left out |
+
+The "native river system" category matters for the large Ponto-Caspian rivers: much of the upper Danube is treated as invaded range in the literature (SInAS lists AUT and DEU as alien for *D. villosus*). The main analysis is the conservative choice (not counted); report both.
+
+**Why this matters for the meltdown test:** species that came along the same corridor arrive together, which is co-occurrence without facilitation. The corridor graph therefore defines status and also serves as the accessibility covariate for the null model and the retrospective validation.
+
 ## 4. Species list (candidate, GBIF-checked)
 
 **Superseded by Section 3b (2026-09-06) for the species-count decision** — the 13-species list below was the original hand-picked shortlist; the working plan is now the systematically-derived ≥5,000-record set (353 species), extendable to the ≥1,000-record set (666 species). Kept here for reference and because these 13 species remain a useful, already-pulled prototype/validation subset.
@@ -920,7 +952,30 @@ occurrence count comfortably above the marginal-species threshold.
       - **Conflicts with SInAS** (record cells in a SInAS-alien country that the regions call native): *Gammarus pulex* in GBR (SInAS lists GBR as alien; I treat Great Britain as native, Ireland and Isle of Man as introduced); *G. fasciatus* in CAN; Ponto-Caspian species in UKR/RUS (expected: SInAS lists whole countries where only the upstream reservoirs are invaded); *Cherax destructor* in AUS (expected: translocated within Australia).
       - *Corbicula largillierti*: only 2% of record cells in the native area; most are in the USA, which may be misidentified *C. fluminea* forms. Flagged.
     - `uncertain` areas will be left out of the non-native stacks, so a disputed native area never counts as invaded.
-    - Output cells per species on Disk_OR: `outputs/domain/invert_native_cells.rds`.
+    - Output cells per species on Disk_OR: `outputs/domain/invert_native_cells.rds` (superseded the same day, see the next entry; file deleted).
+  - **Revised the same day, after the definitions discussion (Section 3c; user: "go ahead with all three"): river systems, corridors, basin-based ranges and status categories.**
+    - **Definitions** written into Section 3c as a standing rule (also saved to memory).
+    - **River systems** (`analysis.qmd` 6g, step `river_systems`): every domain cell gets its HydroBASINS river system (`MAIN_BAS`), distance along the river to the system's outlet (`DIST_MAIN`), level-5 Pfafstetter unit and, for systems ending in the Black/Azov or Caspian Sea, that sea. 16,890 river systems, 4,346 level-5 units; 186 systems end in the Black/Azov Sea, 204 in the Caspian. Output on Disk_OR: `outputs/domain/domain_river_systems.rds`, `river_system_outlets.rds`.
+    - **Bug found and fixed:** the first draft used `DIST_SINK`, which is the distance to the *nearest* sink. Small endorheic pockets inside large river systems count as sinks (several inside the Danube), so outlets came out wrong (Danube in Serbia, Yangtze in Tibet, Mississippi in North Dakota), and most of the Danube had been left out of the Ponto-Caspian native range. Now `DIST_MAIN`, and the outlet is the sub-catchment whose ID equals `MAIN_BAS`. Checked: Rhine outlet 4.4E 52.0N, Danube 29.4E 45.4N, Mississippi -89.5 29.4, Volga 47.4E 45.9N.
+    - **Corridor layer** (`data/manual/corridors.csv`, step `corridors`, output `data/derived/corridor_edges.csv`, maps `outputs/figures/figS_corridors_{world,europe}.png`). 51 hand-coded links between river systems, each with a point in both systems, the year opened and a source:
+      - Europe: the Ponto-Caspian southern, central and northern corridors (bij de Vaate et al. 2002, doi 10.1139/f02-098), the French and Rhine canals (Leuven et al. 2009, doi 10.1007/s10530-009-9491-7) and English canals.
+      - North America: Erie, Champlain, the Chicago Sanitary and Ship Canal, Tennessee-Tombigbee, and the Colorado River Aqueduct, California Aqueduct and Colorado-Big Thompson water transfers.
+      - Elsewhere: China's Grand Canal and South-to-North Water Transfer, Karakum, South Africa's Orange-Fish-Sundays and Tugela-Vaal, Brazil's Sao Francisco transfer, Australia's Snowy scheme, Panama.
+      - Water transfers from Shumilova et al. 2018 (doi 10.3389/fenvs.2018.00150) and Gallardo & Aldridge 2018 (doi 10.1016/j.watres.2018.06.056).
+      - **About half the rows have no checked source** ("none checked, from my own knowledge"): the French, English and some US canals. To source.
+      - Each point is snapped to the nearest domain cell (all within 8.4 km) and its system's outlet and size printed to check against the name. Fixes made: Albert Canal and Leeds-Liverpool ends had landed in tiny neighbouring systems (moved); the Volga-Don Volga end had landed in a delta branch (moved upstream). The Irtysh-Karaganda canal was removed: the Nura has no cells in the river domain.
+      - Same-system links are dropped automatically: the S2N routes to the Huai (the Huai is part of the Yangtze system in HydroBASINS) and Murghab-Tedzhen.
+      - Grand Canal links (opened 605 and 1293) are before the 1500 baseline and left out of the graph by default (`corridor_min_year = 1500`).
+      - Not yet in: OSM canals, the US Gulf Intracoastal Waterway, smaller transfers. Corridors are used in both directions.
+    - **Native ranges now basin-based** (`analysis.qmd` 6h, step `invert_native`): country, box and continent tokens are snapped to level-5 HydroBASINS units (in when at least half of the unit's domain cells fall in the area); the Ponto-Caspian, `sink` and `basin` tokens work on level-8 sub-catchments. Output: per-cell status for all 52 species (`outputs/domain/invert_status_cells.rds`) and the native + uncertain sets as 500,474 species-by-level-8-sub-catchment rows (`invert_native_hybas08.rds`, the same unit as the IUCN tables).
+    - **Status categories** per cell: native / uncertain / native river system / non-native corridor-reachable / non-native other.
+      - Record cells, examples: *D. villosus* 4% native, 8% native river system (upper Danube), 58% corridor-reachable (Rhine, Elbe...), 29% other (Britain, Sweden).
+      - *Dreissena polymorpha*: 1% / 14% / 21% / 64%.
+      - *Crangonyx pseudogracilis*: 99% other (Britain).
+      - *Hemimysis*: 2% / 3% / 37% / 59%.
+    - *Pomacea paludosa* box edge moved from 88 to 87.6 W: it had taken in the Mobile system and, through Tennessee-Tombigbee, made the whole Mississippi corridor-reachable.
+    - Earlier numbers in the entry above are superseded by `data/derived/invert_native_check.csv`.
+    - **Next:** apply the same five categories to fish (Tedesco + IUCN), plants (WCVP + IUCN) and the 62 IUCN invertebrates; then the stacks.
   - **World of Crayfish API checked, 2026-12-21** (user could no longer find it on world.crayfish.ro).
     - The public machine endpoint is `https://world.crayfish.ro/services/api/check-engine.php` (check-Engine v1.1, API v1.2, beta). No login; 30 requests/min.
     - Parameters: `baseline` (species, required), `compare`, `country`, `continent`, `year_from`, `year_to`, `baseline_mode`, `seed`, `permutations`, `stale_years`.

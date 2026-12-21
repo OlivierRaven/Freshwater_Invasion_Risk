@@ -1,53 +1,53 @@
-species,group,confidence,cells_native,cells_uncertain,record_cells,rec_native,rec_uncertain,rec_other,rec_native_pc150,rec_native_pc600,sinas_alien_record_cells,sinas_alien_labelled_native,top_countries_outside
-Chaetogammarus ischnus,Amphipod,high,8442,0,350,0.054,0,0.946,0.054,0.057,107,0.103,USA:160 CAN:67 DEU:39 NLD:37 UKR:11
-Chelicorophium curvispinum,Amphipod,high,8442,0,621,0.018,0,0.982,0.018,0.018,610,0.01,NLD:196 GBR:171 DEU:96 FRA:52 BEL:26
-Chelicorophium robustum,Amphipod,high,8442,0,168,0.06,0,0.94,0.06,0.06,151,0.04,NLD:82 DEU:43 FRA:12 BEL:9 UKR:4
-Dikerogammarus haemobaphes,Amphipod,high,8442,0,528,0.055,0,0.945,0.051,0.074,490,0.043,GBR:238 NLD:57 DEU:49 POL:29 UKR:28
-Dikerogammarus villosus,Amphipod,medium,4744,0,775,0.032,0,0.968,0.032,0.039,755,0.017,NLD:251 DEU:203 FRA:93 BEL:81 SWE:21
-Obesogammarus crassus,Amphipod,high,8442,0,71,0.366,0,0.634,0.352,0.366,62,0.306,UKR:12 DEU:11 LTU:8 BLR:5 POL:3
-Pontogammarus maeoticus,Amphipod,high,8442,0,39,0.795,0,0.205,0.795,0.795,10,0.7,IRN:3 UKR:3 ROU:1 RUS:1
-Pontogammarus robustoides,Amphipod,high,8442,0,121,0.19,0,0.81,0.182,0.231,86,0.151,DEU:24 LTU:20 UKR:15 SWE:11 ROU:5
-Hemimysis anomala,Mysid,high,8442,0,316,0.019,0,0.981,0.019,0.019,297,0.01,NLD:64 GBR:59 FRA:50 USA:40 BEL:18
-Limnomysis benedeni,Mysid,high,8442,0,518,0.06,0,0.94,0.052,0.066,170,0.1,NLD:297 DEU:37 SWE:30 FRA:29 BEL:26
-Dreissena polymorpha,Bivalve,high,8442,0,2966,0.012,0,0.988,0.006,0.02,2906,0.01,USA:949 CAN:365 DEU:264 RUS:188 NLD:158
-Theodoxus major,Gastropod,low,8442,0,24,0.542,0,0.458,0.542,0.75,0,NA,RUS:6 IRN:2 ARM:1 ISR:1 UKR:1
-Cryptorchestia cavimana,Amphipod,low,8499,8426,260,0.042,0.008,0.95,0.042,0.042,236,0,NLD:120 GBR:56 BEL:33 FRA:14 DEU:12
-Gammarus pulex,Amphipod,medium,125373,0,394,0.977,0,0.023,NA,NA,34,0.971,CAF:6 IMN:1 IRL:1 none:1
-Gammarus roeselii,Amphipod,medium,5223,14039,196,0,0.755,0.245,NA,NA,46,0,NLD:28 ITA:6 FRA:5 BEL:4 POL:3
-Echinogammarus berilloni,Amphipod,low,4498,3298,352,0.031,0.142,0.827,NA,NA,331,0.027,FRA:168 DEU:58 BEL:46 NLD:15 LUX:3
-Asellus aquaticus,Isopod,medium,136914,2865,1464,0.99,0,0.01,NA,NA,43,1,none:14
-Proasellus coxalis,Isopod,low,18314,7008,210,0.205,0.09,0.705,NA,NA,167,0.12,NLD:94 DEU:26 DNK:10 ESP:6 FRA:3
-Proasellus meridianus,Isopod,low,20593,3008,368,0.53,0.438,0.033,NA,NA,49,0,none:5 IMN:4 NOR:2 CHE:1
-Peregriana labiata,Gastropod,medium,136914,10,361,0.992,0,0.008,NA,NA,0,NA,none:3
-Gammarus lacustris,Amphipod,low,504672,120456,290,0.762,0.231,0.007,NA,NA,3,1,USA:2
-Potamon ibericum,Crab,medium,17600,0,157,0.796,0,0.204,NA,NA,7,0,GRC:10 FRA:7 RUS:7 BGR:6 ALB:1
-Gammarus fasciatus,Amphipod,low,79003,0,385,0.969,0,0.031,NA,NA,63,1,none:9 USA:2 MNG:1
-Crangonyx pseudogracilis,Amphipod,medium,104782,0,1195,0.008,0,0.992,NA,NA,1166,0,GBR:900 NLD:119 BEL:81 IRL:26 FRA:16
-Caecidotea communis,Isopod,low,97723,0,295,0.925,0,0.075,NA,NA,1,0,USA:13 none:4 CAN:2 MEX:2 GBR:1
-Physella gyrina,Gastropod,medium,260871,0,419,0.845,0,0.155,NA,NA,59,0,GBR:59 none:5 NOR:1
-Physella pomilia,Gastropod,low,23863,0,248,0.923,0,0.077,NA,NA,0,NA,USA:12 none:7
-Planorbella duryi,Gastropod,low,1086,1286,323,0.567,0.006,0.427,NA,NA,67,0,USA:36 ESP:33 PRT:11 GBR:8 none:7
-Planorbella trivolvis,Gastropod,medium,256146,4725,658,0.97,0.014,0.017,NA,NA,1,0,none:5 MEX:2 FRA:1 NZL:1 PRI:1
-Helisoma anceps,Gastropod,medium,256146,4725,1886,0.993,0.001,0.006,NA,NA,0,NA,none:9 MEX:2 ROU:1
-Menetus dilatatus,Gastropod,medium,107361,0,934,0.465,0,0.535,NA,NA,352,0,FRA:216 JPN:125 GBR:51 NLD:50 BEL:22
-Ferrissia californica,Gastropod,high,269425,0,1093,0.268,0,0.732,NA,NA,518,0,NLD:184 GBR:166 FRA:155 BEL:106 CHE:76
-Ladislavella catascopium,Gastropod,medium,239289,0,554,0.978,0,0.022,NA,NA,0,NA,none:8 USA:3 DNK:1
-Pseudosuccinea columella,Gastropod,medium,72398,21354,1757,0.458,0.024,0.517,NA,NA,625,0,ZAF:382 JPN:164 AUS:151 NZL:43 USA:38
-Galba cubensis,Gastropod,low,70921,147734,201,0.851,0.055,0.095,NA,NA,0,NA,USA:9 none:3 BHS:2 BRB:2 FRA:1
-Musculium transversum,Bivalve,medium,256146,0,744,0.797,0,0.203,NA,NA,130,0,GBR:88 NLD:29 MEX:17 DEU:7 FRA:6
-Pyganodon grandis,Bivalve,medium,155476,0,580,0.998,0,0.002,NA,NA,0,NA,CAN:1
-Euglesa compressa,Bivalve,high,260871,0,1076,0.903,0,0.097,NA,NA,52,0,FRA:52 NLD:31 none:8 BEL:6 MEX:6
-Mytilopsis leucophaeata,Bivalve,medium,7600,0,292,0.438,0,0.562,NA,NA,99,0,none:31 NLD:25 BEL:21 USA:20 FRA:17
-Rhithropanopeus harrisii,Crab,medium,11417,0,174,0.236,0,0.764,NA,NA,150,0.24,USA:33 none:17 BEL:13 FIN:12 NLD:8
-Eriocheir sinensis,Crab,medium,34432,0,605,0.063,0,0.937,NA,NA,550,0,NLD:192 DEU:131 BEL:124 GBR:49 SWE:18
-Cipangopaludina japonica,Gastropod,medium,5400,73265,375,0.165,0.096,0.739,NA,NA,269,0,USA:265 none:8 CAN:4
-Sinotaia quadrata,Gastropod,medium,75634,5400,488,0.504,0.451,0.045,NA,NA,6,0,none:7 ARG:6 ITA:2 VNM:2 BRA:1
-Gyraulus chinensis,Gastropod,low,142607,35233,562,0.916,0,0.084,NA,NA,24,0,none:16 ESP:7 FRA:6 CZE:3 ITA:3
-Orientogalba ollula,Gastropod,low,92562,15301,348,0.971,0,0.029,NA,NA,0,NA,none:10
-Potamocorbula amurensis,Bivalve,medium,13911,459,69,0.29,0,0.71,NA,NA,17,0,USA:17 NLD:12 BEL:8 none:8 CHN:1
-Corbicula largillierti,Bivalve,low,35768,37956,363,0.019,0,0.981,NA,NA,297,0,USA:184 BRA:62 ARG:51 MEX:33 DEU:7
-Pomacea canaliculata,Gastropod,medium,23915,17607,1435,0.268,0.032,0.7,NA,NA,766,0,JPN:163 USA:157 KOR:115 ECU:81 TWN:74
-Pomacea glauca,Gastropod,low,26072,28979,116,0.733,0.009,0.259,NA,NA,0,NA,FRA:11 BRA:4 ECU:2 LCA:2 PAN:2
-Pomacea paludosa,Gastropod,medium,3563,945,512,0.943,0,0.057,NA,NA,0,NA,USA:9 none:6 GTM:5 NIC:2 BRA:1
-Marisa cornuarietis,Gastropod,medium,27773,35424,253,0.289,0.126,0.585,NA,NA,83,0,USA:81 PRI:20 DOM:10 BRA:8 none:7
-Cherax destructor,Crayfish,medium,4520,1794,620,0.523,0.321,0.156,NA,NA,617,0.525,AUS:94 CAN:1 IRL:1 none:1
+species,group,confidence,cells_native,cells_uncertain,cells_native_system,cells_corridor,record_cells,rec_native,rec_uncertain,rec_native_system,rec_corridor,rec_other,rec_native_pc150,rec_native_pc600,sinas_alien_record_cells,sinas_alien_labelled_native,top_countries_outside
+Chaetogammarus ischnus,Amphipod,high,9067,0,40337,21490,350,0.06,0,0.04,0.169,0.731,0.06,0.063,107,0.121,USA:160 CAN:67 DEU:39 NLD:37 UKR:9
+Chelicorophium curvispinum,Amphipod,high,9067,0,40337,21490,621,0.027,0,0.053,0.366,0.554,0.027,0.027,610,0.016,NLD:196 GBR:171 DEU:96 FRA:52 BEL:26
+Chelicorophium robustum,Amphipod,high,9067,0,40337,21490,168,0.095,0,0.018,0.613,0.274,0.095,0.095,151,0.066,NLD:82 DEU:43 FRA:12 BEL:9 HUN:2
+Dikerogammarus haemobaphes,Amphipod,high,9067,0,40337,21490,528,0.064,0,0.142,0.227,0.566,0.061,0.083,490,0.049,GBR:238 NLD:57 DEU:49 POL:29 UKR:25
+Dikerogammarus villosus,Amphipod,medium,5252,0,20931,36428,775,0.045,0,0.084,0.582,0.289,0.044,0.053,755,0.028,NLD:251 DEU:203 FRA:93 BEL:81 SWE:21
+Obesogammarus crassus,Amphipod,high,9067,0,40337,21490,71,0.465,0,0.197,0.183,0.155,0.437,0.465,62,0.403,DEU:11 LTU:8 UKR:6 BLR:5 POL:3
+Pontogammarus maeoticus,Amphipod,high,9067,0,40337,21490,39,0.897,0,0.026,0,0.077,0.897,0.897,10,1,IRN:3 RUS:1
+Pontogammarus robustoides,Amphipod,high,9067,0,40337,21490,121,0.231,0,0.174,0.289,0.306,0.215,0.281,86,0.198,DEU:24 LTU:20 SWE:11 UKR:11 HUN:4
+Hemimysis anomala,Mysid,high,9067,0,40337,21490,316,0.019,0,0.025,0.367,0.589,0.019,0.019,297,0.01,NLD:64 GBR:59 FRA:50 USA:40 BEL:18
+Limnomysis benedeni,Mysid,high,9067,0,40337,21490,518,0.069,0,0.081,0.403,0.446,0.06,0.079,170,0.118,NLD:297 DEU:37 SWE:30 FRA:29 BEL:26
+Dreissena polymorpha,Bivalve,high,9067,0,40337,21490,2966,0.012,0,0.135,0.212,0.641,0.006,0.023,2906,0.01,USA:949 CAN:365 DEU:264 RUS:188 NLD:158
+Theodoxus major,Gastropod,low,9067,0,40337,21490,24,0.583,0,0.333,0,0.083,0.583,0.792,0,NA,RUS:6 IRN:2 ARM:1 ISR:1
+Cryptorchestia cavimana,Amphipod,low,9152,8030,39589,21490,260,0.042,0.008,0,0.312,0.638,0.042,0.042,236,0,NLD:120 GBR:56 BEL:33 FRA:14 DEU:12
+Gammarus pulex,Amphipod,medium,123674,0,2799,0,394,0.98,0,0,0,0.02,NA,NA,34,0.971,CAF:6 IMN:1 IRL:1
+Gammarus roeselii,Amphipod,medium,3874,12101,2285,16019,196,0,0.786,0,0.173,0.041,NA,NA,46,0,NLD:16 DEU:6 ITA:6 FRA:5 BEL:4
+Echinogammarus berilloni,Amphipod,low,4109,3904,0,0,352,0.031,0.216,0,0,0.753,NA,NA,331,0.03,FRA:141 DEU:58 BEL:46 NLD:15 LUX:3
+Asellus aquaticus,Isopod,medium,134368,2371,7796,0,1464,0.999,0,0,0,0.001,NA,NA,43,1,none:1
+Proasellus coxalis,Isopod,low,15488,7239,8408,19107,210,0.195,0.105,0,0.219,0.481,NA,NA,167,0.132,NLD:94 DEU:21 DNK:10 ESP:5 CHE:3
+Proasellus meridianus,Isopod,low,20430,1015,1219,23576,368,0.541,0.005,0,0.177,0.277,NA,NA,49,0.02,NLD:111 BEL:44 DEU:4 IMN:4 FRA:2
+Peregriana labiata,Gastropod,medium,134368,0,7796,0,361,1,0,0,0,0,NA,NA,0,NA,:
+Gammarus lacustris,Amphipod,low,504012,120792,3097,2410,290,0.772,0.217,0,0.003,0.007,NA,NA,3,1,USA:3
+Potamon ibericum,Crab,medium,15983,0,10584,24601,157,0.662,0,0.064,0,0.274,NA,NA,7,0,GRC:16 BGR:10 ARM:8 FRA:7 RUS:7
+Gammarus fasciatus,Amphipod,low,80060,0,14276,4877,385,0.99,0,0,0.005,0.005,NA,NA,63,1,USA:2 MNG:1 none:1
+Crangonyx pseudogracilis,Amphipod,medium,105035,0,11730,4877,1195,0.008,0,0,0.001,0.992,NA,NA,1166,0,GBR:900 NLD:119 BEL:81 IRL:26 FRA:16
+Caecidotea communis,Isopod,low,98716,0,12511,4877,295,0.936,0,0.003,0,0.061,NA,NA,1,0,USA:14 CAN:2 MEX:2 GBR:1
+Physella gyrina,Gastropod,medium,262123,0,995,0,419,0.857,0,0,0,0.143,NA,NA,59,0,GBR:59 NOR:1
+Physella pomilia,Gastropod,low,23366,0,19545,21415,248,0.948,0,0.012,0.02,0.02,NA,NA,0,NA,USA:12 none:1
+Planorbella duryi,Gastropod,low,991,1328,0,0,323,0.554,0.006,0,0,0.44,NA,NA,67,0,USA:43 ESP:33 PRT:11 GBR:8 UKR:6
+Planorbella trivolvis,Gastropod,medium,257234,4889,1,0,658,0.977,0.014,0,0,0.009,NA,NA,1,0,MEX:2 FRA:1 NZL:1 PRI:1 PRT:1
+Helisoma anceps,Gastropod,medium,257234,4889,1,0,1886,0.996,0.002,0,0,0.002,NA,NA,0,NA,MEX:2 ROU:1
+Menetus dilatatus,Gastropod,medium,107433,0,14715,4877,934,0.47,0,0.001,0,0.529,NA,NA,352,0,FRA:216 JPN:125 GBR:51 NLD:50 BEL:22
+Ferrissia californica,Gastropod,high,271191,0,462,0,1093,0.27,0,0,0,0.73,NA,NA,518,0,NLD:184 GBR:166 FRA:155 BEL:106 CHE:76
+Ladislavella catascopium,Gastropod,medium,241064,0,6555,1341,554,0.993,0,0,0.002,0.005,NA,NA,0,NA,USA:3 DNK:1
+Pseudosuccinea columella,Gastropod,medium,72513,20235,14011,4861,1757,0.462,0.024,0.003,0.005,0.506,NA,NA,625,0,ZAF:382 JPN:164 AUS:151 NZL:43 USA:38
+Galba cubensis,Gastropod,low,67037,142831,34115,16544,201,0.861,0.055,0.035,0.005,0.045,NA,NA,0,NA,USA:10 BHS:2 BRB:2 FRA:1 GTM:1
+Musculium transversum,Bivalve,medium,257234,0,2003,0,744,0.804,0,0.004,0,0.192,NA,NA,130,0,GBR:88 NLD:29 MEX:15 DEU:7 FRA:6
+Pyganodon grandis,Bivalve,medium,154736,0,25599,1773,580,0.998,0,0.002,0,0,NA,NA,0,NA,CAN:1
+Euglesa compressa,Bivalve,high,262123,0,995,0,1076,0.911,0,0.002,0,0.087,NA,NA,52,0,FRA:52 NLD:31 BEL:6 MEX:6 DEU:1
+Mytilopsis leucophaeata,Bivalve,medium,7544,0,43086,21415,292,0.469,0,0.045,0.017,0.469,NA,NA,99,0,USA:27 NLD:25 BEL:21 FRA:17 none:14
+Rhithropanopeus harrisii,Crab,medium,11756,0,46150,20898,174,0.259,0,0.144,0.006,0.592,NA,NA,150,0.24,USA:33 BEL:13 none:13 FIN:12 NLD:8
+Eriocheir sinensis,Crab,medium,34857,0,10741,0,605,0.069,0,0,0,0.931,NA,NA,550,0,NLD:192 DEU:131 BEL:124 GBR:49 SWE:18
+Cipangopaludina japonica,Gastropod,medium,5554,74002,0,0,375,0.168,0.091,0,0,0.741,NA,NA,269,0,USA:265 none:6 CAN:4 KOR:2 CHN:1
+Sinotaia quadrata,Gastropod,medium,76124,5554,76113,0,488,0.516,0.453,0.002,0,0.029,NA,NA,6,0,ARG:6 ITA:2 VNM:2 BRA:1 ESP:1
+Gyraulus chinensis,Gastropod,low,141809,35500,46393,0,562,0.938,0,0,0,0.062,NA,NA,24,0,ESP:7 FRA:6 CZE:3 ITA:3 none:3
+Orientogalba ollula,Gastropod,low,93373,13825,64050,0,348,0.994,0,0,0,0.006,NA,NA,0,NA,none:2
+Potamocorbula amurensis,Bivalve,medium,14062,463,60007,0,69,0.319,0,0.043,0,0.638,NA,NA,17,0,USA:17 NLD:12 BEL:8 none:6 CHN:1
+Corbicula largillierti,Bivalve,low,36188,38277,7888,0,363,0.019,0,0,0,0.981,NA,NA,297,0,USA:184 BRA:62 ARG:51 MEX:33 DEU:7
+Pomacea canaliculata,Gastropod,medium,25111,19160,4735,0,1435,0.273,0.034,0.008,0,0.684,NA,NA,766,0,JPN:163 USA:157 KOR:115 ECU:81 TWN:74
+Pomacea glauca,Gastropod,low,24274,30466,45165,0,116,0.776,0.009,0.043,0,0.172,NA,NA,0,NA,FRA:7 BRA:4 ECU:2 PAN:2 BOL:1
+Pomacea paludosa,Gastropod,medium,3164,953,0,0,512,0.9,0,0,0,0.1,NA,NA,0,NA,USA:37 GTM:5 NIC:2 BRA:1 CAN:1
+Marisa cornuarietis,Gastropod,medium,27321,36272,42020,0,253,0.289,0.126,0.012,0,0.573,NA,NA,83,0,USA:81 PRI:20 DOM:10 BRA:9 none:7
+Cherax destructor,Crayfish,medium,4520,1857,0,0,620,0.523,0.34,0,0,0.137,NA,NA,617,0.525,AUS:83 CAN:1 IRL:1

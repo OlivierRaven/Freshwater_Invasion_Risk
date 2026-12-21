@@ -1,0 +1,52 @@
+corridor,type,opened,lon_a,lat_a,system_a,lon_b,lat_b,system_b,source,source_doi,notes
+Main-Danube Canal,navigation canal,1992,10.90,49.89,Rhine (Main),11.88,48.92,Danube,"bij de Vaate et al. 2002 (southern corridor); Leuven et al. 2009",10.1139/f02-098; 10.1007/s10530-009-9491-7,Older Ludwig Canal (1846) on the same line
+Rhine-Rhone Canal,navigation canal,1833,7.60,47.75,Rhine,6.02,47.24,Rhone (Doubs),Leuven et al. 2009,10.1007/s10530-009-9491-7,
+Marne-Rhine Canal,navigation canal,1853,7.75,48.58,Rhine,4.58,48.72,Seine (Marne),Leuven et al. 2009,10.1007/s10530-009-9491-7,
+Canal des Vosges,navigation canal,1882,6.45,48.17,Rhine (Moselle),5.99,47.92,Rhone (Saone),Leuven et al. 2009,10.1007/s10530-009-9491-7,
+Canal entre Champagne et Bourgogne,navigation canal,1907,4.95,48.64,Seine (Marne),5.45,47.33,Rhone (Saone),none checked,,From my own knowledge
+Canal de Bourgogne,navigation canal,1832,3.52,47.96,Seine (Yonne),5.26,47.10,Rhone (Saone),none checked,,From my own knowledge
+Canal du Centre,navigation canal,1792,3.98,46.48,Loire,4.85,46.78,Rhone (Saone),none checked,,From my own knowledge
+Canal de Briare,navigation canal,1642,2.74,47.64,Loire,2.73,48.00,Seine (Loing),none checked,,From my own knowledge
+Canal du Midi,navigation canal,1681,1.44,43.60,Garonne,2.35,43.21,Aude,none checked,,Links the Garonne to the Mediterranean; Aude side approximate
+Canal de Saint-Quentin,navigation canal,1810,3.25,50.18,Scheldt,3.29,49.60,Seine (Oise),none checked,,From my own knowledge
+Albert Canal,navigation canal,1939,5.62,50.65,Meuse,4.10,51.03,Scheldt,Leuven et al. 2009,10.1007/s10530-009-9491-7,
+Maas-Waal Canal,navigation canal,1927,5.80,51.75,Meuse,5.90,51.85,Rhine (Waal),Leuven et al. 2009,10.1007/s10530-009-9491-7,Rhine and Meuse may already share one HydroBASINS system
+Wesel-Datteln and Dortmund-Ems Canals,navigation canal,1899,6.62,51.66,Rhine,7.43,52.28,Ems,"bij de Vaate et al. 2002 (central corridor)",10.1139/f02-098,
+Mittellandkanal (Ems-Weser),navigation canal,1915,7.43,52.28,Ems,8.92,52.29,Weser,"bij de Vaate et al. 2002 (central corridor)",10.1139/f02-098,
+Mittellandkanal (Weser-Elbe),navigation canal,1938,8.92,52.29,Weser,11.63,52.13,Elbe,"bij de Vaate et al. 2002 (central corridor)",10.1139/f02-098,
+Oder-Havel and Oder-Spree Canals,navigation canal,1914,13.20,52.50,Elbe (Havel),14.14,52.87,Oder,"bij de Vaate et al. 2002 (central corridor)",10.1139/f02-098,
+Bydgoszcz Canal,navigation canal,1774,17.60,53.14,Oder (Notec),18.00,53.12,Vistula (Brda),"bij de Vaate et al. 2002 (central corridor)",10.1139/f02-098,
+Dnieper-Bug Canal,navigation canal,1784,26.10,52.11,Dnieper (Pripyat),23.70,52.10,Vistula (Bug),"bij de Vaate et al. 2002 (central corridor)",10.1139/f02-098,
+Augustow Canal,navigation canal,1839,22.90,53.60,Vistula (Biebrza),23.60,53.95,Neman,none checked,,From my own knowledge
+Volga-Baltic Waterway,navigation canal,1810,37.90,59.10,Volga,35.50,61.50,Neva (Lake Onega),"bij de Vaate et al. 2002 (northern corridor)",10.1139/f02-098,Mariinsk system 1810; rebuilt 1964
+White Sea-Baltic Canal,navigation canal,1933,34.80,62.80,Neva (Lake Onega),34.60,64.50,Vyg (White Sea),"bij de Vaate et al. 2002 (northern corridor)",10.1139/f02-098,
+Volga-Don Canal,navigation canal,1952,45.40,50.10,Volga,43.40,48.60,Don,"bij de Vaate et al. 2002",10.1139/f02-098,Both ends Ponto-Caspian
+Kennet and Avon Canal,navigation canal,1810,-1.30,51.42,Thames,-2.36,51.38,Bristol Avon,none checked,,From my own knowledge
+Grand Union Canal,navigation canal,1814,-0.50,51.50,Thames,-1.15,52.80,Trent (Soar),none checked,,From my own knowledge
+Trent and Mersey Canal,navigation canal,1777,-2.10,52.95,Trent,-2.55,53.30,Mersey (Weaver),none checked,,From my own knowledge
+Staffordshire and Worcestershire Canal,navigation canal,1772,-2.30,52.40,Severn,-2.10,52.80,Trent,none checked,,From my own knowledge
+Leeds and Liverpool Canal,navigation canal,1816,-1.55,53.80,Humber (Aire),-2.63,53.55,Ribble (Douglas),none checked,,From my own knowledge
+Erie Canal,navigation canal,1825,-73.70,42.75,Hudson,-78.90,42.90,Great Lakes-St Lawrence,none checked,,From my own knowledge
+Champlain Canal,navigation canal,1823,-73.60,43.20,Hudson,-73.40,43.60,Great Lakes-St Lawrence (Lake Champlain),none checked,,From my own knowledge
+Chicago Sanitary and Ship Canal,navigation canal,1900,-87.60,41.90,Great Lakes-St Lawrence,-88.10,41.50,Mississippi (Illinois),"Structured expert judgment on the Mississippi-Great Lakes connection, Environ Sci Technol 2014",10.1021/es4043098,Illinois and Michigan Canal on the same line from 1848
+Tennessee-Tombigbee Waterway,navigation canal,1985,-88.30,34.90,Mississippi (Tennessee),-88.40,34.30,Mobile (Tombigbee),none checked,,From my own knowledge
+Colorado River Aqueduct,water transfer,1941,-114.30,34.30,Colorado,-117.30,33.90,Santa Ana (southern California),"Quagga mussel veligers in the Colorado River Aqueduct reservoirs, Lake Reserv Manage 2010",10.1080/07438141.2010.542878,
+California Aqueduct,water transfer,1973,-121.60,37.80,Sacramento-San Joaquin,-117.30,34.20,Santa Ana (southern California),none checked,,From my own knowledge
+Colorado-Big Thompson Project,water transfer,1957,-105.85,40.20,Colorado,-105.30,40.40,Mississippi (South Platte),none checked,,From my own knowledge
+Panama Canal,navigation canal,1914,-79.90,9.20,Chagres (Caribbean),-79.60,9.00,Pacific side,none checked,,Freshwater Gatun Lake joins the two oceans
+Grand Canal (Qiantang-Yangtze),navigation canal,605,120.20,30.30,Qiantang,119.40,32.30,Yangtze,none checked,,Before 1500: left out of the corridor graph by default
+Grand Canal (Yangtze-Huai),navigation canal,605,119.40,32.30,Yangtze,119.00,33.60,Huai,none checked,,Before 1500
+Grand Canal (Huai-Yellow-Hai),navigation canal,1293,117.00,35.50,Huai,117.20,39.10,Hai,none checked,,Before 1500
+South-to-North Water Transfer (eastern route),water transfer,2013,119.40,32.30,Yangtze,117.00,38.90,Hai,"Fish communities along the East Route of the South-to-North Water Transfer, Glob Ecol Conserv 2025; Shumilova et al. 2018",10.1016/j.gecco.2025.e03642; 10.3389/fenvs.2018.00150,Also supplies the Huai and Yellow basins in Shandong
+South-to-North Water Transfer (eastern route to Huai),water transfer,2013,119.40,32.30,Yangtze,118.90,33.40,Huai,Shumilova et al. 2018,10.3389/fenvs.2018.00150,
+South-to-North Water Transfer (middle route),water transfer,2014,111.50,32.60,Yangtze (Han),114.50,38.00,Hai,Shumilova et al. 2018,10.3389/fenvs.2018.00150,Crosses the Yellow River in a tunnel
+South-to-North Water Transfer (middle route to Huai),water transfer,2014,111.50,32.60,Yangtze (Han),113.60,33.40,Huai,Shumilova et al. 2018,10.3389/fenvs.2018.00150,Outlets along the route in Henan; approximate
+Karakum Canal,water transfer,1954,65.20,37.80,Amu Darya (Aral),61.80,37.60,Murghab,Shumilova et al. 2018,10.3389/fenvs.2018.00150,Continues to the Tedzhen
+Karakum Canal (Murghab-Tedzhen),water transfer,1960,61.80,37.60,Murghab,60.50,37.40,Tedzhen,Shumilova et al. 2018,10.3389/fenvs.2018.00150,
+Orange-Fish River Tunnel,water transfer,1975,25.50,-30.60,Orange,25.75,-31.40,Great Fish,"Shumilova et al. 2018; Gallardo & Aldridge 2018",10.3389/fenvs.2018.00150; 10.1016/j.watres.2018.06.056,Continues to the Sundays River
+Fish-Sundays transfer,water transfer,1992,25.75,-31.40,Great Fish,24.90,-33.00,Sundays,Shumilova et al. 2018,10.3389/fenvs.2018.00150,
+Tugela-Vaal Transfer,water transfer,1974,29.40,-28.60,Tugela,29.10,-28.20,Orange (Vaal),Shumilova et al. 2018,10.3389/fenvs.2018.00150,
+Sao Francisco transfer (eastern axis),water transfer,2017,-39.30,-8.40,Sao Francisco,-36.90,-7.90,Paraiba,"First record of Corbicula largillierti in the Paraiba basin, Biota Neotropica 2014",10.1590/1676-0603003614,
+Sao Francisco transfer (northern axis),water transfer,2020,-39.30,-8.40,Sao Francisco,-38.90,-6.90,Jaguaribe,Shumilova et al. 2018,10.3389/fenvs.2018.00150,
+Sao Francisco transfer (northern axis to Piranhas-Acu),water transfer,2020,-39.30,-8.40,Sao Francisco,-37.90,-6.60,Piranhas-Acu,Shumilova et al. 2018,10.3389/fenvs.2018.00150,
+Snowy Mountains Scheme,water transfer,1974,148.40,-36.40,Snowy,148.10,-36.20,Murray,Shumilova et al. 2018,10.3389/fenvs.2018.00150,

@@ -3349,7 +3349,112 @@ run_if_needed("native_rule_check", step_native_rule_check,
   outputs = c("data/derived/native_rule_check_species.csv", "data/derived/native_rule_check_summary.csv"))
 ```
 
-### 6g. Literature-based native regions for invertebrates without IUCN ranges (2026-12-21)
+### 6g. River systems and corridors between them (2026-12-21)
+
+Native and non-native status is decided per river system (CLAUDE.md Section 3c). This step
+gives every domain cell its HydroBASINS river system (`MAIN_BAS`, all sub-catchments that
+drain to one outlet), its distance along the river to that outlet (`DIST_MAIN`), its level-5
+Pfafstetter unit (the first five digits of the level-8 code), and, for river systems ending in
+the Black/Azov or Caspian Sea, that sea. A river system's sea is found from its outlet (the
+domain cells of the sub-catchment whose ID equals `MAIN_BAS`) falling in a Black/Azov or a
+Caspian box. `DIST_SINK` is not used: it measures distance to the *nearest* sink, and small
+endorheic pockets inside a river system count as sinks (several inside the Danube basin).
+
+Canals and inter-basin water transfers join river systems that species could not otherwise
+cross. They are hand-coded in `data/manual/corridors.csv`: one row per link, with a point in
+each of the two river systems, the year opened, and a source. The step snaps each point to
+the nearest domain cell, reports which river system it landed in (with that system's outlet
+and size, to check against the name in the table), and flags links whose two ends fall in the
+same system. Corridors opened before 1500 (the Grand Canal in China) are kept in the table but
+left out of the graph by default, because spread through them predates the 1500 baseline.
+
+```{r}
+#| label: step-river-systems
+step_river_systems <- quote({
+  suppressPackageStartupMessages(library(tidyverse))
+  nr_dir <- file.path(data_root, "native_ranges")
+  dom <- readRDS(file.path(data_root, "outputs", "domain", "domain_predictors.rds"))
+  hybas_cell <- readRDS(file.path(data_root, "outputs", "domain", "domain_hybas08.rds"))
+  hb <- map_dfr(list.files(file.path(nr_dir, "hydrobasins"), pattern = "^hybas_.*_lev08_v1c[.]dbf$",
+                           recursive = TRUE, full.names = TRUE),
+                \(f) foreign::read.dbf(f, as.is = TRUE)[, c("HYBAS_ID", "MAIN_BAS", "DIST_MAIN", "PFAF_ID")]) |>
+    mutate(hybas_id = format(HYBAS_ID, scientific = FALSE, trim = TRUE),
+           main_bas = format(MAIN_BAS, scientific = FALSE, trim = TRUE),
+           pfaf5 = substr(format(PFAF_ID, scientific = FALSE, trim = TRUE), 1, 5))
+  b <- match(hybas_cell, hb$hybas_id)
+  rs <- tibble(hybas_id = hybas_cell, main_bas = hb$main_bas[b], pfaf5 = hb$pfaf5[b], dist_main = hb$DIST_MAIN[b])
+  # outlet: the cells of the outlet sub-catchment (ID = MAIN_BAS); if it has no domain cells,
+  # the cells nearest the outlet along the river
+  outlets <- rs |> mutate(x = dom$x, y = dom$y) |> filter(!is.na(main_bas)) |>
+    group_by(main_bas) |> mutate(cells = n()) |>
+    filter(if (any(hybas_id == main_bas)) hybas_id == main_bas else dist_main == min(dist_main)) |>
+    summarise(x = mean(x), y = mean(y), cells = first(cells), .groups = "drop") |>
+    mutate(sea = case_when(
+      x >= 27.3 & x <= 42 & y >= 40.9 & y <= 47.4 & !(x < 29.3 & y < 41.15) ~ "black",  # not Marmara
+      x >= 46.5 & x <= 55 & y >= 36.5 & y <= 47.5 ~ "caspian"))
+  rs$sea <- outlets$sea[match(rs$main_bas, outlets$main_bas)]
+  saveRDS(rs, file.path(data_root, "outputs", "domain", "domain_river_systems.rds"))
+  saveRDS(outlets, file.path(data_root, "outputs", "domain", "river_system_outlets.rds"))
+  cat("River systems:", nrow(outlets), "| level-5 units:", n_distinct(rs$pfaf5, na.rm = TRUE),
+      "| ending in the Black/Azov Sea:", sum(outlets$sea %in% "black"),
+      "| in the Caspian:", sum(outlets$sea %in% "caspian"), "\n")
+})
+run_if_needed("river_systems", step_river_systems,
+  inputs = file.path(data_root, "outputs", "domain", "domain_hybas08.rds"),
+  outputs = c(file.path(data_root, "outputs", "domain", "domain_river_systems.rds"),
+              file.path(data_root, "outputs", "domain", "river_system_outlets.rds")))
+```
+
+```{r}
+#| label: step-corridors
+step_corridors <- quote({
+  suppressPackageStartupMessages(library(tidyverse))
+  dom <- readRDS(file.path(data_root, "outputs", "domain", "domain_predictors.rds"))
+  rs <- readRDS(file.path(data_root, "outputs", "domain", "domain_river_systems.rds"))
+  outlets <- readRDS(file.path(data_root, "outputs", "domain", "river_system_outlets.rds"))
+  cor <- read_csv("data/manual/corridors.csv", show_col_types = FALSE)
+  ok <- which(!is.na(rs$main_bas))
+  snap_row <- function(lon, lat) ok[which.min((dom$x[ok] - lon)^2 + (dom$y[ok] - lat)^2)]
+  ra <- map2_int(cor$lon_a, cor$lat_a, snap_row)
+  rb <- map2_int(cor$lon_b, cor$lat_b, snap_row)
+  km <- function(r, lon, lat) round(111.32 * sqrt(((dom$x[r] - lon) * cos(lat * pi / 180))^2 + (dom$y[r] - lat)^2), 1)
+  o <- function(mb, v) outlets[[v]][match(mb, outlets$main_bas)]
+  edges <- cor |>
+    transmute(corridor, type, opened, system_a, system_b, lon_a, lat_a, lon_b, lat_b,
+              main_bas_a = rs$main_bas[ra], main_bas_b = rs$main_bas[rb],
+              snap_km_a = km(ra, lon_a, lat_a), snap_km_b = km(rb, lon_b, lat_b)) |>
+    mutate(outlet_a = sprintf("%.1f, %.1f", o(main_bas_a, "x"), o(main_bas_a, "y")), cells_a = o(main_bas_a, "cells"),
+           outlet_b = sprintf("%.1f, %.1f", o(main_bas_b, "x"), o(main_bas_b, "y")), cells_b = o(main_bas_b, "cells"),
+           same_system = main_bas_a == main_bas_b)
+  write_csv(edges, "data/derived/corridor_edges.csv")
+  print(edges |> dplyr::select(corridor, system_a, outlet_a, cells_a, system_b, outlet_b, cells_b,
+                               snap_km_a, snap_km_b, same_system), n = Inf, width = Inf)
+
+  # map: river systems joined by a corridor, and the links
+  joined <- unique(c(edges$main_bas_a, edges$main_bas_b)[!rep(edges$same_system, 2)])
+  tiles <- function(rows) tibble(x = floor(dom$x[rows] * 2) / 2 + 0.25, y = floor(dom$y[rows] * 2) / 2 + 0.25) |> distinct()
+  bg <- tiles(seq_len(nrow(dom)))
+  sys <- tiles(which(rs$main_bas %in% joined))
+  draw <- function(xlim, ylim, file, w, h) {
+    g <- ggplot() + geom_tile(data = bg, aes(x, y), fill = "grey88") +
+      geom_tile(data = sys, aes(x, y), fill = "#9ecae1") +
+      geom_segment(data = edges, aes(lon_a, lat_a, xend = lon_b, yend = lat_b, colour = opened < 1500), linewidth = 0.8) +
+      geom_point(data = edges, aes(lon_a, lat_a), size = 0.8) + geom_point(data = edges, aes(lon_b, lat_b), size = 0.8) +
+      scale_colour_manual(values = c(`FALSE` = "#d7301f", `TRUE` = "grey40"), labels = c("1500 or later", "before 1500"), name = "Opened") +
+      coord_quickmap(xlim = xlim, ylim = ylim, expand = FALSE) + theme_void(base_size = 10) +
+      theme(legend.position = "bottom")
+    ggsave(file, g, width = w, height = h, dpi = 130, bg = "white")
+  }
+  draw(c(-180, 180), c(-56, 80), "outputs/figures/figS_corridors_world.png", 14, 7)
+  draw(c(-11, 50), c(40, 66), "outputs/figures/figS_corridors_europe.png", 10, 7)
+})
+run_if_needed("corridors", step_corridors,
+  inputs = c("data/manual/corridors.csv", file.path(data_root, "outputs", "domain", "river_system_outlets.rds")),
+  outputs = c("data/derived/corridor_edges.csv", "outputs/figures/figS_corridors_world.png",
+              "outputs/figures/figS_corridors_europe.png"))
+```
+
+### 6h. Literature-based native regions for invertebrates without IUCN ranges (2026-12-21)
 
 52 of the 114 invertebrates in the stacks have no IUCN range (all amphipods, isopods,
 mysids and crabs, plus several key molluscs and crayfish). Their native regions are
@@ -3358,32 +3463,41 @@ review: one row per species, with the native region in words, the source, how mu
 source was read, and a confidence rating. Sources were found through ScienceEcosystem
 searches.
 
-The `native` and `uncertain` columns are lists of tokens separated by `;`:
+The `native` and `uncertain` columns are lists of tokens separated by `;`. Countries, boxes
+and continents are only shorthand: each is **snapped to level-5 HydroBASINS units** (a unit
+is in when at least half of its domain cells fall in the area), so every range ends up as a
+set of sub-catchments, not a country.
 
 | Token | Meaning |
 |---|---|
-| `GBR` | the whole country (Natural Earth admin-0, ISO3; Kosovo `XKX`, N. Cyprus `CYN`) |
-| `USA[lon1;lon2;lat1;lat2]` | the part of the country inside the box |
-| `box[lon1;lon2;lat1;lat2]` | the box, any country |
-| `cont:Europe[...]` | a Natural Earth continent, optionally cut to a box |
-| `pc[km]` | Ponto-Caspian: HydroBASINS level-8 sub-catchments of river systems ending in the Black, Azov or Caspian Sea, at most `km` along the river from the sea |
+| `GBR` | the whole country (Natural Earth admin-0, ISO3; Kosovo `XKX`, N. Cyprus `CYN`), snapped |
+| `USA[lon1;lon2;lat1;lat2]` | the part of the country inside the box, snapped |
+| `box[lon1;lon2;lat1;lat2]` | the box, any country, snapped |
+| `cont:Europe[...]` | a Natural Earth continent, optionally cut to a box, snapped |
+| `pc[km]` | Ponto-Caspian: level-8 sub-catchments of river systems ending in the Black, Azov or Caspian Sea, at most `km` along the river from the sea |
 | `pcblack[km]`, `pccaspian[km]` | the same, Black + Azov only or Caspian only |
 | `basin[lon;lat]` | every sub-catchment of the river system that drains the point |
-| `A&sink[km]` | token A, limited to sub-catchments at most `km` from the sea (for estuarine species) |
+| `A&sink[km]` | token A, limited to sub-catchments at most `km` along the river from their system's outlet (for estuarine species) |
 | `-GBR` | take this area out again |
 
 The Ponto-Caspian rule follows Copilaș-Ciocianu et al. (2023, *Freshwater Biology*), who
 define the native range of Ponto-Caspian amphipods as "the Azov, Black and Caspian seas,
 their adjacent lagoons and estuaries/deltas". The 300 km limit along the river is my choice;
-the check also reports 150 and 600 km. A river system's sea is found from its outlet (the
-domain cells of its most downstream sub-catchment) falling in a Black/Azov or a Caspian box.
-`uncertain` cells will be left out of the non-native stacks, so that a disputed native area
-never counts as invaded.
+the check also reports 150 and 600 km.
 
-The check reports, per species, the share of its record cells that fall in the native,
-uncertain and other area, the top countries of the records outside, and the share of record
-cells in countries where SInAS lists the species as alien that the regions call native (a
-conflict flag). A map of every species is saved for review.
+Each domain cell then gets one of the five status categories of CLAUDE.md Section 3c:
+
+1. **native**: in the native area;
+2. **uncertain**: in the uncertain area (left out of the non-native stacks);
+3. **native river system**: outside both, but in a river system that holds native area;
+4. **non-native, corridor-reachable**: in a river system joined to the native river systems
+   by one or more corridors (6g), opened in 1500 or later, used in both directions;
+5. **non-native, other**.
+
+The check reports, per species, the share of its record cells in each category, the top
+countries of the records in categories 3-5, and the share of record cells in countries where
+SInAS lists the species as alien that are called native (a conflict flag). A map of every
+species is saved for review.
 
 ```{r}
 #| label: step-invert-native
@@ -3392,7 +3506,10 @@ step_invert_native <- quote({
   nr_dir <- file.path(data_root, "native_ranges")
   dom <- readRDS(file.path(data_root, "outputs", "domain", "domain_predictors.rds"))
   template <- rast(file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif"))[[1]]
-  hybas_cell <- readRDS(file.path(data_root, "outputs", "domain", "domain_hybas08.rds"))
+  rs <- readRDS(file.path(data_root, "outputs", "domain", "domain_river_systems.rds"))
+  edges <- read_csv("data/derived/corridor_edges.csv", show_col_types = FALSE,
+                    col_types = cols(main_bas_a = "c", main_bas_b = "c")) |>
+    filter(!same_system, opened >= corridor_min_year)
 
   spec <- read_csv("data/manual/invert_native_regions.csv", show_col_types = FALSE)
   todo <- read_csv("data/derived/iucn_coverage.csv", show_col_types = FALSE) |>
@@ -3409,21 +3526,11 @@ step_invert_native <- quote({
   country_cell <- ne$iso3[cid]
   continent_cell <- ne$continent[cid]
 
-  # ---- river systems: distance to the sea and the sea they end in ----
-  hb <- map_dfr(list.files(file.path(nr_dir, "hydrobasins"), pattern = "^hybas_.*_lev08_v1c[.]dbf$",
-                           recursive = TRUE, full.names = TRUE),
-                \(f) foreign::read.dbf(f, as.is = TRUE)[, c("HYBAS_ID", "MAIN_BAS", "DIST_SINK")]) |>
-    mutate(hybas_id = format(HYBAS_ID, scientific = FALSE, trim = TRUE),
-           main_bas = format(MAIN_BAS, scientific = FALSE, trim = TRUE))
-  b <- match(hybas_cell, hb$hybas_id)
-  dist_sink <- hb$DIST_SINK[b]
-  main_bas <- hb$main_bas[b]
-  outlet <- tibble(main_bas, d = dist_sink, x = dom$x, y = dom$y) |> filter(!is.na(main_bas)) |>
-    group_by(main_bas) |> filter(d == min(d)) |> summarise(x = mean(x), y = mean(y))
-  outlet$sea <- with(outlet, case_when(
-    x >= 27.3 & x <= 42 & y >= 40.9 & y <= 47.4 & !(x < 29.3 & y < 41.15) ~ "black",  # not Marmara
-    x >= 46.5 & x <= 55 & y >= 36.5 & y <= 47.5 ~ "caspian"))
-  sea_cell <- outlet$sea[match(main_bas, outlet$main_bas)]
+  # ---- geographic areas snapped to level-5 units ----
+  snap <- function(area) {
+    share <- tapply(area, rs$pfaf5, mean)
+    rs$pfaf5 %in% names(share)[share >= snap_share]
+  }
 
   # ---- the token language ----
   in_box <- function(arg) {
@@ -3435,24 +3542,24 @@ step_invert_native <- quote({
     m <- regmatches(a, regexec("^([A-Za-z:]+)(\\[([^]]*)\\])?$", a))[[1]]
     if (length(m) == 0) stop("cannot read token '", a, "'")
     head <- m[2]; arg <- m[4]
-    out <- if (head %in% c("pc", "pcblack", "pccaspian")) {
+    if (head %in% c("pc", "pcblack", "pccaspian")) {
       seas <- switch(head, pc = c("black", "caspian"), pcblack = "black", pccaspian = "caspian")
-      sea_cell %in% seas & coalesce(dist_sink <= as.numeric(arg), FALSE)
+      rs$sea %in% seas & coalesce(rs$dist_main <= as.numeric(arg), FALSE)
     } else if (head == "sink") {
-      coalesce(dist_sink <= as.numeric(arg), FALSE)
-    } else if (head == "box") {
-      in_box(arg)
+      coalesce(rs$dist_main <= as.numeric(arg), FALSE)
     } else if (head == "basin") {
       p <- as.numeric(strsplit(arg, ";", fixed = TRUE)[[1]])
-      r <- which.min((dom$x - p[1])^2 + (dom$y - p[2])^2)   # nearest domain cell to the point
-      main_bas %in% main_bas[r]
+      ok <- which(!is.na(rs$main_bas))
+      r <- ok[which.min((dom$x[ok] - p[1])^2 + (dom$y[ok] - p[2])^2)]   # nearest domain cell to the point
+      rs$main_bas %in% rs$main_bas[r]
+    } else if (head == "box") {
+      snap(in_box(arg))
     } else if (startsWith(head, "cont:")) {
-      continent_cell %in% sub("cont:", "", head) & (if (nzchar(arg)) in_box(arg) else TRUE)
+      snap(continent_cell %in% sub("cont:", "", head) & (if (nzchar(arg)) in_box(arg) else TRUE))
     } else if (grepl("^[A-Z]{3}$", head)) {
       if (!head %in% ne$iso3) stop("unknown country code ", head)
-      country_cell %in% head & (if (nzchar(arg)) in_box(arg) else TRUE)
+      snap(country_cell %in% head & (if (nzchar(arg)) in_box(arg) else TRUE))
     } else stop("unknown token '", a, "'")
-    out
   }
   eval_spec <- function(s, pc_km = NULL) {
     if (is.na(s) || !nzchar(s)) return(rep(FALSE, nrow(dom)))
@@ -3462,6 +3569,25 @@ step_invert_native <- quote({
     area <- function(tk) Reduce(`|`, map(tk, \(t) Reduce(`&`, map(strsplit(t, "&", fixed = TRUE)[[1]], eval_atom))),
                                rep(FALSE, nrow(dom)))
     area(toks[!neg]) & !area(sub("^-", "", toks[neg]))
+  }
+
+  # ---- river systems reachable through corridors (both directions, any number of steps) ----
+  reach <- function(start) {
+    seen <- start; frontier <- start
+    repeat {
+      nb <- c(edges$main_bas_b[edges$main_bas_a %in% frontier], edges$main_bas_a[edges$main_bas_b %in% frontier])
+      new <- setdiff(nb, seen)
+      if (!length(new)) break
+      seen <- c(seen, new); frontier <- new
+    }
+    seen
+  }
+  status_levels <- c("native", "uncertain", "native river system", "non-native, corridor-reachable", "non-native, other")
+  status_of <- function(nat, unc) {
+    nat_sys <- setdiff(unique(rs$main_bas[nat]), NA)
+    in_sys <- rs$main_bas %in% nat_sys
+    in_cor <- rs$main_bas %in% setdiff(reach(nat_sys), nat_sys)
+    as.raw(case_when(nat ~ 1L, unc ~ 2L, in_sys ~ 3L, in_cor ~ 4L, TRUE ~ 5L))
   }
 
   # ---- records (one per domain cell) and SInAS alien countries ----
@@ -3474,59 +3600,70 @@ step_invert_native <- quote({
   sinas_alien <- read_csv("data/derived/sinas_country_status.csv", show_col_types = FALSE) |>
     filter(status == "introduced")
 
-  cells <- list()
+  status <- list()
   check <- map_dfr(seq_len(nrow(spec)), function(k) {
     sp <- spec$species[k]
     nat <- eval_spec(spec$native[k])
     unc <- eval_spec(spec$uncertain[k]) & !nat
-    cells[[sp]] <<- list(native = which(nat), uncertain = which(unc))
+    st <- status_of(nat, unc)
+    status[[sp]] <<- st
+    code <- as.integer(st)
     r <- occ$row[occ$species_requested == sp]
-    out_cty <- sort(table(coalesce(country_cell[r[!nat[r] & !unc[r]]], "none")), decreasing = TRUE)
+    out_cty <- sort(table(coalesce(country_cell[r[code[r] >= 3]], "none")), decreasing = TRUE)
     alien_r <- r[country_cell[r] %in% sinas_alien$iso3[sinas_alien$species_requested == sp]]
     pc_used <- grepl("pc", spec$native[k])
+    rec_nat_at <- function(km) if (pc_used) mean(eval_spec(spec$native[k], km)[r]) else NA_real_
     tibble(species = sp, group = spec$group[k], confidence = spec$confidence[k],
-           cells_native = sum(nat), cells_uncertain = sum(unc), record_cells = length(r),
-           rec_native = mean(nat[r]), rec_uncertain = mean(unc[r]), rec_other = mean(!nat[r] & !unc[r]),
-           rec_native_pc150 = if (pc_used) mean(eval_spec(spec$native[k], 150)[r]) else NA_real_,
-           rec_native_pc600 = if (pc_used) mean(eval_spec(spec$native[k], 600)[r]) else NA_real_,
-           sinas_alien_record_cells = length(alien_r), sinas_alien_labelled_native = mean(nat[alien_r]),
+           cells_native = sum(code == 1), cells_uncertain = sum(code == 2), cells_native_system = sum(code == 3),
+           cells_corridor = sum(code == 4), record_cells = length(r),
+           rec_native = mean(code[r] == 1), rec_uncertain = mean(code[r] == 2), rec_native_system = mean(code[r] == 3),
+           rec_corridor = mean(code[r] == 4), rec_other = mean(code[r] == 5),
+           rec_native_pc150 = rec_nat_at(150), rec_native_pc600 = rec_nat_at(600),
+           sinas_alien_record_cells = length(alien_r), sinas_alien_labelled_native = mean(code[alien_r] == 1),
            top_countries_outside = paste0(names(out_cty)[seq_len(min(5, length(out_cty)))], ":",
                                           out_cty[seq_len(min(5, length(out_cty)))], collapse = " "))
   })
   check <- check |> mutate(across(where(is.double), ~ round(.x, 3)))
-  saveRDS(cells, file.path(data_root, "outputs", "domain", "invert_native_cells.rds"))
+  saveRDS(list(levels = status_levels, status = status),
+          file.path(data_root, "outputs", "domain", "invert_status_cells.rds"))
+  # the native and uncertain ranges as level-8 sub-catchment sets (the same unit as the IUCN tables)
+  basins <- imap_dfr(status, \(st, sp) tibble(species = sp, hybas_id = rs$hybas_id, code = as.integer(st)) |>
+                       filter(code <= 2, !is.na(hybas_id)) |> count(species, hybas_id, code) |>
+                       group_by(species, hybas_id) |> slice_max(n, n = 1, with_ties = FALSE) |> ungroup() |>
+                       transmute(species, hybas_id, status = status_levels[code]))
+  saveRDS(basins, file.path(data_root, "outputs", "domain", "invert_native_hybas08.rds"))
   write_csv(check, "data/derived/invert_native_check.csv")
-  print(check |> dplyr::select(species, cells_native, record_cells, rec_native, rec_uncertain,
+  print(check |> dplyr::select(species, rec_native, rec_uncertain, rec_native_system, rec_corridor, rec_other,
                                rec_native_pc150, rec_native_pc600, sinas_alien_labelled_native), n = Inf, width = Inf)
-  cat("River systems ending in the Black/Azov Sea:", sum(outlet$sea %in% "black"),
-      "| in the Caspian:", sum(outlet$sea %in% "caspian"), "\n")
+  cat("Level-8 sub-catchments in native or uncertain sets:", nrow(basins), "\n")
 
-  # ---- review map: native (green) and uncertain (orange) area, record cells (black) ----
-  agg <- function(rows) tibble(x = floor(dom$x[rows]) + 0.5, y = floor(dom$y[rows]) + 0.5) |> distinct()
-  bg <- agg(seq_len(nrow(dom)))
-  areas <- imap_dfr(cells, \(v, sp) bind_rows(agg(v$native) |> mutate(status = "native"),
-                                               agg(v$uncertain) |> mutate(status = "uncertain")) |>
-                      mutate(species = sp)) |>
-    arrange(species, x, y, status) |> distinct(species, x, y, .keep_all = TRUE)
+  # ---- review map ----
+  tiles <- function(rows) tibble(x = floor(dom$x[rows]) + 0.5, y = floor(dom$y[rows]) + 0.5)
+  bg <- tiles(seq_len(nrow(dom))) |> distinct()
+  areas <- imap_dfr(status, \(st, sp) { code <- as.integer(st); keep <- which(code <= 4)
+                      tiles(keep) |> mutate(code = code[keep]) |> group_by(x, y) |> summarise(code = min(code), .groups = "drop") |>
+                        mutate(species = sp) }) |>
+    mutate(status = factor(status_levels[code], levels = status_levels[1:4]))
   recs <- occ |> transmute(species = species_requested, x = dom$x[row], y = dom$y[row])
   g <- ggplot() +
     geom_tile(data = bg, aes(x, y), fill = "grey88") +
     geom_tile(data = areas, aes(x, y, fill = status)) +
     geom_point(data = recs, aes(x, y), size = 0.05, colour = "black") +
-    scale_fill_manual(values = c(native = "#2e8b57", uncertain = "#e69f00"), name = NULL) +
+    scale_fill_manual(values = c("#1b7837", "#e69f00", "#a6dba0", "#9970ab"), name = NULL, drop = FALSE) +
     facet_wrap(~species, ncol = 6) + coord_quickmap(ylim = c(-56, 80), expand = FALSE) +
     theme_void(base_size = 9) + theme(legend.position = "bottom", strip.text = element_text(face = "italic"))
   ggsave("outputs/figures/figS_invert_native_regions.png", g, width = 18, height = 12.5, dpi = 130, bg = "white")
 })
 run_if_needed("invert_native", step_invert_native,
   inputs = c("data/manual/invert_native_regions.csv", "data/derived/iucn_coverage.csv",
-             "data/derived/sinas_country_status.csv"),
-  outputs = c("data/derived/invert_native_check.csv", "outputs/figures/figS_invert_native_regions.png"))
+             "data/derived/sinas_country_status.csv", "data/derived/corridor_edges.csv"),
+  outputs = c("data/derived/invert_native_check.csv", "outputs/figures/figS_invert_native_regions.png"),
+  params = list(snap_share = 0.5, corridor_min_year = 1500))
 ```
 
 ```{r}
 #| label: fig-invert-native
-#| fig-cap: "Literature-based native regions (green) and uncertain areas (orange) of the 52 invertebrates without an IUCN range, with their GBIF record cells (black). Grey: the river and lake domain."
+#| fig-cap: "Literature-based native regions of the 52 invertebrates without an IUCN range, snapped to river basins: native (dark green), uncertain (orange), the rest of the native river systems (light green) and river systems reachable through canals or water transfers (purple). Black: GBIF record cells. Grey: the rest of the river and lake domain."
 show_figure("figS_invert_native_regions.png")
 ```
 

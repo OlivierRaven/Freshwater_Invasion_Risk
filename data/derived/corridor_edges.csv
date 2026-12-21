@@ -1,0 +1,52 @@
+corridor,type,opened,system_a,system_b,lon_a,lat_a,lon_b,lat_b,main_bas_a,main_bas_b,snap_km_a,snap_km_b,outlet_a,cells_a,outlet_b,cells_b,same_system
+Main-Danube Canal,navigation canal,1992,Rhine (Main),Danube,10.9,49.89,11.88,48.92,2080023010,2080008490,2.5,4.3,"4.4, 52.0",2719,"29.4, 45.4",9349,FALSE
+Rhine-Rhone Canal,navigation canal,1833,Rhine,Rhone (Doubs),7.6,47.75,6.02,47.24,2080023010,2080016510,6.4,3.9,"4.4, 52.0",2719,"4.7, 43.5",1514,FALSE
+Marne-Rhine Canal,navigation canal,1853,Rhine,Seine (Marne),7.75,48.58,4.58,48.72,2080023010,2080022150,5.3,3.1,"4.4, 52.0",2719,"0.9, 49.5",1151,FALSE
+Canal des Vosges,navigation canal,1882,Rhine (Moselle),Rhone (Saone),6.45,48.17,5.99,47.92,2080023010,2080016510,4.3,4.9,"4.4, 52.0",2719,"4.7, 43.5",1514,FALSE
+Canal entre Champagne et Bourgogne,navigation canal,1907,Seine (Marne),Rhone (Saone),4.95,48.64,5.45,47.33,2080022150,2080016510,1.8,4.3,"0.9, 49.5",1151,"4.7, 43.5",1514,FALSE
+Canal de Bourgogne,navigation canal,1832,Seine (Yonne),Rhone (Saone),3.52,47.96,5.26,47.1,2080022150,2080016510,1.6,3.7,"0.9, 49.5",1151,"4.7, 43.5",1514,FALSE
+Canal du Centre,navigation canal,1792,Loire,Rhone (Saone),3.98,46.48,4.85,46.78,2080021030,2080016510,2.9,2.3,"-1.9, 47.3",1752,"4.7, 43.5",1514,FALSE
+Canal de Briare,navigation canal,1642,Loire,Seine (Loing),2.74,47.64,2.73,48,2080021030,2080022150,2.9,4.9,"-1.9, 47.3",1752,"0.9, 49.5",1151,FALSE
+Canal du Midi,navigation canal,1681,Garonne,Aude,1.44,43.6,2.35,43.21,2080020590,2080016750,3.2,2,"-0.6, 44.9",745,"3.1, 43.3",69,FALSE
+Canal de Saint-Quentin,navigation canal,1810,Scheldt,Seine (Oise),3.25,50.18,3.29,49.6,2080022770,2080022150,4.3,2.8,"4.4, 51.2",345,"0.9, 49.5",1151,FALSE
+Albert Canal,navigation canal,1939,Meuse,Scheldt,5.62,50.65,4.1,51.03,2080022970,2080022770,2.8,2.2,"4.9, 51.7",588,"4.4, 51.2",345,FALSE
+Maas-Waal Canal,navigation canal,1927,Meuse,Rhine (Waal),5.8,51.75,5.9,51.85,2080022970,2080023010,4.7,3.3,"4.9, 51.7",588,"4.4, 52.0",2719,FALSE
+Wesel-Datteln and Dortmund-Ems Canals,navigation canal,1899,Rhine,Ems,6.62,51.66,7.43,52.28,2080023010,2080023600,3.9,2.3,"4.4, 52.0",2719,"7.5, 53.4",227,FALSE
+Mittellandkanal (Ems-Weser),navigation canal,1915,Ems,Weser,7.43,52.28,8.92,52.29,2080023600,2080023940,2.3,2.6,"7.5, 53.4",227,"8.5, 53.3",734,FALSE
+Mittellandkanal (Weser-Elbe),navigation canal,1938,Weser,Elbe,8.92,52.29,11.63,52.13,2080023940,2080024170,2.6,0.7,"8.5, 53.3",734,"10.1, 53.5",2149,FALSE
+Oder-Havel and Oder-Spree Canals,navigation canal,1914,Elbe (Havel),Oder,13.2,52.5,14.14,52.87,2080024170,2080026060,4.7,1.2,"10.1, 53.5",2149,"14.6, 53.5",1662,FALSE
+Bydgoszcz Canal,navigation canal,1774,Oder (Notec),Vistula (Brda),17.6,53.14,18,53.12,2080026060,2080026550,2.4,2.8,"14.6, 53.5",1662,"18.9, 54.0",2484,FALSE
+Dnieper-Bug Canal,navigation canal,1784,Dnieper (Pripyat),Vistula (Bug),26.1,52.11,23.7,52.1,2080007930,2080026550,2.4,6.5,"32.5, 46.9",4980,"18.9, 54.0",2484,FALSE
+Augustow Canal,navigation canal,1839,Vistula (Biebrza),Neman,22.9,53.6,23.6,53.95,2080026550,2080026920,6.7,1.9,"18.9, 54.0",2484,"21.4, 55.4",1058,FALSE
+Volga-Baltic Waterway,navigation canal,1810,Volga,Neva (Lake Onega),37.9,59.1,35.5,61.5,2080068680,2080028310,3.1,5.1,"47.4, 45.9",14938,"30.5, 60.0",4548,FALSE
+White Sea-Baltic Canal,navigation canal,1933,Neva (Lake Onega),Vyg (White Sea),34.8,62.8,34.6,64.5,2080028310,2080041180,1,4.8,"30.5, 60.0",4548,"34.2, 64.4",559,FALSE
+Volga-Don Canal,navigation canal,1952,Volga,Don,45.4,50.1,43.4,48.6,2080068680,2080006590,3.3,6.7,"47.4, 45.9",14938,"39.5, 47.1",5322,FALSE
+Kennet and Avon Canal,navigation canal,1810,Thames,Bristol Avon,-1.3,51.42,-2.36,51.38,2080053790,2080049610,4.3,1.2,"0.2, 51.5",240,"-2.3, 51.4",41,FALSE
+Grand Union Canal,navigation canal,1814,Thames,Trent (Soar),-0.5,51.5,-1.15,52.8,2080053790,2080053260,5.5,1.9,"0.2, 51.5",240,"-0.7, 53.6",186,FALSE
+Trent and Mersey Canal,navigation canal,1777,Trent,Mersey (Weaver),-2.1,52.95,-2.55,53.3,2080053260,2080050390,1.9,1.1,"-0.7, 53.6",186,"-2.4, 53.2",24,FALSE
+Staffordshire and Worcestershire Canal,navigation canal,1772,Severn,Trent,-2.3,52.4,-2.1,52.8,2080049660,2080053260,2.8,1.9,"-2.3, 51.9",175,"-0.7, 53.6",186,FALSE
+Leeds and Liverpool Canal,navigation canal,1816,Humber (Aire),Ribble (Douglas),-1.55,53.8,-2.63,53.55,2080053240,2080050460,1.1,1,"-1.1, 53.7",142,"-2.5, 53.8",38,FALSE
+Erie Canal,navigation canal,1825,Hudson,Great Lakes-St Lawrence,-73.7,42.75,-78.9,42.9,7080039870,7080034520,4.7,3.4,"-73.9, 41.0",517,"-70.8, 46.6",16021,FALSE
+Champlain Canal,navigation canal,1823,Hudson,Great Lakes-St Lawrence (Lake Champlain),-73.6,43.2,-73.4,43.6,7080039870,7080034520,2.2,3.4,"-73.9, 41.0",517,"-70.8, 46.6",16021,FALSE
+Chicago Sanitary and Ship Canal,navigation canal,1900,Great Lakes-St Lawrence,Mississippi (Illinois),-87.6,41.9,-88.1,41.5,7080034520,7080047060,3.5,5.1,"-70.8, 46.6",16021,"-89.5, 29.4",31580,FALSE
+Tennessee-Tombigbee Waterway,navigation canal,1985,Mississippi (Tennessee),Mobile (Tombigbee),-88.3,34.9,-88.4,34.3,7080047060,7080046590,2.9,2.5,"-89.5, 29.4",31580,"-88.1, 30.9",1276,FALSE
+Colorado River Aqueduct,water transfer,1941,Colorado,Santa Ana (southern California),-114.3,34.3,-117.3,33.9,7080008710,7080012590,8.4,2.9,"-115.0, 32.0",3104,"-117.9, 33.7",65,FALSE
+California Aqueduct,water transfer,1973,Sacramento-San Joaquin,Santa Ana (southern California),-121.6,37.8,-117.3,34.2,7080013550,7080012590,2.4,1.2,"-121.9, 38.0",1708,"-117.9, 33.7",65,FALSE
+Colorado-Big Thompson Project,water transfer,1957,Colorado,Mississippi (South Platte),-105.85,40.2,-105.3,40.4,7080008710,7080047060,2.3,6.5,"-115.0, 32.0",3104,"-89.5, 29.4",31580,FALSE
+Panama Canal,navigation canal,1914,Chagres (Caribbean),Pacific side,-79.9,9.2,-79.6,9,7080055450,7080000010,2.9,5.4,"-80.0, 9.3",41,"-79.5, 9.0",6,FALSE
+Grand Canal (Qiantang-Yangtze),navigation canal,605,Qiantang,Yangtze,120.2,30.3,119.4,32.3,4080010150,4080009880,1.2,2.5,"121.6, 31.2",352,"120.2, 32.0",23159,FALSE
+Grand Canal (Yangtze-Huai),navigation canal,605,Yangtze,Huai,119.4,32.3,119,33.6,4080009880,4080009170,2.5,4.8,"120.2, 32.0",23159,"119.5, 34.3",668,FALSE
+Grand Canal (Huai-Yellow-Hai),navigation canal,1293,Huai,Hai,117,35.5,117.2,39.1,4080009170,4080007410,6,2.9,"119.5, 34.3",668,"117.4, 39.0",1677,FALSE
+South-to-North Water Transfer (eastern route),water transfer,2013,Yangtze,Hai,119.4,32.3,117,38.9,4080009880,4080007460,2.5,7.4,"120.2, 32.0",23159,"117.2, 38.8",16,FALSE
+South-to-North Water Transfer (eastern route to Huai),water transfer,2013,Yangtze,Huai,119.4,32.3,118.9,33.4,4080009880,4080009880,2.5,3.6,"120.2, 32.0",23159,"120.2, 32.0",23159,TRUE
+South-to-North Water Transfer (middle route),water transfer,2014,Yangtze (Han),Hai,111.5,32.6,114.5,38,4080009880,4080007410,4.8,5.9,"120.2, 32.0",23159,"117.4, 39.0",1677,FALSE
+South-to-North Water Transfer (middle route to Huai),water transfer,2014,Yangtze (Han),Huai,111.5,32.6,113.6,33.4,4080009880,4080009880,4.8,3.6,"120.2, 32.0",23159,"120.2, 32.0",23159,TRUE
+Karakum Canal,water transfer,1954,Amu Darya (Aral),Murghab,65.2,37.8,61.8,37.6,4080050220,2080085500,8.4,7.2,"59.9, 44.5",4556,"55.5, 39.3",1302,FALSE
+Karakum Canal (Murghab-Tedzhen),water transfer,1960,Murghab,Tedzhen,61.8,37.6,60.5,37.4,2080085500,2080085500,7.2,4.6,"55.5, 39.3",1302,"55.5, 39.3",1302,TRUE
+Orange-Fish River Tunnel,water transfer,1975,Orange,Great Fish,25.5,-30.6,25.75,-31.4,1080015850,1080014220,4.9,7.6,"16.6, -28.5",2871,"27.0, -33.3",190,FALSE
+Fish-Sundays transfer,water transfer,1992,Great Fish,Sundays,25.75,-31.4,24.9,-33,1080014220,1080014370,7.6,5.2,"27.0, -33.3",190,"25.7, -33.6",102,FALSE
+Tugela-Vaal Transfer,water transfer,1974,Tugela,Orange (Vaal),29.4,-28.6,29.1,-28.2,1080013070,1080015850,6.3,2.6,"31.2, -29.1",193,"16.6, -28.5",2871,FALSE
+Sao Francisco transfer (eastern axis),water transfer,2017,Sao Francisco,Paraiba,-39.3,-8.4,-36.9,-7.9,6080011780,6080011240,2.9,3.9,"-36.4, -10.4",5622,"-35.1, -7.1",137,FALSE
+Sao Francisco transfer (northern axis),water transfer,2020,Sao Francisco,Jaguaribe,-39.3,-8.4,-38.9,-6.9,6080011780,6080010510,2.9,7,"-36.4, -10.4",5622,"-37.8, -4.6",436,FALSE
+Sao Francisco transfer (northern axis to Piranhas-Acu),water transfer,2020,Sao Francisco,Piranhas-Acu,-39.3,-8.4,-37.9,-6.6,6080011780,6080010670,2.9,7.1,"-36.4, -10.4",5622,"-36.7, -5.2",291,FALSE
+Snowy Mountains Scheme,water transfer,1974,Snowy,Murray,148.4,-36.4,148.1,-36.2,5080071980,5080073410,3.6,2.4,"148.6, -37.6",116,"139.4, -35.2",4520,FALSE
