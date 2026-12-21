@@ -802,6 +802,16 @@ occurrence count comfortably above the marginal-species threshold.
     - The target-group background stays drawn from the original 344-species records only, so the existing fits are unchanged and reproducible (same rows, same seed).
     - The extension is fitted with the v2 (DynQual) design only. v3 is not rerun.
     - The fit started about 13:15 on 2026-12-21 (driver log `outputs/sdm_v2_ext_driver.log`), about 4-5 min per species, expected to finish about 18:30.
+  - **Extension fit finished 16:37 on 2026-12-21: 71/71 succeeded, no failed rows.**
+    - 3.0 h in total, median 2.2 min per species. All 71 predictions hold one value per domain row. `sdm_v2_thresholds.csv` now has 415 rows, no duplicates.
+    - Mean cross-validated AUC: GLM 0.90, RF 0.92, the same as the main set. Max-TSS median 0.84 (0.69-0.98). Prevalence median 4.2%.
+    - Presence cells median 316. 3 species have <50: *Borysthenia naticina* 20, *Theodoxus major* 24, *Pontogammarus maeoticus* 39.
+    - **Scope problem found:** a few "freshwater" species from SInAS are marine or brackish, and most of their records fall outside the river domain:
+      - *Penaeus japonicus* (kuruma prawn, marine): 35% of records in the domain.
+      - *Aplus dorbignyi* (as far as I know a marine whelk; to verify): 29%.
+      - Brackish: *Mytilopsis leucophaeata* 57%, *Potamocorbula amurensis* 63%, *Pontogammarus maeoticus* 42%.
+      - Median across the 71: 88%.
+      - **Proposed:** drop clearly marine species from the stacks; keep brackish-tolerant ones, flagged. Pending the user.
   - **SInAS/GRIIS country rule for invertebrate native ranges: built, checked, NOT reliable enough** (`analysis.qmd` 6e, step `sinas_native_ranges`).
     - **Rule:**
       - "introduced" where SInAS lists the species as alien in the country (SInAS 2.5 includes GRIIS: `origDB`);
