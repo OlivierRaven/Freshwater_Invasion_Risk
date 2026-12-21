@@ -876,6 +876,88 @@ run_if_needed("invert_extension", step_invert_extension,
                 min_records = 250, pull_limit = 5000))
 ```
 
+## 3c. Habitat check against WoRMS (2026-12-21)
+
+SInAS's "freshwater" habitat tag let through some marine species (found in the 3b
+extension: *Penaeus japonicus*, *Aplus dorbignyi*). The paper stays freshwater-only
+(decided with the user, 2026-12-21: marine invaders are a possible follow-up paper;
+harbours enter this paper as introduction pressure in the null model). Every modelled
+species is looked up in WoRMS (`AphiaRecordsByMatchNames`, exact or near-exact match):
+
+- **marine only** (marine, not brackish, not freshwater): left out of the stacks;
+- **terrestrial only**: left out of the stacks (SInAS habitat tags let through e.g. *Arum italicum*);
+- **brackish, not freshwater**: kept but flagged, unless excluded by hand with a reason
+  (`manual_exclude`: the Pacific oyster *Magallana gigas*);
+- not in WoRMS (most plants): kept; plants were already restricted to the strict
+  freshwater tag (Section 1b).
+
+As supporting evidence, the share of each species' records that fall in the river/lake
+domain (Section 4c) is reported alongside.
+
+```{r}
+#| label: step-worms-habitat
+step_worms_habitat <- quote({
+  species <- bind_rows(
+    read_csv("data/derived/bulk_353_species_target_list.csv", show_col_types = FALSE),
+    read_csv("data/derived/invert_ext_species_target_list.csv", show_col_types = FALSE)) |>
+    filter(str_count(species_requested, " ") == 1, !str_detect(species_requested, "[(),]")) |>
+    distinct(species_requested, taxon_group)
+
+  lookup <- function(names) {
+    url <- paste0("https://www.marinespecies.org/rest/AphiaRecordsByMatchNames?marine_only=false&",
+                  paste0("scientificnames%5B%5D=", vapply(names, URLencode, "", reserved = TRUE), collapse = "&"))
+    resp <- curl::curl_fetch_memory(url, handle = curl::new_handle(useragent = "research-client"))
+    if (resp$status_code == 204) return(tibble(species_requested = names))   # no matches at all
+    res <- jsonlite::fromJSON(rawToChar(resp$content), simplifyVector = FALSE)
+    map2_dfr(names, res, function(nm, recs) {
+      if (!length(recs)) return(tibble(species_requested = nm))
+      r <- recs[[which.max(vapply(recs, \(x) identical(x$status, "accepted"), TRUE))]]
+      tibble(species_requested = nm, aphia_id = r$AphiaID, worms_name = r$scientificname,
+             worms_status = r$status, match_type = r$match_type,
+             is_marine = r$isMarine %||% NA, is_brackish = r$isBrackish %||% NA,
+             is_freshwater = r$isFreshwater %||% NA, is_terrestrial = r$isTerrestrial %||% NA)
+    })
+  }
+  chunks <- split(species$species_requested, ceiling(seq_along(species$species_requested) / 25))
+  worms <- map_dfr(chunks, function(x) { Sys.sleep(1); lookup(x) })
+  worms <- worms |> mutate(across(starts_with("is_"), ~ as.integer(unlist(map(.x, \(v) if (is.null(v)) NA else v)))))
+
+  # share of records inside the river/lake domain
+  dom <- readRDS(file.path(data_root, "outputs", "domain", "domain_predictors.rds"))
+  template <- rast(file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif"))[[1]]
+  cols <- c("species_requested", "decimalLatitude", "decimalLongitude")
+  occ <- bind_rows(read_csv("data/derived/occurrences_with_predictors.csv", col_select = all_of(cols), show_col_types = FALSE),
+                   read_csv("data/derived/invert_ext_gbif_occurrences_clean.csv", col_select = all_of(cols), show_col_types = FALSE))
+  occ$in_domain <- !is.na(match(cellFromXY(template, as.matrix(occ[, c("decimalLongitude", "decimalLatitude")])), dom$cell))
+  dshare <- occ |> group_by(species_requested) |> summarise(records = n(), share_in_domain = mean(in_domain))
+
+  out <- species |> left_join(worms, by = "species_requested") |> left_join(dshare, by = "species_requested") |>
+    mutate(habitat_class = case_when(
+      is.na(is_marine) & is.na(is_freshwater) ~ "not in WoRMS",
+      coalesce(is_freshwater, 0L) == 1L ~ "freshwater",
+      coalesce(is_brackish, 0L) == 1L ~ "brackish, not freshwater",
+      coalesce(is_marine, 0L) == 1L ~ "marine only",
+      coalesce(is_terrestrial, 0L) == 1L ~ "terrestrial only",
+      TRUE ~ "other"),
+      manual_reason = manual_exclude[species_requested],
+      in_stacks = !habitat_class %in% c("marine only", "terrestrial only") & is.na(manual_reason))
+  write_csv(out, "data/derived/worms_habitat_check.csv")
+  print(count(out, taxon_group, habitat_class) |> pivot_wider(names_from = habitat_class, values_from = n, values_fill = 0))
+  cat("\nLeft out of the stacks (marine only) and flagged (brackish, not freshwater):\n")
+  print(out |> filter(!in_stacks | habitat_class %in% c("brackish, not freshwater", "other")) |>
+          dplyr::select(species_requested, taxon_group, habitat_class, in_stacks, share_in_domain) |>
+          arrange(in_stacks, habitat_class), n = Inf)
+  cat("\nSpecies in the stacks:", sum(out$in_stacks), "of", nrow(out), "\n")
+})
+run_if_needed("worms_habitat", step_worms_habitat,
+  inputs = c("data/derived/bulk_353_species_target_list.csv", "data/derived/invert_ext_species_target_list.csv"),
+  outputs = "data/derived/worms_habitat_check.csv",
+  # judgement calls on WoRMS "brackish, not freshwater" species (2026-12-21); Rhithropanopeus
+  # harrisii stays, flagged, because it has invaded freshwater reservoirs
+  params = list(manual_exclude = c(
+    "Magallana gigas" = "estuarine/marine oyster; does not live in fresh water")))
+```
+
 ## 4. Predictor assembly (HydroATLAS + FutureStreams)
 
 <!-- Section 6, step 2 of the proposal.

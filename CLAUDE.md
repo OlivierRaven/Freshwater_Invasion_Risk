@@ -811,7 +811,35 @@ occurrence count comfortably above the marginal-species threshold.
       - *Aplus dorbignyi* (as far as I know a marine whelk; to verify): 29%.
       - Brackish: *Mytilopsis leucophaeata* 57%, *Potamocorbula amurensis* 63%, *Pontogammarus maeoticus* 42%.
       - Median across the 71: 88%.
-      - **Proposed:** drop clearly marine species from the stacks; keep brackish-tolerant ones, flagged. Pending the user.
+      - **Proposed:** drop clearly marine species from the stacks; keep brackish-tolerant ones, flagged.
+  - **Scope decision, 2026-12-21: the paper stays freshwater-only.**
+    - The user asked whether to add marine invaders (harbours).
+    - **Advice given:** not in this paper, because:
+      - (a) "freshwater-only at river-network resolution" is one of the five differentiators from Gallardo et al. 2015, which mixed realms;
+      - (b) marine and freshwater species hardly ever share a 10 km river cell, so pooling them dilutes the co-occurrence test;
+      - (c) it would need a second pipeline (Bio-ORACLE predictors, a coastal domain, WRiMS native ranges);
+      - (d) the Overed-Sayer et al. 2025 extinction anchor is freshwater.
+    - Harbours and ports enter this paper as introduction-pressure covariates in the null model and validation. Brackish-tolerant species that move up rivers and canals stay in.
+    - Marine/estuarine meltdown (e.g. San Francisco Bay) is a candidate follow-up paper with the same pipeline.
+    - **User: "yes check and drop marine".**
+  - **WoRMS habitat check of all 415 species** (`analysis.qmd` 3c, step `worms_habitat`; `data/derived/worms_habitat_check.csv`, column `in_stacks`):
+    - Rule: marine only → out; terrestrial only → out; brackish but not freshwater → kept, flagged, unless excluded by hand with a reason.
+    - User supplied WoRMS AphiaID 888427, which confirms *Aplus dorbignyi* is a marine whelk (Pisaniidae; marine 1, brackish 0, freshwater 0).
+    - **Left out (6):**
+
+      | Species | Reason | Records in domain |
+      |---|---|---|
+      | *Penaeus japonicus* | marine only | 35% |
+      | *Aplus dorbignyi* | marine only | 29% |
+      | *Triglochin striata* | marine only; a saltmarsh plant | 47% |
+      | *Arum italicum* | terrestrial only; a woodland plant | 89% |
+      | *Carychium minimum* | terrestrial only; a land snail of wet places | 84% |
+      | *Magallana gigas* (Pacific oyster) | by hand: WoRMS "brackish, not freshwater", an estuarine/marine oyster that does not live in fresh water | 47% |
+
+    - **Kept, flagged:** *Rhithropanopeus harrisii* (WoRMS brackish, not freshwater, 33% in domain), because it has invaded freshwater reservoirs.
+    - All 227 fish carry the WoRMS freshwater flag.
+    - 29 plants are not in WoRMS. Checked by name: all are aquatic or wetland plants. Closest to the line is *Lysichiton americanus*, a swamp/wet-woodland invader, kept. This closes the 2026-09-06 caveat that plant species needed a manual spot-check.
+    - **Species in the stacks: 409 of 415** (227 fish, 68 plants, 114 invertebrates). The models of the 6 stay on disk.
   - **SInAS/GRIIS country rule for invertebrate native ranges: built, checked, NOT reliable enough** (`analysis.qmd` 6e, step `sinas_native_ranges`).
     - **Rule:**
       - "introduced" where SInAS lists the species as alien in the country (SInAS 2.5 includes GRIIS: `origDB`);
