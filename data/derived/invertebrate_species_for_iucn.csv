@@ -1,0 +1,119 @@
+species_requested,taxon_group,usageKey
+Anodontites trapesialis,Bivalve,7923404
+Corbicula fluminalis,Bivalve,5189032
+Corbicula fluminea,Bivalve,8190231
+Corbicula largillierti,Bivalve,8140432
+Dreissena bugensis,Bivalve,2287073
+Dreissena polymorpha,Bivalve,2287072
+Euglesa casertana,Bivalve,7664805
+Euglesa compressa,Bivalve,9940792
+Euglesa henslowana,Bivalve,7857878
+Euglesa supina,Bivalve,7403632
+Magallana gigas,Bivalve,7820753
+Musculium transversum,Bivalve,2286719
+Mytilopsis leucophaeata,Bivalve,2287076
+Odhneripisidium moitessierianum,Bivalve,7983644
+Pisidium amnicum,Bivalve,2286691
+Potamocorbula amurensis,Bivalve,2288926
+Pyganodon grandis,Bivalve,2287951
+Sinanodonta lauta,Bivalve,9937173
+Sinanodonta woodiana,Bivalve,4559541
+Sphaerium corneum,Bivalve,2286709
+Sphaerium rivicola,Bivalve,5855596
+Unio mancus,Bivalve,4374771
+Asellus aquaticus,Crayfish/crab (Malacostraca),2206247
+Astacus astacus,Crayfish/crab (Malacostraca),2226998
+Atyaephyra desmarestii,Crayfish/crab (Malacostraca),4309705
+Caecidotea communis,Crayfish/crab (Malacostraca),2205843
+Chaetogammarus ischnus,Crayfish/crab (Malacostraca),4315713
+Chelicorophium curvispinum,Crayfish/crab (Malacostraca),4314683
+Chelicorophium robustum,Crayfish/crab (Malacostraca),6460946
+Cherax destructor,Crayfish/crab (Malacostraca),4417558
+Cherax quadricarinatus,Crayfish/crab (Malacostraca),4648609
+Crangonyx pseudogracilis,Crayfish/crab (Malacostraca),2217982
+Cryptorchestia cavimana,Crayfish/crab (Malacostraca),7563173
+Dikerogammarus haemobaphes,Crayfish/crab (Malacostraca),4315703
+Dikerogammarus villosus,Crayfish/crab (Malacostraca),4315705
+Echinogammarus berilloni,Crayfish/crab (Malacostraca),4315760
+Eriocheir sinensis,Crayfish/crab (Malacostraca),2225776
+Faxonius immunis,Crayfish/crab (Malacostraca),8930656
+Faxonius juvenilis,Crayfish/crab (Malacostraca),8721209
+Faxonius limosus,Crayfish/crab (Malacostraca),8909595
+Faxonius obscurus,Crayfish/crab (Malacostraca),8819510
+Faxonius rusticus,Crayfish/crab (Malacostraca),8979506
+Faxonius virilis,Crayfish/crab (Malacostraca),8971201
+Gammarus fasciatus,Crayfish/crab (Malacostraca),2219837
+Gammarus lacustris,Crayfish/crab (Malacostraca),2219867
+Gammarus pulex,Crayfish/crab (Malacostraca),2219853
+Gammarus roeselii,Crayfish/crab (Malacostraca),5864277
+Hemimysis anomala,Crayfish/crab (Malacostraca),2220312
+Limnomysis benedeni,Crayfish/crab (Malacostraca),2220347
+Macrobrachium amazonicum,Crayfish/crab (Malacostraca),2224710
+Macrobrachium nipponense,Crayfish/crab (Malacostraca),2224515
+Macrobrachium rosenbergii,Crayfish/crab (Malacostraca),2224546
+Neocaridina davidi,Crayfish/crab (Malacostraca),11689892
+Obesogammarus crassus,Crayfish/crab (Malacostraca),4315742
+Pacifastacus leniusculus,Crayfish/crab (Malacostraca),2226990
+Penaeus japonicus,Crayfish/crab (Malacostraca),2223429
+Pontastacus leptodactylus,Crayfish/crab (Malacostraca),8946295
+Pontogammarus maeoticus,Crayfish/crab (Malacostraca),7392352
+Pontogammarus robustoides,Crayfish/crab (Malacostraca),4315140
+Potamon ibericum,Crayfish/crab (Malacostraca),4417542
+Proasellus coxalis,Crayfish/crab (Malacostraca),2205951
+Proasellus meridianus,Crayfish/crab (Malacostraca),2206086
+Procambarus acutus,Crayfish/crab (Malacostraca),2227289
+Procambarus alleni,Crayfish/crab (Malacostraca),2227203
+Procambarus clarkii,Crayfish/crab (Malacostraca),2227300
+Procambarus fallax,Crayfish/crab (Malacostraca),2227309
+Procambarus virginalis,Crayfish/crab (Malacostraca),9442269
+Rhithropanopeus harrisii,Crayfish/crab (Malacostraca),2227663
+Ampullaceana balthica,Gastropod,9991201
+Aplus dorbignyi,Gastropod,9025372
+Biomphalaria glabrata,Gastropod,2291021
+Biomphalaria straminea,Gastropod,8142380
+Bithynia tentaculata,Gastropod,2299854
+Borysthenia naticina,Gastropod,8187261
+Carychium minimum,Gastropod,2291066
+Cipangopaludina chinensis,Gastropod,9738098
+Cipangopaludina japonica,Gastropod,2292566
+Esperiana esperi,Gastropod,7484032
+Ferrissia californica,Gastropod,9520065
+Galba cubensis,Gastropod,7675714
+Galba truncatula,Gastropod,2291336
+Gyraulus chinensis,Gastropod,4562197
+Gyraulus parvus,Gastropod,2290996
+Helisoma anceps,Gastropod,5189722
+Indoplanorbis exustus,Gastropod,5784747
+Ladislavella catascopium,Gastropod,8343100
+Lithoglyphus naticoides,Gastropod,5777912
+Lymnaea stagnalis,Gastropod,2291253
+Marisa cornuarietis,Gastropod,2292586
+Melanoides tuberculata,Gastropod,4362965
+Menetus dilatatus,Gastropod,5189713
+Mieniplotia scabra,Gastropod,7843893
+Orientogalba ollula,Gastropod,9686469
+Peregriana labiata,Gastropod,10075852
+Physa fontinalis,Gastropod,7568032
+Physella acuta,Gastropod,5189806
+Physella gyrina,Gastropod,5189789
+Physella pomilia,Gastropod,9685279
+Planorbarius corneus,Gastropod,2290946
+Planorbella duryi,Gastropod,5189745
+Planorbella trivolvis,Gastropod,5189748
+Planorbis carinatus,Gastropod,5778419
+Pomacea canaliculata,Gastropod,2292582
+Pomacea glauca,Gastropod,7638948
+Pomacea maculata,Gastropod,7532642
+Pomacea paludosa,Gastropod,2292584
+Potamopyrgus antipodarum,Gastropod,5192470
+Pseudosuccinea columella,Gastropod,2291334
+Radix auricularia,Gastropod,5189888
+Sinotaia quadrata,Gastropod,6125992
+Tarebia granifera,Gastropod,2300928
+Theodoxus danubialis,Gastropod,4561966
+Theodoxus fluviatilis,Gastropod,2291444
+Theodoxus major,Gastropod,10705526
+Valvata piscinalis,Gastropod,2298076
+Viviparus acerosus,Gastropod,5778081
+Viviparus ater,Gastropod,5778077
+Viviparus viviparus,Gastropod,5725685

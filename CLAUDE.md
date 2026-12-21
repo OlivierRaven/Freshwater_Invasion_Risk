@@ -824,7 +824,14 @@ occurrence count comfortably above the marginal-species threshold.
     - It needs the user's free IUCN account (non-commercial download), and is needed anyway for the Overed-Sayer et al. 2025 extinction-risk overlay (Section 6 step 6).
     - Fallback for species IUCN lacks: hand-coded native regions from the literature, with a source per species.
     - Crayfish: World of Crayfish API (user to supply).
-    - Pending the user.
+    - **User decision 2026-12-21: "yes do the iucn per catchment is much better".** IUCN downloads need the user's own login (the spatial-data page returns 403 to scripted requests). Species list for the search: `data/derived/invertebrate_species_for_iucn.csv` (118: 22 bivalves, 50 gastropods, 46 Malacostraca, of which 16 are crayfish). Expect poor IUCN coverage for amphipods, isopods and mysids, which are rarely assessed. Files go on Disk_OR under `native_ranges/iucn/`.
+  - **World of Crayfish API checked, 2026-12-21** (user could no longer find it on world.crayfish.ro).
+    - The public machine endpoint is `https://world.crayfish.ro/services/api/check-engine.php` (check-Engine v1.1, API v1.2, beta). No login; 30 requests/min.
+    - Parameters: `baseline` (species, required), `compare`, `country`, `continent`, `year_from`, `year_to`, `baseline_mode`, `seed`, `permutations`, `stale_years`.
+    - **It returns only aggregates, no coordinates.** Per species: total records; records per country; 50 km hexagon counts; record counts by `population_status` (indigenous / non-indigenous). With `country=` the same split per country, e.g. *Procambarus clarkii* USA 4,918 indigenous / 9,556 non-indigenous; Mexico 22 / 1,234; Spain 0 / 6,191.
+    - So it gives an **expert-curated, record-based country-level status**, including "mixed" countries. Usable as a cross-check of IUCN for the 16 crayfish, not as a catchment-level range.
+    - The record-level data with status per 50 km hexagon is "token-gated". A research token from the WoC team would give a finer, hexagon-level native/introduced map for crayfish.
+    - Cite: Ion et al. 2024 (*PeerJ* 12:e18229, data), Pârvulescu 2026a (*Ecol Solut Evid* 7:e70379, check-Engine method), Pârvulescu 2026b (*Front Biogeogr* 19:e203618, platform).
   - **Third disk incident, found about 11:50 on 2026-12-21.** Disk_OR was attached (`disk4s1`) but unmounted again; no system-log entry for when. Nothing was writing at the time (the v3 run ended 01:22, my last reads were about 02:00). This time `diskutil mount disk4s1` worked at once, without a check or repair. Verified afterwards: GBIF 354 files, FutureStreams 36 + documentation, HydroATLAS rasterized 9, first-batch SDM folder complete, 344 v2 and 344 v3 predictions all full length, domain table 1,192,446 rows with none incomplete, effort 1,192,446 values. Three drop-outs in two months (2026-10-08, 2026-12-19, 2026-12-21) point to the cable, USB port or enclosure. **Worth checking the hardware and keeping a backup of `outputs/domain/` and the v2/v3 predictions.**
 
 ---
