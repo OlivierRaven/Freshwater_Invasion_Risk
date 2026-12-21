@@ -705,6 +705,51 @@ occurrence count comfortably above the marginal-species threshold.
       - Models are fitted with it and projected with effort fixed at its 95th percentile everywhere, so low recording no longer reads as unsuitable.
     - **Do not stack the refit maps until this is settled.**
 
+- **Third fit (v3, effort covariate) run 2026-12-20/21** (`analysis.qmd` Section 5c; decision to test it was mine, flagged to the user at launch).
+  - Started about 10:50 on 2026-12-20, finished 01:22 on 2026-12-21. 344/344 succeeded, no failed rows. 12.9 h in total, median 2.2 min per species.
+    - Per-species time crept from about 2 to 3.5 min late in the run. Cause: memory pressure on the 8 GB Mac (swap 4.4 of 5 GB in use), plus the Mac running on battery for a while. Not the species. Partly resolved by plugging in and closing Finder windows on Disk_OR.
+  - All 344 prediction files hold one value per domain row. Outputs: `outputs/sdm_v3_effort/` on Disk_OR, `data/derived/sdm_v3_*.csv`.
+  - Effort is the top predictor for 94 species and second for 181. WT_mean is top for 198.
+  - Cross-validated AUC (GLM 0.98, RF 0.98) and TSS (median 0.94) are inflated by the effort predictor, as expected. Do not compare them with v1/v2.
+  - **The northern problem is fixed with the threshold as designed** (max-TSS on predictions at real effort). Share of 60-70°N domain cells suitable:
+
+    | Species | v2 | v3 |
+    |---|---|---|
+    | *Esox lucius* | 5% | 88% |
+    | *Lota lota* | 12% | 99.6% |
+    | *Salvelinus alpinus* | 12% | 98% |
+    | *Thymallus thymallus* | 20% | 99% |
+    | *Salmo trutta* | 2% | 49% |
+
+    Warm-water species stay out of the north: tilapia, *Pontederia crassipes*, *Procambarus clarkii*, *Gambusia affinis* 0%; carp 3%.
+  - **New problem: that threshold makes the maps far too broad.**
+    - Median share of the domain suitable: 19% (v2: 4.4%), up to 76%. *Gambusia affinis* 51%, *Poecilia reticulata* 51%, tilapia 46%, pike 45%.
+    - Guppy comes out suitable in 24% of cells north of 70°N.
+    - Binary richness median by band: 103 south of 30°S, 100 at 30-45°N, 109 at 45-60°N, 74 at 60-70°N, 53 >70°N. Mean 76, max 234.
+    - **Cause:** the threshold is set on predictions at *real* effort. Random background cells are mostly unsampled (60% have no records nearby), get predictions near 0, and so a low cut-off (median 373/1000) already separates them. The map is then made at high effort (95th percentile, 2.11), which lifts everything well above that cut-off: 98% of presence cells and most of the domain clear it.
+    - The projection effort itself is not the issue: it equals the median effort at presence cells (2.09).
+  - **Two threshold alternatives tested on the saved maps, no refit needed** (exploratory, scratch scripts; to be moved into `analysis.qmd` as a step once one is chosen):
+    1. **Max-TSS on the high-effort map itself:** presence cells vs the same 10,000 random background cells (rebuilt with seed 42), both read off the map. Median cut-off 537, sensitivity 0.94, TSS 0.86, prevalence 8.1%.
+    2. **10% omission (P10) on the map:** the cut-off below which 10% of presence cells fall. Median prevalence 6.2%.
+
+    Both give similar results:
+
+    | Species | 60-70°N suitable (map max-TSS) | >70°N | Whole domain |
+    |---|---|---|---|
+    | *Esox lucius* | 17% | 2% | 14% |
+    | *Lota lota* | 32% | 12% | 14% |
+    | *Salvelinus alpinus* | 27% | 49% | 8% |
+    | *Thymallus thymallus* | 32% | 19% | 12% |
+    | *Poecilia reticulata* | 0% | 0% | 13% |
+    | *Oreochromis niloticus* | 0% | 0% | 17% |
+
+    Binary richness median (map max-TSS): 45 south of 30°S, 10 at 0-30°S, 14 at 0-30°N, 53 at 30-45°N, 38 at 45-60°N, 12 at 60-70°N, 7 >70°N.
+  - **So the threshold choice now decides the northern answer.** The as-run threshold over-predicts everywhere; the map-scale thresholds keep warm species clean but still under-predict boreal natives in the north (pike 17% where it really occurs in most rivers), though much less than v2 (5%).
+    - Likely reason: in training, high effort and far-north cells hardly co-occur (well-recorded northern rivers are mostly in Scandinavia), so remote Siberia and Canada at "high effort" are outside what the models have seen.
+    - **Mitigating point for the meltdown test:** most of the under-predicted northern cells lie inside these species' *native* ranges, which are removed for the non-native stacks (Section 6c). Not yet checked numerically.
+  - **Decision pending with the user:** which threshold to use for stacking. My recommendation: max-TSS on the high-effort map (option 1) as the main threshold, because it is set on the same scale as the map it cuts, with the as-run threshold and P10 as sensitivity runs. Still no stacking until decided.
+  - Driver log shows "there is no package called 'xgboost'" at each start: a biomod2 load-time warning, harmless because only GLM and RF are used.
+
 ---
 
 ## 11. Immediate next actions
