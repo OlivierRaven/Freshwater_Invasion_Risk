@@ -749,6 +749,39 @@ occurrence count comfortably above the marginal-species threshold.
     - **Mitigating point for the meltdown test:** most of the under-predicted northern cells lie inside these species' *native* ranges, which are removed for the non-native stacks (Section 6c). Not yet checked numerically.
   - **Decision pending with the user:** which threshold to use for stacking. My recommendation: max-TSS on the high-effort map (option 1) as the main threshold, because it is set on the same scale as the map it cuts, with the as-run threshold and P10 as sensitivity runs. Still no stacking until decided.
   - Driver log shows "there is no package called 'xgboost'" at each start: a biomod2 load-time warning, harmless because only GLM and RF are used.
+  - **Literature check, 2026-12-21: how others handled the same problems** (user asked).
+    - **The level at which the bias covariate is fixed is arbitrary, and studies differ.** Warton et al. 2013 condition on "a common level". El-Gabbas & Dormann 2018 (*Ecography*; PMC5817152) set bias variables to zero. Baker et al. 2024 describe mean values in use. No paper found compares the choices. The level moves the whole map up or down, which is exactly our problem: 95th percentile → broad maps.
+    - **Baker, Maclean & Gaston 2024** (*Diversity and Distributions* 30:e13802; meta-analysis of 70 studies plus simulations): bias corrections give small and inconsistent gains; internal cross-validation is a poor guide to whether a correction helped. Methods built on a known bias driver (incl. covariate-at-fixed-value) gave the largest gains but were also the most inconsistent. Recommendation: present results with and without correction, test different implementation assumptions, and evaluate on independent data.
+    - **Threshold:** Liu, White & Newell 2013 (*J Biogeogr* 40:778) and Liu et al. 2016 (*Ecol Evol* 6:337): max SSS (= max-TSS) is the threshold least affected by using presence-background instead of presence-absence data. It must be computed on the same predictions it is applied to, which our as-run v3 threshold was not.
+    - **Stacking:** Calabrese et al. 2014 (*GEB* 23:99) show that thresholding each species and then summing almost always over-predicts richness; summing continuous probabilities avoids it. Scherrer et al. 2018 (*Methods Ecol Evol*) and D'Amen et al. 2015: the probability ranking rule (estimate richness per cell as the probability sum, then keep that many top-ranked species) keeps species identity, which the meltdown test needs. Caveat: our presence-background outputs are relative suitabilities, not calibrated probabilities, so a probability sum is not a true expected count (cf. the first stack's floor of ~25 species).
+    - **Implication proposed to the user:** choose between v2, v3 as-run and v3 map-threshold with an independent test: basin-level presence/absence from Tedesco et al. 2017 (fish) and WCVP TDWG-3 regions (plants), which do not share GBIF's sampling bias. Report the losing options as sensitivity runs (as Baker et al. recommend), and report both a thresholded and a probability-based stack. **User approved building and running this test, 2026-12-21** (`analysis.qmd` Section 5d, step `model_choice`).
+  - **Checklist test result, 2026-12-21** (`analysis.qmd` 5d, step `model_choice`, 2.5 min; `data/derived/model_choice_{species,summary,best_counts}.csv`).
+    - 294 species tested: 227 fish against 3,119 Tedesco basins and 67 plants against TDWG-3 regions. Regions need ≥5 domain cells. A region counts as predicted present if any of its domain cells is above the threshold. 235 species have at least one exotic region (median 4).
+    - Medians across species:
+
+      | Option | Prevalence | Sensitivity | Sens. exotic | Specificity | TSS | TSS fish | TSS plants | AUC (threshold-free) |
+      |---|---|---|---|---|---|---|---|---|
+      | v1 (FutureStreams) | 12.5% | 0.90 | 0.88 | 0.71 | 0.53 | 0.59 | 0.27 | 0.88 |
+      | v2 (DynQual) | 4.4% | 0.88 | 0.89 | 0.79 | **0.60** | 0.63 | **0.45** | 0.90 |
+      | v3 as run | 18.2% | 0.99 | 1.00 | 0.58 | 0.51 | 0.59 | 0.30 | 0.90 |
+      | v3, map max-TSS | 7.9% | 0.93 | 0.97 | 0.71 | **0.60** | 0.64 | 0.41 | 0.90 |
+      | v3, P10 | 6.3% | 0.91 | 0.95 | 0.75 | 0.59 | **0.64** | 0.43 | 0.90 |
+
+    - **Paired per species against v2:**
+      - Fish: v3 map max-TSS is slightly worse (median TSS −0.014, better for 93/227, Wilcoxon p = 0.015). v3 P10 ties (+0.003, 115/227, p = 0.94).
+      - Plants: both v3 options are worse (map −0.059, p = 1e-6; P10 −0.033, p = 2e-4).
+      - Threshold-free AUC: no difference (fish −0.002, p = 0.22; plants +0.001, p = 0.69).
+    - **Reading:**
+      - (a) The v3 as-run threshold and v1 are clearly worst: they over-predict (specificity 0.58 and 0.71). Drop them from the main analysis.
+      - (b) The effort covariate does not improve the maps at basin/region scale. v2 is as good for fish and better for plants, with the simplest assumptions (no arbitrary effort level).
+      - (c) v3 catches more of the known *exotic* regions (0.95-0.97 vs 0.89), i.e. v2 misses about 1 in 9 regions where a species is already recorded as introduced. That matters for the invaded/primed stacks.
+      - (d) The test is coarse: "any suitable cell in the basin" cannot see v2's within-basin northern under-prediction (pike 5% of 60-70°N cells), so it cannot settle the northern question. That under-prediction lies mostly in native ranges, which the invader stacks remove; still to be checked numerically.
+    - **Revised recommendation (replaces my earlier "v3 map max-TSS as main"):**
+      - v2 as the main fit.
+      - v3 P10 as the main sensitivity run: it ties v2 for fish and corrects for recording effort.
+      - Report how much of v2's northern under-prediction falls outside native ranges.
+      - Pending the user's decision.
+  - **Third disk incident, found about 11:50 on 2026-12-21.** Disk_OR was attached (`disk4s1`) but unmounted again; no system-log entry for when. Nothing was writing at the time (the v3 run ended 01:22, my last reads were about 02:00). This time `diskutil mount disk4s1` worked at once, without a check or repair. Verified afterwards: GBIF 354 files, FutureStreams 36 + documentation, HydroATLAS rasterized 9, first-batch SDM folder complete, 344 v2 and 344 v3 predictions all full length, domain table 1,192,446 rows with none incomplete, effort 1,192,446 values. Three drop-outs in two months (2026-10-08, 2026-12-19, 2026-12-21) point to the cable, USB port or enclosure. **Worth checking the hardware and keeping a backup of `outputs/domain/` and the v2/v3 predictions.**
 
 ---
 

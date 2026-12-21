@@ -1938,6 +1938,173 @@ for (sp in species_to_run) {
 }
 ```
 
+### 5d. Choosing between the fits: test against independent checklists (2026-12-21)
+
+The three fits (5a FutureStreams, 5b DynQual, 5c DynQual + effort) and the threshold
+options for 5c give very different maps, and their own cross-validation scores cannot
+choose between them: the scores are computed on GBIF data with GBIF's sampling bias, and
+the effort predictor inflates them (Baker, Maclean & Gaston 2024, *Divers Distrib*
+30:e13802, who recommend evaluating sampling-bias corrections on independent data).
+This step tests every option against two checklists that do not come from GBIF:
+
+- fish: Tedesco et al. 2017 species lists per drainage basin (native and exotic,
+  "questionable" native records left out);
+- plants: WCVP native and introduced records per TDWG level-3 region (extinct and
+  doubtful records left out).
+
+A species counts as present in a basin or region if the checklist lists it (native or
+exotic) and absent otherwise. A model predicts it present if at least one domain cell in
+the basin or region is above the threshold. Only basins and regions with at least
+`min_cells` domain cells are used. Per species and option:
+
+- sensitivity, split into native and exotic basins/regions (the exotic part is the one
+  that matters for the invader stacks);
+- specificity on the basins/regions where the checklist does not list the species: the
+  most independent part of the test, because absences are not where the models were trained;
+- TSS = sensitivity + specificity − 1;
+- the same restricted to basins/regions whose domain cells lie mostly north of 55°N;
+- per fit, a threshold-free AUC on the highest suitability in each basin/region.
+
+Caveat: present basins partly overlap the GBIF records the models were fitted on, so
+sensitivity is not fully independent. Specificity and the northern subset are.
+
+Options: `v1` (5a, max-TSS from `sdm_thresholds.csv`), `v2` (5b), `v3_asrun` (5c as
+run), `v3_map` (5c, max-TSS of presence cells against the 10,000 fitting background
+cells, both read off the high-effort map), `v3_p10` (5c, 10% of presence cells below the
+threshold on the map). The `v3_map` and `v3_p10` thresholds are written out for later steps.
+
+```{r}
+#| label: step-model-choice
+step_model_choice <- quote({
+  suppressPackageStartupMessages({ library(tidyverse); library(terra); library(sf) })
+  nr_dir <- file.path(data_root, "native_ranges")
+  inp <- load_sdm_v3_inputs()
+  dom <- inp$dom
+  template <- rast(file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif"))[[1]]
+
+  # ---- checklists ----
+  matches <- read_csv("data/derived/native_range_match.csv", show_col_types = FALSE) |>
+    filter(!is.na(matched_as), species_requested %in% sdm_v2_species, species_requested != "Nymphaea marliacea")
+  ted <- read_delim(file.path(nr_dir, "tedesco2017", "extracted", "Occurrence_Table.csv"), delim = ";",
+                    col_types = cols(.default = "c"), locale = locale(encoding = "latin1")) |>
+    transmute(region = `1.Basin.Name`, status = `3.Native.Exotic.Status`,
+              name = gsub(".", " ", `6.Fishbase.Valid.Species.Name`, fixed = TRUE),
+              ok = `7.Occurrence.Status` == "valid") |>
+    filter(ok)
+  wdist <- data.table::fread(file.path(nr_dir, "wcvp", "extracted", "wcvp_distribution.csv"), sep = "|", quote = "") |>
+    as_tibble() |> filter(extinct == 0, location_doubtful == 0) |>
+    transmute(region = area_code_l3, status = if_else(introduced == 1, "exotic", "native"),
+              name = as.character(plant_name_id))
+
+  # region id per domain cell, and per region the domain cells and their mostly-north flag
+  region_index <- function(shp, field) {
+    v <- vect(st_read(shp, quiet = TRUE))
+    v$rid <- seq_len(nrow(v))
+    id <- values(rasterize(v, template, field = "rid"), mat = FALSE)[dom$cell]
+    keep <- !is.na(id)
+    idx <- split(which(keep), id[keep])
+    idx <- idx[lengths(idx) >= min_cells]
+    list(idx = idx, name = as.data.frame(v)[[field]][as.integer(names(idx))],
+         north = vapply(idx, function(i) median(dom$y[i]) > north_lat, TRUE))
+  }
+  regions <- list(
+    Fish = region_index(file.path(nr_dir, "tedesco2017", "extracted", "Basin042017_3119.shp"), "BasinName"),
+    Plant = region_index(file.path(nr_dir, "tdwg_level3", "level3.shp"), "LEVEL3_COD"))
+  checklists <- list(Fish = ted, Plant = wdist)
+
+  # ---- thresholds ----
+  thr_v1 <- read_csv("data/derived/sdm_thresholds.csv", show_col_types = FALSE) |>
+    dplyr::select(species = species_requested, threshold)
+  thr_v2 <- read_csv(sdm_v2_paths$thresholds, show_col_types = FALSE)
+  thr_v3 <- read_csv(sdm_v3_paths$thresholds, show_col_types = FALSE)
+  set.seed(sdm_v3_settings$seed)                       # the same random background as fit_one_sdm_v3()
+  bg_rows <- sample.int(nrow(dom), sdm_v3_settings$n_bg_random)
+
+  auc <- function(s_pres, s_abs) {                     # Mann-Whitney AUC
+    if (!length(s_pres) || !length(s_abs)) return(NA_real_)
+    r <- rank(c(s_pres, s_abs))
+    (sum(r[seq_along(s_pres)]) - length(s_pres) * (length(s_pres) + 1) / 2) / (length(s_pres) * length(s_abs))
+  }
+  score <- function(pred_present, obs, north) {
+    pres <- obs != "absent"
+    tibble(sens = mean(pred_present[pres]), sens_native = mean(pred_present[obs == "native"]),
+           sens_exotic = mean(pred_present[obs == "exotic"]), spec = mean(!pred_present[!pres]),
+           sens_north = mean(pred_present[pres & north]), spec_north = mean(!pred_present[!pres & north])) |>
+      mutate(tss = sens + spec - 1, tss_north = sens_north + spec_north - 1)
+  }
+
+  new_thr <- list(); out <- list()
+  for (k in seq_len(nrow(matches))) {
+    sp <- matches$species_requested[k]
+    grp <- if (matches$taxon_group[k] == "Fish") "Fish" else "Plant"
+    rg <- regions[[grp]]
+    cl <- checklists[[grp]] |> filter(name == matches$matched_as[k])
+    obs <- case_when(rg$name %in% cl$region[cl$status == "native"] ~ "native",
+                     rg$name %in% cl$region[cl$status == "exotic"] ~ "exotic",
+                     TRUE ~ "absent")
+    if (!any(obs != "absent")) next
+
+    clean <- gsub("[^A-Za-z0-9]+", "_", sp)
+    p1 <- values(rast(file.path(data_root, "outputs", "sdm_all", paste0(gsub("[ -]+", "_", sp), "_suitability_current.tif"))),
+                 mat = FALSE)[dom$cell]
+    p1[is.na(p1)] <- 0
+    p2 <- readRDS(file.path(sdm_v2_dir, paste0(clean, "_pred_current.rds")))
+    p3 <- readRDS(file.path(sdm_v3_dir, paste0(clean, "_pred_current.rds")))
+
+    pres_rows <- unique(inp$occ$row[inp$occ$species_requested == sp])
+    t_map <- max_tss(p3[pres_rows], p3[bg_rows])
+    t_p10 <- unname(quantile(p3[pres_rows], 0.10, type = 1))
+    new_thr[[sp]] <- tibble(species = sp, threshold_map = t_map[["threshold"]], tss_map = t_map[["tss"]],
+                            prevalence_map = mean(p3 >= t_map[["threshold"]]),
+                            threshold_p10 = t_p10, prevalence_p10 = mean(p3 >= t_p10))
+
+    options <- list(
+      v1 = list(p = p1, t = thr_v1$threshold[thr_v1$species == sp]),
+      v2 = list(p = p2, t = thr_v2$threshold[thr_v2$species == sp]),
+      v3_asrun = list(p = p3, t = thr_v3$threshold[thr_v3$species == sp]),
+      v3_map = list(p = p3, t = t_map[["threshold"]]),
+      v3_p10 = list(p = p3, t = t_p10))
+    for (o in names(options)) {
+      p <- options[[o]]$p
+      reg_max <- vapply(rg$idx, function(i) max(p[i]), 0)
+      out[[length(out) + 1]] <- score(reg_max >= options[[o]]$t, obs, rg$north) |>
+        mutate(species = sp, group = grp, option = o, prevalence = mean(p >= options[[o]]$t),
+               auc_fit = auc(reg_max[obs != "absent"], reg_max[obs == "absent"]),
+               n_present = sum(obs != "absent"), n_exotic = sum(obs == "exotic"), n_absent = sum(obs == "absent"),
+               n_present_north = sum(obs != "absent" & rg$north), .before = 1)
+    }
+  }
+  per_species <- bind_rows(out)
+  write_csv(per_species, "data/derived/model_choice_species.csv")
+  write_csv(bind_rows(new_thr), "data/derived/sdm_v3_thresholds_map.csv")
+
+  summ <- bind_rows(per_species |> mutate(group = "All"), per_species) |>
+    mutate(option = factor(option, names(options))) |>
+    group_by(group, option) |>
+    summarise(species = n(), prevalence = median(prevalence),
+              across(c(sens, sens_native, sens_exotic, spec, tss, sens_north, spec_north, tss_north, auc_fit),
+                     ~ median(.x, na.rm = TRUE)), .groups = "drop")
+  best <- per_species |> group_by(group, species) |> slice_max(tss, n = 1, with_ties = FALSE) |> ungroup() |>
+    count(group, option, name = "best_tss_species")
+  write_csv(summ, "data/derived/model_choice_summary.csv")
+  write_csv(best, "data/derived/model_choice_best_counts.csv")
+  print(summ |> mutate(across(where(is.double), ~ round(.x, 3))), n = Inf, width = Inf)
+  print(best)
+})
+run_if_needed("model_choice", step_model_choice,
+  inputs = c("data/derived/native_range_match.csv", "data/derived/sdm_thresholds.csv",
+             "data/derived/sdm_v2_thresholds.csv", "data/derived/sdm_v3_thresholds.csv",
+             "data/derived/domain_effort_summary.csv"),
+  outputs = c("data/derived/model_choice_species.csv", "data/derived/model_choice_summary.csv",
+              "data/derived/model_choice_best_counts.csv", "data/derived/sdm_v3_thresholds_map.csv"),
+  params = list(min_cells = 5, north_lat = 55))
+```
+
+```{r}
+#| label: show-model-choice
+knitr::kable(read_csv("data/derived/model_choice_summary.csv", show_col_types = FALSE), digits = 3)
+```
+
 ## 6. Compounding-risk metric
 
 ### 6a. First stacks, FutureStreams models (2026-12-16)
