@@ -3454,6 +3454,97 @@ run_if_needed("corridors", step_corridors,
               "outputs/figures/figS_corridors_europe.png"))
 ```
 
+#### Barrier, transfer and canal data (downloaded 2026-12-22)
+
+About half the hand-coded corridors have no checked source, so global datasets were looked
+for. Downloaded to `barriers/`, `water_transfers/` and `osm_canals/` on the data drive:
+
+| Data | What | Source | Licence |
+|---|---|---|---|
+| Global Dam Watch v1.0 | 41,145 barriers (incl. 1,152 locks) and 35,295 reservoirs, on the HydroSHEDS network | Lehner et al. 2024, *Sci Data*, doi 10.1038/s41597-024-03752-9; figshare 25988293 | CC-BY 4.0 |
+| Global River Obstruction Database v1.1 | 30,549 obstructions: dams, low-head dams, locks, partial dams | Yang et al. 2022, *Water Resour Res*, doi 10.1029/2021WR030386; Zenodo 5793918; only rivers in the Landsat river-width map (GRWL), so wide rivers only | CC-BY 4.0 |
+| Free-flowing rivers v1.0 | connectivity status index per HydroRIVERS reach (8.48M reaches) | Grill et al. 2019, *Nature*, doi 10.1038/s41586-019-1111-9; figshare 7688801 | CC-BY 4.0 |
+| Global Major Water Transfer Projects v1.0.1 | 435 projects: intake points, routes, influence regions, construction time, structure (canal, pipeline, tunnel) | Cao, Yuan & Zhang 2026, *Sci Data*, doi 10.1038/s41597-026-08390-x; Zenodo 22638668 | CC-BY 4.0 |
+| OpenStreetMap canals, waterfalls, rapids, weirs, dams, lock gates | `waterway=canal` and related OSM features, with their navigation tags (CEMT, usage, boat, motorboat, ship, lock) | Overture Maps release 2026-11-18.0, base theme, type `water` (OSM data) | ODbL |
+
+No global curated navigation-canal dataset exists, so OpenStreetMap is used. Overture
+republishes the OSM water features as 32 GeoParquet files (29 GB for the water type), which is
+less than the 91 GB of continental OSM extracts from Geofabrik and needs no OSM tools. The files
+are downloaded whole and filtered locally (a remote query was much slower over this connection).
+Result: 878,877 OSM canal features, of which only 12,272 carry a CEMT navigation class and
+26,739 a boat/motorboat/ship tag, and 89,904 OSM waterfalls (Overture's water type holds no
+dams, weirs or lock gates; GDW and GROD cover those). HydroFALLS (HydroSHEDS waterfalls)
+is announced but not yet released, so OSM waterfalls stand in for it.
+
+The step downloads each file only if it is missing and checks the published md5. The OSM
+export uses the DuckDB command-line tool (`brew install duckdb`).
+
+```{r}
+#| label: step-barrier-downloads
+step_barrier_downloads <- quote({
+  get <- function(dir, file, url, md5 = NA) {
+    d <- file.path(data_root, dir); dir.create(d, recursive = TRUE, showWarnings = FALSE)
+    f <- file.path(d, file)
+    if (!file.exists(f)) download.file(url, f, mode = "wb", quiet = TRUE,
+                                       headers = c("User-Agent" = "research-client"))
+    if (!is.na(md5)) stopifnot(unname(tools::md5sum(f)) == md5)
+    f
+  }
+  z <- get("barriers/gdw", "GDW_v1_0_shp.zip", "https://ndownloader.figshare.com/files/47913754",
+           "5064cf2315ef6159d9133b03596e761a")
+  get("barriers/gdw", "GDW_TechDoc_v1_0.pdf", "https://ndownloader.figshare.com/files/47913739",
+      "5b2fc93c384f674414fa711b657bef5e")
+  unzip(z, exdir = file.path(data_root, "barriers/gdw/GDW_v1_0_shp"))
+  get("barriers/grod", "GROD_v1.1.csv", "https://zenodo.org/api/records/5793918/files/GROD_v1.1.csv/content")
+  z <- get("barriers/free_flowing_rivers", "FFR_geodatabase.zip", "https://ndownloader.figshare.com/files/15090536",
+           "2df6c603904f61f5dc482d3f9873900f")
+  get("barriers/free_flowing_rivers", "FFR_technical_documentation_v1_0.pdf",
+      "https://ndownloader.figshare.com/files/15090524", "8449a2c159174484562cc6800ad4d9b2")
+  unzip(z, exdir = file.path(data_root, "barriers/free_flowing_rivers/FFR_v1_0"))
+  z <- get("water_transfers", "MWTP_v1.0.zip",
+           "https://zenodo.org/api/records/22638668/files/Global%20Major%20Water%20Transfer%20Projects%20Dataset%20v1.0.zip/content",
+           "2014156393a4cbcba96dc70e6dd7c6a0")
+  unzip(z, exdir = file.path(data_root, "water_transfers/MWTP_v1.0"))
+
+  # OSM canals and water barriers from Overture. Querying the bucket remotely was too slow
+  # (geometry of most row groups has to be read anyway), so the 32 water files (29 GB) are
+  # downloaded whole, filtered locally, and can then be deleted.
+  od <- file.path(data_root, "osm_canals", paste0("overture_", overture_release))
+  raw <- file.path(od, "water_raw"); dir.create(raw, recursive = TRUE, showWarnings = FALSE)
+  bucket <- "https://overturemaps-us-west-2.s3.amazonaws.com/"
+  lst <- paste(readLines(paste0(bucket, "?list-type=2&prefix=release/", overture_release,
+                                "/theme=base/type=water/"), warn = FALSE), collapse = "")
+  keys <- regmatches(lst, gregexpr("(?<=<Key>)[^<]+", lst, perl = TRUE))[[1]]
+  sizes <- as.numeric(regmatches(lst, gregexpr("(?<=<Size>)[0-9]+", lst, perl = TRUE))[[1]])
+  for (i in seq_along(keys)) {
+    f <- file.path(raw, basename(keys[i]))
+    if (!file.exists(f) || file.size(f) != sizes[i])
+      system2("curl", c("-sS", "-A", "research-client", "-C", "-", "-o", shQuote(f), shQuote(paste0(bucket, keys[i]))))
+    stopifnot(file.size(f) == sizes[i])
+  }
+  src <- sprintf("read_parquet('%s/part-*.parquet')", raw)  # not the macOS ._ shadow files
+  sql <- c("INSTALL spatial; LOAD spatial;",
+    sprintf("COPY (SELECT id, class, names.primary AS name, source_tags['CEMT'] AS cemt, source_tags['usage'] AS usage,
+       source_tags['boat'] AS boat, source_tags['motorboat'] AS motorboat, source_tags['ship'] AS ship,
+       source_tags['lock'] AS lock, source_tags['tunnel'] AS tunnel, source_tags['intermittent'] AS intermittent,
+       source_tags['width'] AS width, wikidata, is_intermittent, is_salt, sources[1].record_id AS osm_record, bbox, geometry
+       FROM %s WHERE class = 'canal') TO '%s' (FORMAT parquet, COMPRESSION zstd);",
+       src, file.path(od, "overture_water_canal.parquet")),
+    sprintf("COPY (SELECT id, class, names.primary AS name, source_tags['height'] AS height, wikidata,
+       sources[1].record_id AS osm_record, bbox, geometry FROM %s
+       WHERE class IN ('waterfall','rapids','dam','weir','lock_gate')) TO '%s' (FORMAT parquet, COMPRESSION zstd);",
+       src, file.path(od, "overture_water_falls_barriers.parquet")))
+  sql_file <- tempfile(fileext = ".sql"); writeLines(sql, sql_file)
+  stopifnot(system2("duckdb", c("-no-agent", "-f", sql_file)) == 0)
+})
+run_if_needed("barrier_downloads", step_barrier_downloads,
+  params = list(overture_release = "2026-11-18.0"),
+  outputs = c(file.path(data_root, "barriers/gdw/GDW_v1_0_shp/GDW_v1_0_shp/GDW_barriers_v1_0.shp"),
+              file.path(data_root, "barriers/grod/GROD_v1.1.csv"),
+              file.path(data_root, "water_transfers/MWTP_v1.0.zip"),
+              file.path(data_root, "osm_canals/overture_2026-11-18.0/overture_water_canal.parquet")))
+```
+
 ### 6h. Literature-based native regions for invertebrates without IUCN ranges (2026-12-21)
 
 52 of the 114 invertebrates in the stacks have no IUCN range (all amphipods, isopods,
