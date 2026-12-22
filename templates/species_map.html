@@ -38,6 +38,11 @@
 </div>
 <script>
 /*DATA*/
+if (typeof DATA === "undefined") {
+  document.body.innerHTML = "<p style='padding:2em;font-size:15px'>This is the page template without data. " +
+    "Open <b>outputs/interactive/species_map.html</b> instead (built by step <code>species_map</code> in analysis.qmd).</p>";
+  throw new Error("template without data");
+}
 const GROUP_COL = DATA.group_colours;
 const STATUS = DATA.status_levels;          // flag 2.. = STATUS[flag - 2]
 const STATUS_COL = DATA.status_colours;
