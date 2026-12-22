@@ -1040,6 +1040,10 @@ occurrence count comfortably above the marginal-species threshold.
     - The page shows the species' whole river systems (light, merged, simplified 0.02°) and the sub-catchments with records (darker, simplified 0.01°).
     - Colour: by group, or for the 52 status species by the status of most records there. Popups give the record count and the number of other river systems joined by corridors.
   - Page now 28 MB (was 12.5 MB). Checked in headless Chrome: *Wolffia arrhiza* (world and England close-up) and *D. villosus* render correctly.
+- **Species map controls, 2026-12-22** (user: panel should be able to shrink or go away; choose what is shown; country names were doubled when zoomed in). Template only (`templates/species_map.html`):
+  - Panel header has a minimise (−/+) and a close (×) button; a "☰ Panel" button brings it back. The state is remembered in the browser (localStorage); on narrow screens it starts minimised.
+  - "Show on map" checkboxes in the panel, kept in step with the layer control: records, river systems, sub-catchments (now two separate layers), navigation canals, other canals, transfers, hand-coded links, dams, waterways. Quick buttons: records only / records + catchments / corridors only / everything. Drawing order is kept as catchments → corridors → records whatever is switched on.
+  - Doubled country names: the Esri Light Gray Base has its own labels on top of the labels of the Esri Hydro Reference overlay. The grey background is now Esri's label-free terrain base shown in grey (CSS filter). CARTO's no-label tiles were tried and rejected: they need an API key when the page is opened as a local file.
 
 ---
 

@@ -23,18 +23,42 @@
   .legend-row i.ring { background: transparent !important; border: 2px solid; width: 8px; height: 8px; }
   .note { color: #555; font-size: 11.5px; margin-top: 8px; }
   .leaflet-popup-content { font-size: 12.5px; line-height: 1.4; }
+  .greytiles { filter: grayscale(1) brightness(1.12) contrast(0.75); }
+  #panel.min { width: auto; padding: 6px 8px; }
+  #panel.min #pbody { display: none; }
+  #panel.min h1 { margin: 0; }
+  #phead { display: flex; align-items: center; gap: 4px; }
+  #phead h1 { flex: 1; }
+  #phead button { margin: 0; padding: 0 6px; font-size: 15px; line-height: 20px; border: 1px solid #ccc; border-radius: 4px; background: #fff; }
+  #phead button:hover, #reopen:hover { background: #eee; }
+  #reopen { position: absolute; top: 10px; left: 54px; z-index: 1000; display: none; padding: 5px 10px; font-size: 13px; cursor: pointer;
+            background: #fff; border: none; border-radius: 6px; box-shadow: 0 1px 6px rgba(0,0,0,0.3); }
+  #layers { margin-top: 8px; border-top: 1px solid #ddd; padding-top: 6px; }
+  #layers label { display: flex; align-items: center; margin: 2px 0; cursor: pointer; }
+  #layers label input { width: auto; margin: 0 6px 0 0; }
+  #layers .sub { margin-left: 18px; }
+  #layers .hd { font-weight: 600; margin-top: 4px; }
+  #layers .quick button { margin: 4px 4px 0 0; }
 </style>
 </head>
 <body>
 <div id="map"></div>
+<button id="reopen" title="Show the side panel">&#9776; Panel</button>
 <div id="panel">
-  <h1>Freshwater invader records</h1>
+  <div id="phead">
+    <h1>Freshwater invader records</h1>
+    <button id="pmin" title="Make small">&minus;</button>
+    <button id="pclose" title="Hide the panel">&times;</button>
+  </div>
+  <div id="pbody">
   <select id="group"><option value="">All groups</option></select>
   <input id="search" list="splist" placeholder="Type a species name…" autocomplete="off">
   <datalist id="splist"></datalist>
   <button id="overview">Overview: all species</button>
+  <div id="layers"></div>
   <div id="info"></div>
   <div class="note" id="note"></div>
+  </div>
 </div>
 <script>
 /*DATA*/
@@ -51,8 +75,11 @@ const fmt = n => n.toLocaleString("en-US");
 const map = L.map("map", { preferCanvas: true, minZoom: 2, worldCopyJump: true }).setView([30, 10], 2);
 const terrain = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}",
   { maxNativeZoom: 9, maxZoom: 18, attribution: "Background: Esri" });
-const grey = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-  { maxNativeZoom: 16, maxZoom: 18, attribution: "Background: Esri" }).addTo(map);
+// light grey background without place names: the waterways overlay already draws names, and a labelled
+// background (Esri Light Gray Base) printed every country name twice. Esri's terrain base has no labels;
+// it is shown in grey here (CSS filter). CARTO's no-label tiles need an API key from a local file.
+const grey = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}",
+  { maxNativeZoom: 9, maxZoom: 18, className: "greytiles", attribution: "Background: Esri" }).addTo(map);
 const imagery = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
   { maxZoom: 18, attribution: "Imagery: Esri" });
 const water = L.tileLayer("https://tiles.arcgis.com/tiles/P3ePLMYs2RVChkJx/arcgis/rest/services/Esri_Hydro_Reference_Overlay/MapServer/tile/{z}/{y}/{x}",
@@ -99,17 +126,77 @@ DATA.grid.forEach(r => {   // [lon, lat, species, records]
 });
 
 // ---- species records and the river systems / sub-catchments they fall in ----
-const basinLayer = L.layerGroup().addTo(map);
+const sysLayer = L.layerGroup().addTo(map);
+const subLayer = L.layerGroup().addTo(map);
 const recLayer = L.layerGroup().addTo(map);
 const subCache = {}, sysCache = {};
 L.control.layers(
   { "Light grey": grey, "Terrain": terrain, "Satellite": imagery },
   { "Waterways (Esri)": water, "Records / overview": recLayer,
-    "River systems and sub-catchments with records": basinLayer, "Corridors: OSM navigation canals": corrOSM,
+    "River systems with records": sysLayer, "Sub-catchments with records": subLayer, "Corridors: OSM navigation canals": corrOSM,
     "Corridors: OSM other canals (irrigation, drainage, untagged)": corrOther,
     "Corridors: water transfers": corrTr, "Corridors: hand-coded (schematic)": corrHand, "Dams and locks (GDW)": dams },
   { collapsed: true }).addTo(map);
 L.control.scale({ imperial: false }).addTo(map);
+
+// ---- what to show: checkboxes in the panel, kept in step with the layer control ----
+// (all vector layers share one canvas, so drawing order = order added; restack() keeps
+//  catchments at the bottom, then corridors, then records on top)
+function front(lg) { lg.eachLayer(l => l.bringToFront ? l.bringToFront() : (l.eachLayer && front(l))); }
+function restack() { [sysLayer, subLayer, corrOther, corrOSM, corrTr, corrHand, dams, recLayer].forEach(lg => { if (map.hasLayer(lg)) front(lg); }); }
+const LAYERS = [
+  ["hd", "Species"],
+  [recLayer, "Records (overview: species per 1° cell)"],
+  [sysLayer, "River systems with records"],
+  [subLayer, "Sub-catchments with records"],
+  ["hd", "Corridors"],
+  [corrOSM, "Navigation canals (OSM)"],
+  [corrOther, "Other canals (irrigation, drainage, untagged)"],
+  [corrTr, "Water transfers"],
+  [corrHand, "Hand-coded links (schematic)"],
+  ["hd", "Other"],
+  [dams, "Dams and locks (Global Dam Watch)"],
+  [water, "Waterways (Esri background)"]
+];
+const layersDiv = document.getElementById("layers");
+layersDiv.innerHTML = "<b>Show on map</b>";
+const boxes = [];
+LAYERS.forEach(([lg, txt]) => {
+  if (lg === "hd") { const d = document.createElement("div"); d.className = "hd"; d.textContent = txt; layersDiv.appendChild(d); return; }
+  const lab = document.createElement("label"); lab.className = "sub";
+  const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = map.hasLayer(lg);
+  cb.onchange = () => { if (cb.checked) map.addLayer(lg); else map.removeLayer(lg); };
+  lab.appendChild(cb); lab.appendChild(document.createTextNode(txt)); layersDiv.appendChild(lab);
+  boxes.push([lg, cb]);
+});
+const quick = document.createElement("div"); quick.className = "quick";
+const corrAll = [corrOSM, corrOther, corrTr, corrHand];
+[["Records only", [recLayer]], ["Records + catchments", [recLayer, sysLayer, subLayer]],
+ ["Corridors only", [corrOSM, corrTr]], ["Everything", [recLayer, sysLayer, subLayer, corrOSM, corrOther, corrTr, corrHand]]].forEach(([t, on]) => {
+  const b = document.createElement("button"); b.textContent = t;
+  b.onclick = () => [recLayer, sysLayer, subLayer, ...corrAll].forEach(lg => on.includes(lg) ? map.addLayer(lg) : map.removeLayer(lg));
+  quick.appendChild(b);
+});
+layersDiv.appendChild(quick);
+function syncBoxes() { boxes.forEach(([lg, cb]) => cb.checked = map.hasLayer(lg)); }
+map.on("overlayadd overlayremove", () => { syncBoxes(); restack(); });   // toggled in the layer control
+boxes.forEach(([lg, cb]) => cb.addEventListener("change", restack));
+quick.addEventListener("click", () => { syncBoxes(); restack(); });
+
+// ---- panel: make small, hide, reopen (remembered between visits) ----
+const panel = document.getElementById("panel"), reopen = document.getElementById("reopen"), pmin = document.getElementById("pmin");
+function setPanel(state) {   // "open" | "min" | "hidden"
+  panel.style.display = state === "hidden" ? "none" : "";
+  reopen.style.display = state === "hidden" ? "block" : "none";
+  panel.classList.toggle("min", state === "min");
+  pmin.innerHTML = state === "min" ? "+" : "&minus;"; pmin.title = state === "min" ? "Make large" : "Make small";
+  try { localStorage.setItem("speciesMapPanel", state); } catch (e) {}
+}
+pmin.onclick = () => setPanel(panel.classList.contains("min") ? "open" : "min");
+document.getElementById("pclose").onclick = () => setPanel("hidden");
+reopen.onclick = () => setPanel("open");
+let saved = null; try { saved = localStorage.getItem("speciesMapPanel"); } catch (e) {}
+setPanel(saved || (window.innerWidth < 700 ? "min" : "open"));
 
 const byName = {};
 DATA.species.forEach(s => byName[s.n] = s);
@@ -133,7 +220,7 @@ const corridorLegend = "<div style='margin-top:6px'><b>Corridors</b> (canal netw
               [CC.transfer, "Water transfer route"], [CC.hand, "Hand-coded link, schematic (off by default)"]], "ln");
 
 function showOverview() {
-  recLayer.clearLayers(); basinLayer.clearLayers(); recLayer.addLayer(gridLayer);
+  recLayer.clearLayers(); sysLayer.clearLayers(); subLayer.clearLayers(); recLayer.addLayer(gridLayer);
   search.value = ""; history.replaceState(null, "", location.pathname);
   info.innerHTML = `<b>Overview</b>: number of the ${DATA.species.length} study species recorded in each 1° cell ` +
     `(${fmt(DATA.n_records)} cleaned GBIF records). Pick a species above to see its records.` +
@@ -146,7 +233,7 @@ function statusText(s, c) { return s.st ? (c ? "Status (most records): " + STATU
 
 function showSpecies(name) {
   const s = byName[name]; if (!s) return;
-  recLayer.clearLayers(); basinLayer.clearLayers();
+  recLayer.clearLayers(); sysLayer.clearLayers(); subLayer.clearLayers();
   // whole river systems (light), then the sub-catchments with records (darker)
   const nSub = {};
   for (let i = 0; i < s.b.length; i += 3) { const sy = DATA.sub_sys[s.b[i]]; nSub[sy] = (nSub[sy] || 0) + 1; }
@@ -158,17 +245,15 @@ function showSpecies(name) {
       .bindPopup(`<i><b>${s.n}</b></i><br>River system (HydroBASINS MAIN_BAS ${DATA.sys_id[j]})<br>${fmt(n)} record${n > 1 ? "s" : ""} ` +
                  `in ${nSub[j] || 0} sub-catchment${nSub[j] === 1 ? "" : "s"}<br>` +
                  (k ? `Joined to ${k} other river system${k > 1 ? "s" : ""} by canals or transfers` : "Not joined to another river system by a corridor") +
-                 (s.st ? "<br>" + statusText(s, c) : "")).addTo(basinLayer);
+                 (s.st ? "<br>" + statusText(s, c) : "")).addTo(sysLayer);
   }
   for (let i = 0; i < s.b.length; i += 3) {
     const j = s.b[i], c = s.b[i + 1], n = s.b[i + 2], col = colourOf(s, c);
     const g = subCache[j] || (subCache[j] = decPoly(DATA.sub[j]));
     L.polygon(g, { color: col, weight: 0.5, opacity: 0.8, fillColor: col, fillOpacity: 0.42 })
       .bindPopup(`<i><b>${s.n}</b></i><br>Sub-catchment (HydroBASINS level 8, ${DATA.sub_id[j]})<br>${fmt(n)} record${n > 1 ? "s" : ""}` +
-                 (s.st ? "<br>" + statusText(s, c) : "")).addTo(basinLayer);
+                 (s.st ? "<br>" + statusText(s, c) : "")).addTo(subLayer);
   }
-  // keep the corridors drawn above the catchments (one canvas; later layers are drawn on top)
-  [corrOSM, corrOther, corrTr, corrHand].forEach(lg => { if (map.hasLayer(lg)) lg.eachLayer(l => l.bringToFront()); });
   const p = s.p, pts = [];
   let inDom = 0;
   for (let i = 0; i < p.length; i += 5) {
@@ -183,6 +268,7 @@ function showSpecies(name) {
                  `<br>${what}<br><a href="https://www.gbif.org/occurrence/search?taxon_key=${s.k}&geometry=POLYGON((${x-0.01} ${y-0.01},${x+0.01} ${y-0.01},${x+0.01} ${y+0.01},${x-0.01} ${y+0.01},${x-0.01} ${y-0.01}))" target="_blank">GBIF records near here</a>`)
       .addTo(recLayer);
   }
+  restack();
   if (pts.length) map.fitBounds(L.latLngBounds(pts).pad(0.1), { maxZoom: 7 });
   history.replaceState(null, "", "#" + encodeURIComponent(s.n));
   const leg = s.st
