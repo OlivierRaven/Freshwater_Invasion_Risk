@@ -1019,6 +1019,13 @@ occurrence count comfortably above the marginal-species threshold.
 
 - **Figures 1-3 rebuilt, 2026-12-22** (user asked whether they needed updating; `analysis.qmd` Section 11, step `data_figures`). The 2026-10-14 versions were made outside the notebook and showed the old set (353 "species" incl. 7 genera and 2 subspecies, no invertebrate extension; 556,051 records) and the 21 FutureStreams predictors. Now: **409 species in the stacks, 605,632 cleaned GBIF records, 520,680 (86%) in the river/lake domain**; per group: fish 227 species / 364,600 records, aquatic plants 68 / 86,073, crustaceans 45 / 66,770, gastropods 48 / 48,339, bivalves 21 / 39,850 (`data/derived/records_by_group.csv`). Fig. 2 now shows the 9 v2 predictors plus WT_max/WT_min over the domain.
 
+- **Interactive species map, 2026-12-22** (user: an HTML version of figure 1 like the river prawn map, searchable per species, with rivers and corridors; `analysis.qmd` Section 11, step `species_map`; page code `templates/species_map.html`; output `outputs/interactive/species_map.html`, 12.5 MB, gitignored and rebuilt by the step).
+  - **Feasible for all 409 species because it draws one species at a time:** all 605,632 records are in the page (516,224 locations rounded to ~100 m, with record count and latest year), but only the chosen species is drawn. Overview with no species chosen: number of study species recorded per 1° cell (7,211 cells, up to 170 species).
+  - Search by name (list filtered by group); URL `#Genus species` opens a species directly; popups link to the GBIF records near each point.
+  - Points coloured by the five status categories where they exist (so far the 52 literature-coded invertebrates), otherwise in/outside the river/lake domain. Will gain status for all species once the categories are built for fish, plants and the IUCN invertebrates.
+  - Layers: light grey (default) / terrain / satellite background; Esri Hydro Reference waterway overlay (all rivers, more detail when zoomed in); OSM navigation-canal divide crossings (hollow rings, on), other OSM canals (off by default: 3,700 points crowd the map), water transfers, hand-coded corridors; Global Dam Watch dams and locks (off).
+  - No IUCN data in the page (IUCN terms: no redistribution). Needs internet for the tiles and the Leaflet library. Checked in headless Chrome: no console errors; *D. villosus* and carp render correctly.
+
 ---
 
 ## 11. Immediate next actions

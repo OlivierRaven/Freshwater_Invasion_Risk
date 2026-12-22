@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Freshwater invader records, rivers and corridors</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13px; }
+  #map { position: absolute; inset: 0; }
+  #panel { position: absolute; top: 10px; left: 54px; z-index: 1000; width: 330px; max-height: calc(100% - 40px); overflow: auto;
+           background: rgba(255,255,255,0.96); border-radius: 6px; box-shadow: 0 1px 6px rgba(0,0,0,0.3); padding: 10px 12px; }
+  #panel h1 { font-size: 15px; margin: 0 0 6px; }
+  #panel input, #panel select { width: 100%; box-sizing: border-box; padding: 5px; margin: 3px 0; font-size: 13px; }
+  #panel button { margin-top: 4px; padding: 4px 8px; font-size: 12px; cursor: pointer; }
+  #info { margin-top: 8px; line-height: 1.45; }
+  #info .sp { font-style: italic; font-weight: 600; font-size: 14px; }
+  .legend-row { display: flex; align-items: center; margin: 2px 0; }
+  .legend-row i { width: 11px; height: 11px; border-radius: 50%; margin-right: 7px; flex: none; border: 1px solid rgba(0,0,0,0.25); }
+  .legend-row i.sq { border-radius: 2px; }
+  .legend-row i.ln { height: 3px; border-radius: 0; border: none; }
+  .legend-row i.ring { background: transparent !important; border: 2px solid; width: 8px; height: 8px; }
+  .note { color: #555; font-size: 11.5px; margin-top: 8px; }
+  .leaflet-popup-content { font-size: 12.5px; line-height: 1.4; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="panel">
+  <h1>Freshwater invader records</h1>
+  <select id="group"><option value="">All groups</option></select>
+  <input id="search" list="splist" placeholder="Type a species name…" autocomplete="off">
+  <datalist id="splist"></datalist>
+  <button id="overview">Overview: all species</button>
+  <div id="info"></div>
+  <div class="note" id="note"></div>
+</div>
+<script>
+/*DATA*/
+const GROUP_COL = DATA.group_colours;
+const STATUS = DATA.status_levels;          // flag 2.. = STATUS[flag - 2]
+const STATUS_COL = DATA.status_colours;
+const fmt = n => n.toLocaleString("en-US");
+
+const map = L.map("map", { preferCanvas: true, minZoom: 2, worldCopyJump: true }).setView([30, 10], 2);
+const terrain = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}",
+  { maxNativeZoom: 9, maxZoom: 18, attribution: "Background: Esri" });
+const grey = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+  { maxNativeZoom: 16, maxZoom: 18, attribution: "Background: Esri" }).addTo(map);
+const imagery = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  { maxZoom: 18, attribution: "Imagery: Esri" });
+const water = L.tileLayer("https://tiles.arcgis.com/tiles/P3ePLMYs2RVChkJx/arcgis/rest/services/Esri_Hydro_Reference_Overlay/MapServer/tile/{z}/{y}/{x}",
+  { maxNativeZoom: 10, maxZoom: 18, zIndex: 5, attribution: "Waterways: Esri Hydro Reference Overlay" }).addTo(map);
+
+// ---- corridors ----
+const corrOSM = L.layerGroup(), corrOther = L.layerGroup(), corrTr = L.layerGroup(), corrHand = L.layerGroup();
+const CC = DATA.corridor_colours;
+DATA.osm.forEach(r => {   // [x, y, nav, name, km_a, km_b]
+  L.circleMarker([r[1], r[0]], { radius: 3.5, weight: 1.5, color: r[2] ? CC.nav : CC.other, fillOpacity: 0 })
+    .bindPopup(`<b>${r[3] || "Unnamed canal"}</b><br>OSM ${r[2] ? "navigation" : "other"} canal crossing a river-system divide` +
+               `<br>Canal network: ${r[4]} km and ${r[5]} km in the two river systems`).addTo(r[2] ? corrOSM : corrOther);
+});
+DATA.transfers.forEach(r => {   // [x1, y1, x2, y2, name, structure, year]
+  L.polyline([[r[1], r[0]], [r[3], r[2]]], { color: CC.transfer, weight: 2, opacity: 0.85 })
+    .bindPopup(`<b>${r[4]}</b><br>Water transfer (Cao et al. 2026)<br>Structure: ${r[5] || "?"}<br>Opened: ${r[6] || "unknown"}`).addTo(corrTr);
+});
+DATA.hand.forEach(r => {   // [x1, y1, x2, y2, name, type, year, source]
+  L.polyline([[r[1], r[0]], [r[3], r[2]]], { color: r[6] < 1500 ? "#666" : CC.hand, weight: 3, opacity: 0.9 })
+    .bindPopup(`<b>${r[4]}</b><br>Hand-coded ${r[5]}<br>Opened: ${r[6]}${r[6] < 1500 ? " (before 1500, not used)" : ""}<br>Source: ${r[7]}`).addTo(corrHand);
+});
+const dams = L.layerGroup();
+DATA.dams.forEach(r => {   // [x, y, name, year, height, type]
+  L.circleMarker([r[1], r[0]], { radius: 2.5, weight: 0, fillColor: r[5] === "Lock" ? "#6a3d9a" : "#444", fillOpacity: 0.8 })
+    .bindPopup(`<b>${r[2] || "Unnamed"}</b><br>${r[5]} (Global Dam Watch)<br>Built: ${r[3] || "?"}<br>Height: ${r[4] ? r[4] + " m" : "?"}`).addTo(dams);
+});
+corrOSM.addTo(map); corrTr.addTo(map); corrHand.addTo(map);
+
+// ---- overview grid: number of study species recorded per 1-degree cell ----
+const gridLayer = L.layerGroup();
+const gmax = Math.max(...DATA.grid.map(r => r[2]));
+const ramp = ["#ffffcc","#c7e9b4","#7fcdbb","#41b6c4","#1d91c0","#225ea8","#0c2c84"];
+const gcol = n => ramp[Math.min(ramp.length - 1, Math.floor(Math.log(n) / Math.log(gmax + 1) * ramp.length))];
+DATA.grid.forEach(r => {   // [lon, lat, species, records]
+  L.rectangle([[r[1], r[0]], [r[1] + 1, r[0] + 1]], { weight: 0, fillColor: gcol(r[2]), fillOpacity: 0.75 })
+    .bindPopup(`${r[2]} species, ${fmt(r[3])} records in this 1° cell`).addTo(gridLayer);
+});
+
+// ---- species records ----
+const recLayer = L.layerGroup().addTo(map);
+L.control.layers(
+  { "Light grey": grey, "Terrain": terrain, "Satellite": imagery },
+  { "Waterways (Esri)": water, "Records / overview": recLayer, "Corridors: OSM navigation canals": corrOSM,
+    "Corridors: OSM other canals (irrigation, drainage, untagged)": corrOther,
+    "Corridors: water transfers": corrTr, "Corridors: hand-coded": corrHand, "Dams and locks (GDW)": dams },
+  { collapsed: true }).addTo(map);
+L.control.scale({ imperial: false }).addTo(map);
+
+const byName = {};
+DATA.species.forEach(s => byName[s.n] = s);
+const groupSel = document.getElementById("group"), search = document.getElementById("search"),
+      list = document.getElementById("splist"), info = document.getElementById("info"), note = document.getElementById("note");
+DATA.groups.forEach((g, i) => groupSel.add(new Option(g, i)));
+function fillList() {
+  const gi = groupSel.value;
+  list.innerHTML = "";
+  DATA.species.filter(s => gi === "" || s.g == gi).forEach(s => {
+    const o = document.createElement("option"); o.value = s.n; o.label = `${DATA.groups[s.g]}, ${fmt(s.r)} records`; list.appendChild(o);
+  });
+}
+groupSel.onchange = fillList; fillList();
+
+function legendRows(rows, cls = "") {
+  return rows.map(([c, t]) => `<div class="legend-row"><i class="${cls}" style="background:${c}"></i>${t}</div>`).join("");
+}
+const ringRows = rows => rows.map(([c, t]) => `<div class="legend-row"><i class="ring" style="border-color:${c}"></i>${t}</div>`).join("");
+const corridorLegend = "<div style='margin-top:6px'><b>Corridors</b></div>" + ringRows([
+  [CC.nav, "OSM navigation canal crossing a divide"], [CC.other, "OSM other canal crossing a divide (layer off by default)"]]) +
+  legendRows([[CC.transfer, "Water transfer (intake → end)"], [CC.hand, "Hand-coded corridor"]], "ln");
+
+function showOverview() {
+  recLayer.clearLayers(); recLayer.addLayer(gridLayer);
+  search.value = ""; history.replaceState(null, "", location.pathname);
+  info.innerHTML = `<b>Overview</b>: number of the ${DATA.species.length} study species recorded in each 1° cell ` +
+    `(${fmt(DATA.n_records)} cleaned GBIF records). Pick a species above to see its records.` +
+    "<div style='margin-top:6px'>" + legendRows([[ramp[0], "1 species"], [ramp[3], `about ${Math.round(Math.exp(Math.log(gmax + 1) * 3.5 / 7))} species`], [ramp[6], `up to ${gmax} species`]], "sq") + "</div>" +
+    corridorLegend;
+}
+
+function showSpecies(name) {
+  const s = byName[name]; if (!s) return;
+  recLayer.clearLayers();
+  const p = s.p, pts = [];
+  let inDom = 0;
+  for (let i = 0; i < p.length; i += 5) {
+    const x = p[i] / 1000, y = p[i + 1] / 1000, n = p[i + 2], yr = p[i + 3], f = p[i + 4];
+    let col, what;
+    if (f === 0) { col = "#9a9a9a"; what = "outside the river/lake domain (not used in the models)"; }
+    else if (f === 1) { col = GROUP_COL[s.g]; what = "in the river/lake domain"; inDom += n; }
+    else { col = STATUS_COL[f - 2]; what = "status: " + STATUS[f - 2]; inDom += n; }
+    pts.push([y, x]);
+    L.circleMarker([y, x], { radius: n > 9 ? 6 : n > 1 ? 4.5 : 3.5, weight: 0.6, color: "#fff", fillColor: col, fillOpacity: 0.9 })
+      .bindPopup(`<i><b>${s.n}</b></i><br>${n} record${n > 1 ? "s" : ""} here` + (yr ? `, latest ${yr}` : "") +
+                 `<br>${what}<br><a href="https://www.gbif.org/occurrence/search?taxon_key=${s.k}&geometry=POLYGON((${x-0.01} ${y-0.01},${x+0.01} ${y-0.01},${x+0.01} ${y+0.01},${x-0.01} ${y+0.01},${x-0.01} ${y-0.01}))" target="_blank">GBIF records near here</a>`)
+      .addTo(recLayer);
+  }
+  if (pts.length) map.fitBounds(L.latLngBounds(pts).pad(0.1), { maxZoom: 7 });
+  history.replaceState(null, "", "#" + encodeURIComponent(s.n));
+  const leg = s.st
+    ? legendRows(STATUS.map((t, i) => [STATUS_COL[i], t]).concat([["#9a9a9a", "outside the river/lake domain"]]))
+    : legendRows([[GROUP_COL[s.g], "in the river/lake domain"], ["#9a9a9a", "outside the domain (not used in models)"]]);
+  info.innerHTML = `<div class="sp">${s.n}</div>${DATA.groups[s.g]}<br>${fmt(s.r)} cleaned GBIF records at ${fmt(p.length / 5)} places; ` +
+    `${Math.round(100 * inDom / s.r)}% in the river/lake domain` +
+    (s.st ? "" : "<br><span style='color:#777'>Native/non-native status per place not built yet for this species.</span>") +
+    "<div style='margin-top:6px'>" + leg + "</div>" + corridorLegend;
+}
+
+search.addEventListener("change", () => showSpecies(search.value));
+search.addEventListener("keydown", e => { if (e.key === "Enter") showSpecies(search.value); });
+document.getElementById("overview").onclick = showOverview;
+note.innerHTML = DATA.note;
+const h = decodeURIComponent(location.hash.slice(1));
+if (byName[h]) { search.value = h; showSpecies(h); } else showOverview();
+</script>
+</body>
+</html>

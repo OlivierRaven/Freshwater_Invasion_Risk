@@ -4447,6 +4447,111 @@ show_figure("outputs/figures/fig2_predictor_correlation.png")
 show_figure("outputs/figures/fig3_records_by_group.png")
 ```
 
+### Interactive species map (2026-12-22)
+
+An HTML version of figure 1, in the style of the river prawn map: search for a species to see
+its records (one point per ~100 m location, with the number of records and the latest year),
+or look at the overview (number of study species recorded per 1° cell). Layers: light grey (default),
+terrain or satellite background; the Esri waterway overlay (all rivers, more detail when zoomed in);
+the corridors (OSM navigation-canal divide crossings; other OSM canals as a separate layer, off by
+default because they crowd the map; water transfers; hand-coded links); Global Dam Watch
+dams and locks (off by default). Points are coloured by the five status categories (Section 3c)
+where those exist (so far the 52 literature-coded invertebrates), otherwise by whether they lie
+in the river/lake domain. The page code is in `templates/species_map.html`; this step fills in
+the data. It needs an internet connection for the map tiles and the Leaflet library. No IUCN
+data go into the page (IUCN terms: no redistribution).
+
+```{r}
+#| label: step-species-map
+step_species_map <- quote({
+  suppressPackageStartupMessages({ library(tidyverse); library(terra) })
+  grp_lab <- c(Fish = "Fish", `Plant (strict freshwater habitat tag only)` = "Aquatic plants",
+               `Crayfish/crab (Malacostraca)` = "Crustaceans", Gastropod = "Gastropods", Bivalve = "Bivalves")
+  grp_col <- setNames(c("#4daf4a", "#ff7f00", "#377eb8", "#984ea3", "#e41a1c"), grp_lab)
+  keys <- bind_rows(read_csv("data/derived/bulk_353_species_target_list.csv", show_col_types = FALSE),
+                    read_csv("data/derived/invert_ext_species_target_list.csv", show_col_types = FALSE)) |>
+    distinct(species_requested, usageKey)
+  sp <- read_csv("data/derived/worms_habitat_check.csv", show_col_types = FALSE) |> filter(in_stacks) |>
+    transmute(species_requested, g = match(grp_lab[taxon_group], names(grp_col))) |>
+    left_join(keys, by = "species_requested")
+  occ <- bind_rows(
+    read_csv("data/derived/bulk_353_gbif_occurrences_clean.csv", show_col_types = FALSE,
+             col_select = c(species_requested, decimalLatitude, decimalLongitude, year)),
+    read_csv("data/derived/invert_ext_gbif_occurrences_clean.csv", show_col_types = FALSE,
+             col_select = c(species_requested, decimalLatitude, decimalLongitude, year))) |>
+    filter(species_requested %in% sp$species_requested)
+  template <- rast(file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif"))[[1]]
+  dom <- readRDS(file.path(data_root, "outputs", "domain", "domain_predictors.rds"))
+  occ$row <- match(cellFromXY(template, cbind(occ$decimalLongitude, occ$decimalLatitude)), dom$cell)
+  # flag: 0 outside the domain, 1 in the domain without status, 2-6 status category
+  st <- readRDS(file.path(data_root, "outputs", "domain", "invert_status_cells.rds"))
+  occ$flag <- ifelse(is.na(occ$row), 0L, 1L)
+  for (s in names(st$status)) {
+    i <- which(occ$species_requested == s & !is.na(occ$row))
+    occ$flag[i] <- 1L + as.integer(st$status[[s]][occ$row[i]])
+  }
+  loc <- occ |>
+    mutate(x = as.integer(round(decimalLongitude * 1000)), y = as.integer(round(decimalLatitude * 1000))) |>
+    group_by(species_requested, x, y) |>
+    summarise(n = n(), yr = suppressWarnings(max(year, na.rm = TRUE)), flag = max(flag), .groups = "drop") |>
+    mutate(yr = as.integer(replace(yr, !is.finite(yr), 0)))
+  species <- sp |> arrange(species_requested) |>
+    left_join(occ |> count(species_requested, name = "r"), by = "species_requested") |>
+    mutate(st = species_requested %in% names(st$status))
+  pts <- split(loc, loc$species_requested)
+  species_json <- lapply(seq_len(nrow(species)), \(i) {
+    d <- pts[[species$species_requested[i]]]
+    list(n = species$species_requested[i], g = species$g[i] - 1L, k = species$usageKey[i], r = species$r[i],
+         st = species$st[i], p = as.integer(t(as.matrix(d[, c("x", "y", "n", "yr", "flag")]))))
+  })
+  grid <- occ |> group_by(lon = floor(decimalLongitude), lat = floor(decimalLatitude)) |>
+    summarise(s = n_distinct(species_requested), r = n(), .groups = "drop")
+
+  # corridors
+  ce <- read_csv("data/derived/corridor_edges_all.csv", show_col_types = FALSE, guess_max = 1e5) |>
+    filter(!same_system)
+  osm <- ce |> filter(source == "OSM canal", !is.na(cross_x), is.na(opened) | opened >= 1500)
+  tr <- ce |> filter(source == "water transfer", is.na(opened) | opened >= 1500)
+  hand <- ce |> filter(source == "hand-coded") |>
+    left_join(read_csv("data/manual/corridors.csv", show_col_types = FALSE) |> distinct(corridor, .keep_all = TRUE) |>
+                dplyr::select(corridor, src = source), by = "corridor")
+  r3 <- \(v) round(v, 3)
+  osm_l <- pmap(list(r3(osm$cross_x), r3(osm$cross_y), as.integer(osm$type == "navigation canal"),
+                     coalesce(osm$corridor, ""), round(osm$km_a, 1), round(osm$km_b, 1)), list)
+  tr_l <- pmap(list(r3(tr$lon_a), r3(tr$lat_a), r3(tr$lon_b), r3(tr$lat_b), tr$corridor, coalesce(tr$structure, ""),
+                    coalesce(as.integer(tr$opened), 0L)), list)
+  hand_l <- pmap(list(r3(hand$lon_a), r3(hand$lat_a), r3(hand$lon_b), r3(hand$lat_b), hand$corridor, hand$type,
+                      as.integer(hand$opened), coalesce(hand$src, "")), list)
+  gdw <- foreign::read.dbf(file.path(data_root, "barriers/gdw/GDW_v1_0_shp/GDW_v1_0_shp/GDW_barriers_v1_0.dbf"), as.is = TRUE)
+  na99 <- \(v) ifelse(is.na(v) | v < 0, 0, v)
+  dams_l <- pmap(list(r3(gdw$LONG_DAM), r3(gdw$LAT_DAM), coalesce(gdw$DAM_NAME, ""), as.integer(na99(gdw$YEAR_DAM)),
+                      round(na99(gdw$DAM_HGT_M)), gdw$DAM_TYPE), list)
+
+  data <- list(
+    groups = names(grp_col), group_colours = unname(grp_col),
+    status_levels = st$levels, status_colours = c("#1b7837", "#e69f00", "#a6dba0", "#9970ab", "#d7301f"),
+    corridor_colours = list(nav = "#08306b", other = "#8c6d31", transfer = "#ec7014", hand = "#d7301f"),
+    n_records = nrow(occ), species = species_json,
+    grid = unname(as.list(as.data.frame(t(as.matrix(grid))))), osm = osm_l, transfers = tr_l, hand = hand_l, dams = dams_l,
+    note = paste0("Built ", Sys.Date(), " from analysis.qmd (step species_map). Records: GBIF (cleaned, Sections 3a-3b). ",
+                  "Canals: OpenStreetMap contributors (ODbL) via Overture Maps. Transfers: Cao, Yuan &amp; Zhang 2026, Sci Data. ",
+                  "Dams: Global Dam Watch v1.0 (Lehner et al. 2024). Status: literature-coded regions (Section 6h)."))
+  js <- paste0("const DATA = ", jsonlite::toJSON(data, auto_unbox = TRUE, digits = NA, null = "null"), ";")
+  html <- readLines("templates/species_map.html", warn = FALSE)
+  html[html == "/*DATA*/"] <- js
+  dir.create("outputs/interactive", showWarnings = FALSE)
+  writeLines(html, "outputs/interactive/species_map.html")
+  cat("Species:", nrow(species), "| locations:", nrow(loc), "| OSM crossings:", length(osm_l), "| transfers:", length(tr_l),
+      "| hand-coded:", length(hand_l), "| dams:", length(dams_l),
+      sprintf("| page: %.1f MB\n", file.size("outputs/interactive/species_map.html") / 1e6))
+})
+run_if_needed("species_map", step_species_map,
+  inputs = c("templates/species_map.html", "data/derived/worms_habitat_check.csv",
+             "data/derived/bulk_353_gbif_occurrences_clean.csv", "data/derived/invert_ext_gbif_occurrences_clean.csv",
+             "data/derived/corridor_edges_all.csv", file.path(data_root, "outputs", "domain", "invert_status_cells.rds")),
+  outputs = "outputs/interactive/species_map.html")
+```
+
 ### Result figures
 
 ```{r}
