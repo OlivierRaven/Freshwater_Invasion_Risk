@@ -3430,28 +3430,10 @@ step_corridors <- quote({
   print(edges |> dplyr::select(corridor, system_a, outlet_a, cells_a, system_b, outlet_b, cells_b,
                                snap_km_a, snap_km_b, same_system), n = Inf, width = Inf)
 
-  # map: river systems joined by a corridor, and the links
-  joined <- unique(c(edges$main_bas_a, edges$main_bas_b)[!rep(edges$same_system, 2)])
-  tiles <- function(rows) tibble(x = floor(dom$x[rows] * 2) / 2 + 0.25, y = floor(dom$y[rows] * 2) / 2 + 0.25) |> distinct()
-  bg <- tiles(seq_len(nrow(dom)))
-  sys <- tiles(which(rs$main_bas %in% joined))
-  draw <- function(xlim, ylim, file, w, h) {
-    g <- ggplot() + geom_tile(data = bg, aes(x, y), fill = "grey88") +
-      geom_tile(data = sys, aes(x, y), fill = "#9ecae1") +
-      geom_segment(data = edges, aes(lon_a, lat_a, xend = lon_b, yend = lat_b, colour = opened < 1500), linewidth = 0.8) +
-      geom_point(data = edges, aes(lon_a, lat_a), size = 0.8) + geom_point(data = edges, aes(lon_b, lat_b), size = 0.8) +
-      scale_colour_manual(values = c(`FALSE` = "#d7301f", `TRUE` = "grey40"), labels = c("1500 or later", "before 1500"), name = "Opened") +
-      coord_quickmap(xlim = xlim, ylim = ylim, expand = FALSE) + theme_void(base_size = 10) +
-      theme(legend.position = "bottom")
-    ggsave(file, g, width = w, height = h, dpi = 130, bg = "white")
-  }
-  draw(c(-180, 180), c(-56, 80), "outputs/figures/figS_corridors_world.png", 14, 7)
-  draw(c(-11, 50), c(40, 66), "outputs/figures/figS_corridors_europe.png", 10, 7)
 })
 run_if_needed("corridors", step_corridors,
   inputs = c("data/manual/corridors.csv", file.path(data_root, "outputs", "domain", "river_system_outlets.rds")),
-  outputs = c("data/derived/corridor_edges.csv", "outputs/figures/figS_corridors_world.png",
-              "outputs/figures/figS_corridors_europe.png"))
+  outputs = "data/derived/corridor_edges.csv")  # maps: step corridor_graph
 ```
 
 #### Barrier, transfer and canal data (downloaded 2026-12-22)
@@ -3545,6 +3527,252 @@ run_if_needed("barrier_downloads", step_barrier_downloads,
               file.path(data_root, "osm_canals/overture_2026-11-18.0/overture_water_canal.parquet")))
 ```
 
+#### Automatic corridor links from OSM canals and water transfers (2026-12-22)
+
+The hand-coded corridor list covers the well-known links only, and half of it has no checked
+source. Here links are found automatically, and the hand list becomes the test of the method.
+
+**Canals.** Every OSM canal (line or canal water area) is split into its segments, and each
+vertex is placed in its HydroBASINS level-8 sub-catchment polygon, so it gets the river system
+(`MAIN_BAS`) of the 500 m polygons, not of the 10 km grid. Canal pieces that share a node (an end
+of one piece on any vertex of another) are joined into canal networks. A canal network links
+two river systems when at least `canal_min_km` of it lies in each. The length rule stops a canal
+that only grazes a divide, or a polygon edge, from making a link. A network that touches several
+systems links all of them to each other. A link counts as a **navigation** link when its
+navigation-tagged canal (CEMT class, `usage=transportation`, or boat/motorboat/ship access) is
+at least `canal_min_km` long in both systems; the rest are **other** canals (irrigation, supply,
+drainage, untagged). The DuckDB step does the geometry and writes small tables; the R step
+builds the networks and links.
+
+**Water transfers** (Cao et al. 2026): a link from the river system of the intake point to the
+river system of every end of the route. Projects marked planned, proposed, cancelled, under
+construction or not yet operating are left out. The opening year is the first year in
+`Construction_Time`; ancient schemes (BC, Roman) count as before 1500; undated projects (31,
+mostly existing ones such as the Intracoastal Waterway) are kept with an unknown year.
+
+**Combined graph** (`data/derived/corridor_edges_all.csv`): hand-coded links, OSM canal links and
+transfer links. An OSM link between the same two systems as a hand-coded link takes its opening
+year; other OSM links have no year and are treated as opened after 1500 (most canals are; the
+hand list holds the known older ones). **Check:** for each hand-coded link, is there an automatic
+link between the same two systems, or are the two systems at least joined through other
+automatic links?
+
+```{r}
+#| label: step-corridor-links-sql
+step_corridor_links_sql <- quote({
+  od <- file.path(data_root, "osm_canals", "derived"); dir.create(od, showWarnings = FALSE)
+  tmp <- file.path(data_root, "osm_canals", "duckdb_tmp"); dir.create(tmp, showWarnings = FALSE)
+  hb_files <- list.files(file.path(data_root, "native_ranges", "hydrobasins"), pattern = "^hybas_.*_lev08_v1c[.]shp$",
+                         recursive = TRUE, full.names = TRUE)
+  canal <- file.path(data_root, "osm_canals/overture_2026-11-18.0/overture_water_canal.parquet")
+  gdb <- file.path(data_root, "water_transfers/MWTP_v1.0/Global Major Water Transfer Projects Dataset v1.0/MWTP.gdb")
+  hav <- "2 * 6371 * asin(sqrt(pow(sin(radians(y1 - y0) / 2), 2) + cos(radians(y0)) * cos(radians(y1)) * pow(sin(radians(x1 - x0) / 2), 2)))"
+  sql <- c(
+    "LOAD spatial;", "SET memory_limit = '3GB';", "SET preserve_insertion_order = false;",
+    sprintf("SET temp_directory = '%s';", tmp),
+    paste("CREATE TABLE hb AS", paste(sprintf("SELECT MAIN_BAS::BIGINT AS main_bas, geom FROM ST_Read('%s')", hb_files),
+                                      collapse = " UNION ALL "), ";"),
+    sprintf("CREATE TABLE canal AS SELECT id, ST_GeometryType(geometry)::VARCHAR AS gtype, name, cemt, usage,
+       (cemt IS NOT NULL OR usage IN ('transportation', 'navigation') OR boat IN ('yes', 'designated')
+        OR motorboat IN ('yes', 'designated') OR ship IN ('yes', 'designated')) AS nav, geometry
+       FROM read_parquet('%s');", canal),
+    "CREATE TABLE v AS SELECT id, path, ST_X(geom) AS x, ST_Y(geom) AS y, ST_SetCRS(geom, 'EPSG:4326') AS geom
+       FROM (SELECT id, unnest(ST_Dump(ST_Points(geometry)), recursive := true) FROM canal);",
+    "CREATE TABLE vs AS SELECT v.id, v.path, min(hb.main_bas) AS main_bas FROM v JOIN hb ON ST_Intersects(hb.geom, v.geom) GROUP BY ALL;",
+    "CREATE TABLE vv AS SELECT v.id, v.path, v.x, v.y, round(v.x, 7) AS kx, round(v.y, 7) AS ky, vs.main_bas
+       FROM v LEFT JOIN vs USING (id, path);",
+    "DROP TABLE v;",
+    sprintf("CREATE TABLE seg AS SELECT *, %s AS km FROM (
+       SELECT id, lag(x) OVER w AS x0, lag(y) OVER w AS y0, x AS x1, y AS y1, lag(main_bas) OVER w AS s0, main_bas AS s1
+       FROM vv WINDOW w AS (PARTITION BY id ORDER BY path)) WHERE x0 IS NOT NULL;", hav),
+    # length and mean position of each canal piece per river system (a segment across a divide counts half to each side)
+    sprintf("COPY (SELECT id, main_bas, sum(km) AS km, avg(xm) AS x, avg(ym) AS y FROM (
+       SELECT id, s0 AS main_bas, CASE WHEN s0 = s1 THEN km ELSE km / 2 END AS km, (x0 + x1) / 2 AS xm, (y0 + y1) / 2 AS ym
+         FROM seg WHERE s0 IS NOT NULL
+       UNION ALL SELECT id, s1, km / 2, (x0 + x1) / 2, (y0 + y1) / 2 FROM seg WHERE s1 IS NOT NULL AND s0 IS DISTINCT FROM s1)
+       GROUP BY ALL) TO '%s' (HEADER);", file.path(od, "canal_parts.csv")),
+    # where canal segments cross from one river system into another
+    sprintf("COPY (SELECT id, least(s0, s1) AS a, greatest(s0, s1) AS b, (x0 + x1) / 2 AS x, (y0 + y1) / 2 AS y
+       FROM seg WHERE s0 <> s1) TO '%s' (HEADER);", file.path(od, "canal_crossings.csv")),
+    # canal pieces joined at a node: an end of one piece on any vertex of another
+    "CREATE TABLE ends AS SELECT DISTINCT id, kx, ky FROM (
+       SELECT id, path, kx, ky, row_number() OVER (PARTITION BY id ORDER BY path) AS r,
+              row_number() OVER (PARTITION BY id ORDER BY path DESC) AS rr
+       FROM vv WHERE id IN (SELECT id FROM canal WHERE gtype = 'LINESTRING')) WHERE r = 1 OR rr = 1;",
+    sprintf("COPY (SELECT DISTINCT e.id AS id1, v.id AS id2 FROM ends e JOIN vv v ON v.kx = e.kx AND v.ky = e.ky
+       WHERE e.id <> v.id) TO '%s' (HEADER);", file.path(od, "canal_pairs.csv")),
+    sprintf("COPY (SELECT id, gtype, name, cemt, usage, nav FROM canal) TO '%s' (HEADER);", file.path(od, "canal_attrs.csv")),
+    # water transfers: intake points and the two ends of every route part
+    sprintf("CREATE TABLE tp AS
+       SELECT Project_ID, 'intake' AS role, ST_SetCRS(ST_Force2D(Shape), 'EPSG:4326') AS geom FROM ST_Read('%s', layer := 'water_intake_point')
+       UNION ALL SELECT Project_ID, 'route_end', ST_SetCRS(ST_StartPoint(geom), 'EPSG:4326') FROM (
+         SELECT Project_ID, unnest(ST_Dump(ST_Force2D(Shape)), recursive := true) FROM ST_Read('%s', layer := 'water_transfer_route'))
+       UNION ALL SELECT Project_ID, 'route_end', ST_SetCRS(ST_EndPoint(geom), 'EPSG:4326') FROM (
+         SELECT Project_ID, unnest(ST_Dump(ST_Force2D(Shape)), recursive := true) FROM ST_Read('%s', layer := 'water_transfer_route'));",
+      gdb, gdb, gdb),
+    sprintf("COPY (SELECT tp.Project_ID AS project_id, tp.role, ST_X(tp.geom) AS x, ST_Y(tp.geom) AS y, min(hb.main_bas) AS main_bas
+       FROM tp LEFT JOIN hb ON ST_Intersects(hb.geom, tp.geom) GROUP BY ALL) TO '%s' (HEADER);", file.path(od, "transfer_points.csv")))
+  sql_file <- tempfile(fileext = ".sql"); writeLines(sql, sql_file)
+  stopifnot(system2("duckdb", c("-no-agent", "-bail", "-f", sql_file)) == 0)
+  unlink(tmp, recursive = TRUE)
+})
+run_if_needed("corridor_links_sql", step_corridor_links_sql,
+  inputs = file.path(data_root, "osm_canals/overture_2026-11-18.0/overture_water_canal.parquet"),
+  outputs = file.path(data_root, "osm_canals", "derived",
+                      c("canal_parts.csv", "canal_crossings.csv", "canal_pairs.csv", "canal_attrs.csv", "transfer_points.csv")))
+```
+
+```{r}
+#| label: step-corridor-graph
+step_corridor_graph <- quote({
+  suppressPackageStartupMessages(library(tidyverse))
+  od <- file.path(data_root, "osm_canals", "derived")
+  dom <- readRDS(file.path(data_root, "outputs", "domain", "domain_predictors.rds"))
+  rs <- readRDS(file.path(data_root, "outputs", "domain", "domain_river_systems.rds"))
+  # an unordered pair of river systems as a key (IDs compared as numbers)
+  pair_key <- function(a, b) ifelse(as.numeric(a) < as.numeric(b), paste(a, b), paste(b, a))
+
+  # ---- OSM canal networks and links ----
+  attrs <- read_csv(file.path(od, "canal_attrs.csv"), col_types = cols(.default = "c", nav = "l"))
+  pairs <- read_csv(file.path(od, "canal_pairs.csv"), col_types = cols(.default = "c"))
+  parts <- read_csv(file.path(od, "canal_parts.csv"), col_types = cols(id = "c", main_bas = "c", .default = "d"))
+  cross <- read_csv(file.path(od, "canal_crossings.csv"), col_types = cols(id = "c", a = "c", b = "c", .default = "d"))
+  g <- igraph::graph_from_data_frame(pairs, directed = FALSE, vertices = tibble(name = attrs$id))
+  attrs$net <- unname(igraph::components(g)$membership[attrs$id])
+  parts <- parts |> mutate(i = match(id, attrs$id), net = attrs$net[i], nav = attrs$nav[i] %in% TRUE, name = attrs$name[i])
+  np <- parts |> group_by(net, main_bas) |>
+    summarise(nav_km = sum(km[nav]), name = name[which.max(ifelse(is.na(name), -1, km))],
+              x = weighted.mean(x, km + 1e-6), y = weighted.mean(y, km + 1e-6), km = sum(km), .groups = "drop")
+  cat("Canal pieces:", nrow(attrs), "| canal networks:", n_distinct(attrs$net),
+      "| networks in two or more river systems (any length):", sum(table(np$net) >= 2), "\n")
+  for (m in c(0.5, 1, 2, 5)) {
+    ok <- np |> filter(km >= m); nn <- ok |> count(net) |> filter(n >= 2)
+    cat(sprintf("  min %.1f km in each system: %d linking networks, %d river systems joined\n", m, nrow(nn),
+                sum(ok$net %in% nn$net)))
+  }
+  ok <- np |> filter(km >= canal_min_km)
+  ok <- ok |> filter(net %in% (ok |> count(net) |> filter(n >= 2))$net)
+  osm <- inner_join(ok, ok, by = "net", suffix = c("_a", "_b"), relationship = "many-to-many") |>
+    filter(as.numeric(main_bas_a) < as.numeric(main_bas_b)) |>
+    mutate(key = paste(main_bas_a, main_bas_b), nav = nav_km_a >= canal_min_km & nav_km_b >= canal_min_km)
+  xloc <- cross |> mutate(net = attrs$net[match(id, attrs$id)], key = pair_key(a, b)) |>
+    group_by(net, key) |> summarise(cross_x = first(x), cross_y = first(y), .groups = "drop")
+  osm <- osm |> left_join(xloc, by = c("net", "key")) |>
+    transmute(source = "OSM canal",
+              corridor = case_when(!is.na(name_a) & !is.na(name_b) & name_a != name_b ~ paste(name_a, "/", name_b),
+                                   !is.na(name_a) ~ name_a, TRUE ~ name_b),
+              type = if_else(nav, "navigation canal", "other canal"), net, main_bas_a, main_bas_b,
+              lon_a = x_a, lat_a = y_a, lon_b = x_b, lat_b = y_b, cross_x, cross_y, km_a, km_b, key)
+
+  # ---- water transfers (Cao et al. 2026) ----
+  gdb <- file.path(data_root, "water_transfers/MWTP_v1.0/Global Major Water Transfer Projects Dataset v1.0/MWTP.gdb")
+  meta <- sf::st_drop_geometry(sf::st_read(gdb, "water_transfer_route", quiet = TRUE)) |>
+    transmute(project_id = Project_ID, corridor = Project_Name, ct = Construction_Time,
+              type = "water transfer", structure = Water_Transfer_Structure) |>
+    mutate(built = !grepl("planning|proposed|cancelled|under construction|under commissioning|not yet operational",
+                          ct, ignore.case = TRUE),
+           opened = case_when(grepl("BC|BCE|Roman", ct) ~ 0, grepl("^16th century", ct) ~ 1500,
+                              TRUE ~ as.numeric(str_extract(ct, "[0-9]{4}"))))
+  tp <- read_csv(file.path(od, "transfer_points.csv"), col_types = cols(project_id = "c", role = "c", main_bas = "c", .default = "d"))
+  intake <- tp |> filter(role == "intake") |> group_by(project_id) |> slice(1) |> ungroup()
+  ends <- tp |> filter(role == "route_end", !is.na(main_bas))
+  tr <- inner_join(intake |> dplyr::select(project_id, main_bas_a = main_bas, lon_a = x, lat_a = y),
+                   ends |> dplyr::select(project_id, main_bas_b = main_bas, lon_b = x, lat_b = y),
+                   by = "project_id", relationship = "one-to-many") |>
+    filter(!is.na(main_bas_a), main_bas_a != main_bas_b) |>
+    group_by(project_id, main_bas_b) |> slice(1) |> ungroup() |>
+    left_join(meta, by = "project_id") |>
+    mutate(source = "water transfer", key = pair_key(main_bas_a, main_bas_b))
+  cat("\nTransfer projects:", nrow(meta), "| built:", sum(meta$built), "| built with an unknown year:",
+      sum(meta$built & is.na(meta$opened)), "| intake outside the basin polygons:", sum(is.na(intake$main_bas)),
+      "\nBuilt projects linking two or more river systems:", n_distinct(tr$project_id[tr$built]),
+      "| links:", sum(tr$built), "\n")
+  tr <- tr |> filter(built)
+
+  # ---- hand-coded links, and the check of the automatic ones against them ----
+  man <- read_csv("data/derived/corridor_edges.csv", show_col_types = FALSE,
+                  col_types = cols(main_bas_a = "c", main_bas_b = "c")) |>
+    mutate(source = "hand-coded", key = pair_key(main_bas_a, main_bas_b))
+  auto_g <- igraph::graph_from_data_frame(bind_rows(osm, tr) |> dplyr::select(main_bas_a, main_bas_b), directed = FALSE)
+  auto_comp <- igraph::components(auto_g)$membership
+  same_comp <- function(a, b) !is.na(auto_comp[a]) & !is.na(auto_comp[b]) & auto_comp[a] == auto_comp[b]
+  check <- man |> filter(!same_system) |>
+    transmute(corridor, type, opened, system_a, system_b,
+              osm_direct = key %in% osm$key, osm_nav_direct = key %in% osm$key[osm$type == "navigation canal"],
+              transfer_direct = key %in% tr$key,
+              joined_through_other_links = !(osm_direct | transfer_direct) &
+                same_comp(man$main_bas_a[!man$same_system], man$main_bas_b[!man$same_system]))
+  write_csv(check, "data/derived/corridor_link_check.csv")
+  cat("\nHand-coded links between two systems:", nrow(check),
+      "| found directly by OSM canals:", sum(check$osm_direct),
+      "(navigation-tagged:", sum(check$osm_nav_direct), ") | by transfers:", sum(check$transfer_direct),
+      "| joined only through other automatic links:", sum(check$joined_through_other_links),
+      "| not found:", sum(!(check$osm_direct | check$transfer_direct | check$joined_through_other_links)), "\n")
+  print(check |> filter(!(osm_direct | transfer_direct)) |> dplyr::select(corridor, type, opened, joined_through_other_links),
+        n = Inf)
+
+  # ---- combined graph ----
+  man_year <- man |> group_by(key) |> summarise(man_opened = min(opened))
+  osm <- osm |> left_join(man_year, by = "key") |> mutate(opened = man_opened)
+  all <- bind_rows(
+    man |> transmute(source, corridor, type, opened, main_bas_a, main_bas_b, lon_a, lat_a, lon_b, lat_b, same_system),
+    osm |> transmute(source, corridor, type, opened, main_bas_a, main_bas_b, lon_a, lat_a, lon_b, lat_b,
+                     cross_x, cross_y, km_a, km_b, same_system = FALSE),
+    tr |> transmute(source, corridor, type, structure, opened, main_bas_a, main_bas_b, lon_a, lat_a, lon_b, lat_b,
+                    same_system = FALSE))
+  write_csv(all, "data/derived/corridor_edges_all.csv")
+  dom_sys <- unique(rs$main_bas)
+  used <- all |> filter(!same_system, is.na(opened) | opened >= 1500)
+  cat("\nCombined links (1500 or later, or year unknown):\n")
+  print(used |> group_by(source, type) |>
+          summarise(links = n(), both_ends_in_domain = sum(main_bas_a %in% dom_sys & main_bas_b %in% dom_sys), .groups = "drop") |>
+          arrange(desc(links)), n = Inf)
+  joined <- unique(c(used$main_bas_a, used$main_bas_b))
+  cat("River systems in the domain joined to another by a corridor:", sum(dom_sys %in% joined), "of", length(dom_sys),
+      sprintf("(%.1f%% of domain cells)\n", 100 * mean(rs$main_bas %in% joined)))
+
+  # ---- maps ----
+  tiles <- function(rows) tibble(x = floor(dom$x[rows] * 2) / 2 + 0.25, y = floor(dom$y[rows] * 2) / 2 + 0.25) |> distinct()
+  bg <- tiles(seq_len(nrow(dom)))
+  sys <- tiles(which(rs$main_bas %in% joined))
+  # OSM links are drawn at the points where a canal crosses a divide; links between two systems of one
+  # network that have no crossing of their own (joined through a third system) are not drawn
+  o_pt <- used |> filter(source == "OSM canal", !is.na(cross_x)) |> arrange(type == "navigation canal")
+  cat("OSM links with their own divide crossing (drawn):", nrow(o_pt), "of", sum(used$source == "OSM canal"), "\n")
+  draw <- function(xlim, ylim, file, w, h, pt = 0.5) {
+    g <- ggplot() + geom_tile(data = bg, aes(x, y), fill = "grey88") +
+      geom_tile(data = sys, aes(x, y), fill = "#c6dbef") +
+      geom_point(data = o_pt, aes(cross_x, cross_y, colour = type), size = pt, alpha = 0.8) +
+      geom_segment(data = used |> filter(source == "water transfer"),
+                   aes(lon_a, lat_a, xend = lon_b, yend = lat_b, colour = "water transfer"), linewidth = 0.45) +
+      geom_segment(data = man |> filter(!same_system),
+                   aes(lon_a, lat_a, xend = lon_b, yend = lat_b, colour = if_else(opened < 1500, "hand-coded, before 1500", "hand-coded")),
+                   linewidth = 0.7) +
+      scale_colour_manual(values = c(`navigation canal` = "#08519c", `other canal` = "#41ab5d", `water transfer` = "#ec7014",
+                                     `hand-coded` = "#d7301f", `hand-coded, before 1500` = "grey40"), name = NULL) +
+      guides(colour = guide_legend(override.aes = list(size = 2, linewidth = 1))) +
+      coord_quickmap(xlim = xlim, ylim = ylim, expand = FALSE) + theme_void(base_size = 10) +
+      theme(legend.position = "bottom")
+    ggsave(file, g, width = w, height = h, dpi = 150, bg = "white")
+  }
+  draw(c(-180, 180), c(-56, 80), "outputs/figures/figS_corridors_world.png", 14, 7, pt = 0.3)
+  draw(c(-11, 50), c(35, 66), "outputs/figures/figS_corridors_europe.png", 10, 8)
+  draw(c(-128, -65), c(23, 52), "outputs/figures/figS_corridors_north_america.png", 11, 6.5)
+  draw(c(65, 125), c(5, 45), "outputs/figures/figS_corridors_asia.png", 11, 7.5)
+})
+run_if_needed("corridor_graph", step_corridor_graph,
+  params = list(canal_min_km = 1),
+  inputs = c("data/derived/corridor_edges.csv",
+             file.path(data_root, "osm_canals", "derived", c("canal_parts.csv", "canal_pairs.csv", "transfer_points.csv"))),
+  outputs = c("data/derived/corridor_edges_all.csv", "data/derived/corridor_link_check.csv",
+              paste0("outputs/figures/figS_corridors_", c("world", "europe", "north_america", "asia"), ".png")))
+```
+
+```{r}
+#| label: fig-corridors
+show_figure("outputs/figures/figS_corridors_europe.png")
+```
+
 ### 6h. Literature-based native regions for invertebrates without IUCN ranges (2026-12-21)
 
 52 of the 114 invertebrates in the stacks have no IUCN range (all amphipods, isopods,
@@ -3598,9 +3826,9 @@ step_invert_native <- quote({
   dom <- readRDS(file.path(data_root, "outputs", "domain", "domain_predictors.rds"))
   template <- rast(file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif"))[[1]]
   rs <- readRDS(file.path(data_root, "outputs", "domain", "domain_river_systems.rds"))
-  edges <- read_csv("data/derived/corridor_edges.csv", show_col_types = FALSE,
+  edges <- read_csv("data/derived/corridor_edges_all.csv", show_col_types = FALSE,
                     col_types = cols(main_bas_a = "c", main_bas_b = "c")) |>
-    filter(!same_system, opened >= corridor_min_year)
+    filter(!same_system, is.na(opened) | opened >= corridor_min_year, source %in% corridor_sources)
 
   spec <- read_csv("data/manual/invert_native_regions.csv", show_col_types = FALSE)
   todo <- read_csv("data/derived/iucn_coverage.csv", show_col_types = FALSE) |>
@@ -3747,9 +3975,10 @@ step_invert_native <- quote({
 })
 run_if_needed("invert_native", step_invert_native,
   inputs = c("data/manual/invert_native_regions.csv", "data/derived/iucn_coverage.csv",
-             "data/derived/sinas_country_status.csv", "data/derived/corridor_edges.csv"),
+             "data/derived/sinas_country_status.csv", "data/derived/corridor_edges_all.csv"),
   outputs = c("data/derived/invert_native_check.csv", "outputs/figures/figS_invert_native_regions.png"),
-  params = list(snap_share = 0.5, corridor_min_year = 1500))
+  params = list(snap_share = 0.5, corridor_min_year = 1500,
+                corridor_sources = c("hand-coded", "OSM canal", "water transfer")))
 ```
 
 ```{r}
@@ -4122,6 +4351,103 @@ knitr::kable(read_csv("data/derived/temporal_depth_effort_summary.csv", show_col
 ```
 
 ## 11. Figures
+
+### Data figures 1-3 (rebuilt 2026-12-22)
+
+The first versions of figures 1-3 (2026-10-14) were made outside this notebook and showed the
+old set (353 "species", including 7 genera and 2 subspecies, no invertebrate extension) and the
+21 FutureStreams predictors. They are rebuilt here from the current set: the 409 species in the
+stacks (WoRMS check, Section 3c), their cleaned GBIF records (Sections 3a and 3b), and the
+predictors of the main fit (v2, DynQual + HydroATLAS, correlations over the river/lake domain).
+Figure 1 marks records outside the river/lake domain; those are not used in the models.
+
+```{r}
+#| label: step-data-figures
+step_data_figures <- quote({
+  suppressPackageStartupMessages({ library(tidyverse); library(terra) })
+  grp_lab <- c(Fish = "Fish", `Plant (strict freshwater habitat tag only)` = "Aquatic plants",
+               `Crayfish/crab (Malacostraca)` = "Crustaceans", Gastropod = "Gastropods", Bivalve = "Bivalves")
+  grp_col <- c(Fish = "#4daf4a", `Aquatic plants` = "#ff7f00", Crustaceans = "#377eb8", Gastropods = "#984ea3",
+               Bivalves = "#e41a1c")
+  sp <- read_csv("data/derived/worms_habitat_check.csv", show_col_types = FALSE) |>
+    filter(in_stacks) |> transmute(species_requested, group = factor(grp_lab[taxon_group], levels = names(grp_col)))
+  occ <- bind_rows(
+    read_csv("data/derived/bulk_353_gbif_occurrences_clean.csv", show_col_types = FALSE,
+             col_select = c(species_requested, decimalLatitude, decimalLongitude)),
+    read_csv("data/derived/invert_ext_gbif_occurrences_clean.csv", show_col_types = FALSE,
+             col_select = c(species_requested, decimalLatitude, decimalLongitude))) |>
+    inner_join(sp, by = "species_requested")
+  template <- rast(file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif"))[[1]]
+  dom <- readRDS(file.path(data_root, "outputs", "domain", "domain_predictors.rds"))
+  occ$in_domain <- cellFromXY(template, cbind(occ$decimalLongitude, occ$decimalLatitude)) %in% dom$cell
+  n_sp <- n_distinct(occ$species_requested)
+  cat("Species:", n_sp, "| records:", nrow(occ), "| in the river/lake domain:", sum(occ$in_domain), "\n")
+
+  # Figure 1: records on a world map
+  world <- sf::st_read(file.path(data_root, "native_ranges", "naturalearth", "ne_10m_admin_0_countries.shp"), quiet = TRUE) |>
+    sf::st_geometry()
+  sf::sf_use_s2(FALSE)  # planar is fine for a background map; s2 rejects some Natural Earth rings
+  g1 <- ggplot() + geom_sf(data = world, fill = "grey90", colour = "white", linewidth = 0.1) +
+    geom_point(data = occ |> filter(!in_domain), aes(decimalLongitude, decimalLatitude), colour = "grey55",
+               size = 0.08, alpha = 0.4) +
+    geom_point(data = occ |> filter(in_domain) |> slice_sample(prop = 1), aes(decimalLongitude, decimalLatitude, colour = group),
+               size = 0.12, alpha = 0.5) +
+    scale_colour_manual(values = grp_col, name = NULL) +
+    guides(colour = guide_legend(override.aes = list(size = 2.5, alpha = 1))) +
+    coord_sf(ylim = c(-56, 84), expand = FALSE) + theme_void(base_size = 11) +
+    theme(legend.position = "bottom") +
+    labs(title = "Occurrence records of the freshwater species in the stacks",
+         subtitle = sprintf("%s cleaned GBIF records of %d species; %s in the river/lake domain (coloured), the rest grey",
+                            format(nrow(occ), big.mark = ","), n_sp, format(sum(occ$in_domain), big.mark = ",")))
+  ggsave("outputs/figures/fig1_occurrence_map.png", g1, width = 11, height = 6.2, dpi = 200, bg = "white")
+
+  # Figure 2: correlations between the predictors of the main fit, over the domain
+  pr <- read_csv("data/derived/predictor_correlation_v2.csv", show_col_types = FALSE)
+  used <- c("WT_mean", "WT_range", "logQ_mean", "logQ_range", "UPLAND_SKM", "CATCH_SKM", "ORD_CLAS",
+            "slp_dg_cav", "ele_mt_cav")
+  vars <- c(used, "WT_max", "WT_min")
+  cm <- bind_rows(pr, pr |> rename(var1 = var2, var2 = var1), tibble(var1 = vars, var2 = vars, rho = 1)) |>
+    mutate(var1 = factor(var1, levels = vars), var2 = factor(var2, levels = vars))
+  g2 <- ggplot(cm, aes(var1, var2, fill = rho)) + geom_tile(colour = "white") +
+    geom_text(aes(label = sprintf("%.2f", rho), fontface = ifelse(abs(rho) > 0.8 & rho < 1, "bold", "plain")), size = 2.8) +
+    scale_fill_gradient2(low = "#2166ac", mid = "white", high = "#b2182b", limits = c(-1, 1), name = "Spearman r") +
+    coord_equal() + theme_minimal(base_size = 10) +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1), panel.grid = element_blank()) +
+    labs(x = NULL, y = NULL, title = "Predictor correlations over the river/lake domain",
+         subtitle = "Main fit (v2) uses the first nine; WT_max and WT_min (r > 0.8 with WT_mean, bold) are replaced by WT_range")
+  ggsave("outputs/figures/fig2_predictor_correlation.png", g2, width = 8, height = 7.5, dpi = 200, bg = "white")
+
+  # Figure 3: species and records per group
+  by_grp <- occ |> group_by(group) |>
+    summarise(species = n_distinct(species_requested), `in domain` = sum(in_domain), `outside domain` = sum(!in_domain))
+  write_csv(by_grp, "data/derived/records_by_group.csv")
+  print(by_grp)
+  long <- by_grp |> pivot_longer(c(`in domain`, `outside domain`), names_to = "where", values_to = "records")
+  g3 <- ggplot(long, aes(records, fct_rev(group), fill = group, alpha = where)) + geom_col() +
+    geom_text(data = by_grp, aes(x = `in domain` + `outside domain`, y = fct_rev(group),
+                                 label = sprintf("%d species", species)), inherit.aes = FALSE, hjust = -0.1, size = 3.3) +
+    scale_fill_manual(values = grp_col, guide = "none") + scale_alpha_manual(values = c(`in domain` = 1, `outside domain` = 0.35), name = NULL) +
+    scale_x_continuous(labels = scales::comma, expand = expansion(mult = c(0, 0.18))) +
+    theme_minimal(base_size = 11) + theme(legend.position = "bottom", panel.grid.major.y = element_blank()) +
+    labs(x = "Cleaned GBIF records", y = NULL, title = "Records and species by group",
+         subtitle = sprintf("%d species in the stacks; pale part: records outside the river/lake domain", n_sp))
+  ggsave("outputs/figures/fig3_records_by_group.png", g3, width = 8, height = 4, dpi = 200, bg = "white")
+})
+run_if_needed("data_figures", step_data_figures,
+  inputs = c("data/derived/worms_habitat_check.csv", "data/derived/bulk_353_gbif_occurrences_clean.csv",
+             "data/derived/invert_ext_gbif_occurrences_clean.csv", "data/derived/predictor_correlation_v2.csv"),
+  outputs = c("outputs/figures/fig1_occurrence_map.png", "outputs/figures/fig2_predictor_correlation.png",
+              "outputs/figures/fig3_records_by_group.png", "data/derived/records_by_group.csv"))
+```
+
+```{r}
+#| label: fig-data-figures
+show_figure("outputs/figures/fig1_occurrence_map.png")
+show_figure("outputs/figures/fig2_predictor_correlation.png")
+show_figure("outputs/figures/fig3_records_by_group.png")
+```
+
+### Result figures
 
 ```{r}
 #| label: fig-placeholder

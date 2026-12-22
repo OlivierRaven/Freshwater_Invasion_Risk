@@ -1,0 +1,49 @@
+corridor,type,opened,system_a,system_b,osm_direct,osm_nav_direct,transfer_direct,joined_through_other_links
+Main-Danube Canal,navigation canal,1992,Rhine (Main),Danube,TRUE,TRUE,TRUE,FALSE
+Rhine-Rhone Canal,navigation canal,1833,Rhine,Rhone (Doubs),TRUE,TRUE,FALSE,FALSE
+Marne-Rhine Canal,navigation canal,1853,Rhine,Seine (Marne),TRUE,TRUE,FALSE,FALSE
+Canal des Vosges,navigation canal,1882,Rhine (Moselle),Rhone (Saone),TRUE,TRUE,FALSE,FALSE
+Canal entre Champagne et Bourgogne,navigation canal,1907,Seine (Marne),Rhone (Saone),TRUE,TRUE,FALSE,FALSE
+Canal de Bourgogne,navigation canal,1832,Seine (Yonne),Rhone (Saone),TRUE,TRUE,FALSE,FALSE
+Canal du Centre,navigation canal,1792,Loire,Rhone (Saone),TRUE,TRUE,FALSE,FALSE
+Canal de Briare,navigation canal,1642,Loire,Seine (Loing),TRUE,TRUE,FALSE,FALSE
+Canal du Midi,navigation canal,1681,Garonne,Aude,TRUE,FALSE,FALSE,FALSE
+Canal de Saint-Quentin,navigation canal,1810,Scheldt,Seine (Oise),TRUE,TRUE,FALSE,FALSE
+Albert Canal,navigation canal,1939,Meuse,Scheldt,TRUE,TRUE,FALSE,FALSE
+Maas-Waal Canal,navigation canal,1927,Meuse,Rhine (Waal),TRUE,TRUE,FALSE,FALSE
+Wesel-Datteln and Dortmund-Ems Canals,navigation canal,1899,Rhine,Ems,TRUE,TRUE,FALSE,FALSE
+Mittellandkanal (Ems-Weser),navigation canal,1915,Ems,Weser,TRUE,TRUE,FALSE,FALSE
+Mittellandkanal (Weser-Elbe),navigation canal,1938,Weser,Elbe,TRUE,TRUE,FALSE,FALSE
+Oder-Havel and Oder-Spree Canals,navigation canal,1914,Elbe (Havel),Oder,TRUE,TRUE,FALSE,FALSE
+Bydgoszcz Canal,navigation canal,1774,Oder (Notec),Vistula (Brda),TRUE,TRUE,FALSE,FALSE
+Dnieper-Bug Canal,navigation canal,1784,Dnieper (Pripyat),Vistula (Bug),TRUE,TRUE,FALSE,FALSE
+Augustow Canal,navigation canal,1839,Vistula (Biebrza),Neman,TRUE,TRUE,FALSE,FALSE
+Volga-Baltic Waterway,navigation canal,1810,Volga,Neva (Lake Onega),TRUE,TRUE,FALSE,FALSE
+White Sea-Baltic Canal,navigation canal,1933,Neva (Lake Onega),Vyg (White Sea),TRUE,TRUE,FALSE,FALSE
+Volga-Don Canal,navigation canal,1952,Volga,Don,TRUE,TRUE,TRUE,FALSE
+Kennet and Avon Canal,navigation canal,1810,Thames,Bristol Avon,TRUE,TRUE,FALSE,FALSE
+Grand Union Canal,navigation canal,1814,Thames,Trent (Soar),TRUE,TRUE,FALSE,FALSE
+Trent and Mersey Canal,navigation canal,1777,Trent,Mersey (Weaver),TRUE,TRUE,FALSE,FALSE
+Staffordshire and Worcestershire Canal,navigation canal,1772,Severn,Trent,TRUE,TRUE,FALSE,FALSE
+Leeds and Liverpool Canal,navigation canal,1816,Humber (Aire),Ribble (Douglas),TRUE,TRUE,FALSE,FALSE
+Erie Canal,navigation canal,1825,Hudson,Great Lakes-St Lawrence,TRUE,TRUE,TRUE,FALSE
+Champlain Canal,navigation canal,1823,Hudson,Great Lakes-St Lawrence (Lake Champlain),TRUE,TRUE,TRUE,FALSE
+Chicago Sanitary and Ship Canal,navigation canal,1900,Great Lakes-St Lawrence,Mississippi (Illinois),TRUE,TRUE,TRUE,FALSE
+Tennessee-Tombigbee Waterway,navigation canal,1985,Mississippi (Tennessee),Mobile (Tombigbee),TRUE,TRUE,TRUE,FALSE
+Colorado River Aqueduct,water transfer,1941,Colorado,Santa Ana (southern California),FALSE,FALSE,TRUE,FALSE
+California Aqueduct,water transfer,1973,Sacramento-San Joaquin,Santa Ana (southern California),FALSE,FALSE,TRUE,FALSE
+Colorado-Big Thompson Project,water transfer,1957,Colorado,Mississippi (South Platte),TRUE,FALSE,TRUE,FALSE
+Panama Canal,navigation canal,1914,Chagres (Caribbean),Pacific side,TRUE,FALSE,FALSE,FALSE
+Grand Canal (Qiantang-Yangtze),navigation canal,605,Qiantang,Yangtze,TRUE,TRUE,FALSE,FALSE
+Grand Canal (Yangtze-Huai),navigation canal,605,Yangtze,Huai,TRUE,TRUE,TRUE,FALSE
+Grand Canal (Huai-Yellow-Hai),navigation canal,1293,Huai,Hai,FALSE,FALSE,FALSE,TRUE
+South-to-North Water Transfer (eastern route),water transfer,2013,Yangtze,Hai,FALSE,FALSE,FALSE,TRUE
+South-to-North Water Transfer (middle route),water transfer,2014,Yangtze (Han),Hai,TRUE,FALSE,TRUE,FALSE
+Karakum Canal,water transfer,1954,Amu Darya (Aral),Murghab,TRUE,FALSE,TRUE,FALSE
+Orange-Fish River Tunnel,water transfer,1975,Orange,Great Fish,TRUE,FALSE,FALSE,FALSE
+Fish-Sundays transfer,water transfer,1992,Great Fish,Sundays,TRUE,FALSE,FALSE,FALSE
+Tugela-Vaal Transfer,water transfer,1974,Tugela,Orange (Vaal),TRUE,FALSE,TRUE,FALSE
+Sao Francisco transfer (eastern axis),water transfer,2017,Sao Francisco,Paraiba,TRUE,TRUE,TRUE,FALSE
+Sao Francisco transfer (northern axis),water transfer,2020,Sao Francisco,Jaguaribe,TRUE,FALSE,TRUE,FALSE
+Sao Francisco transfer (northern axis to Piranhas-Acu),water transfer,2020,Sao Francisco,Piranhas-Acu,FALSE,FALSE,TRUE,FALSE
+Snowy Mountains Scheme,water transfer,1974,Snowy,Murray,FALSE,FALSE,TRUE,FALSE
