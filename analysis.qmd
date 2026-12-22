@@ -3673,9 +3673,27 @@ step_corridor_graph <- quote({
                           ct, ignore.case = TRUE),
            opened = case_when(grepl("BC|BCE|Roman", ct) ~ 0, grepl("^16th century", ct) ~ 1500,
                               TRUE ~ as.numeric(str_extract(ct, "[0-9]{4}"))))
+  # intakes that are not a river or lake (groundwater, springs, desalinated sea water) carry no river species
+  ip <- sf::st_drop_geometry(sf::st_read(gdb, "water_intake_point", quiet = TRUE)) |>
+    distinct(project_id = Project_ID, .keep_all = TRUE) |> dplyr::select(project_id, intake_location = Location)
+  meta <- meta |> left_join(ip, by = "project_id") |>
+    mutate(river_intake = !grepl(nonriver_intake, intake_location, ignore.case = TRUE))
+  cat("\nTransfers left out because the intake is not a river or lake:", sum(!meta$river_intake), "\n")
+  print(as_tibble(meta) |> filter(!river_intake) |> dplyr::select(corridor, intake_location), n = Inf)
+  # only the terminal ends of a route: a route-part end that lies on a vertex of another part of the same
+  # project is a junction, not a destination
+  rt <- suppressWarnings(sf::st_cast(sf::st_cast(sf::st_zm(sf::st_read(gdb, "water_transfer_route", quiet = TRUE)),
+                                                 "MULTILINESTRING"), "LINESTRING"))
+  rc <- as_tibble(sf::st_coordinates(rt)) |> mutate(project_id = rt$Project_ID[L1], k = paste(round(X, 4), round(Y, 4)))
+  pe <- rc |> group_by(L1) |> slice(c(1, n())) |> ungroup() |> distinct(project_id, L1, k)
+  jn <- inner_join(pe, distinct(rc, project_id, L1, k), by = c("project_id", "k"), suffix = c("", "_o"),
+                   relationship = "many-to-many") |> filter(L1 != L1_o)
+  term <- pe |> anti_join(jn, by = c("project_id", "L1", "k")) |> distinct(project_id, k)
+  cat("Route-part ends:", nrow(pe), "| terminal ends:", nrow(term), "\n")
   tp <- read_csv(file.path(od, "transfer_points.csv"), col_types = cols(project_id = "c", role = "c", main_bas = "c", .default = "d"))
   intake <- tp |> filter(role == "intake") |> group_by(project_id) |> slice(1) |> ungroup()
-  ends <- tp |> filter(role == "route_end", !is.na(main_bas))
+  ends <- tp |> filter(role == "route_end", !is.na(main_bas)) |> mutate(k = paste(round(x, 4), round(y, 4))) |>
+    semi_join(term, by = c("project_id", "k"))
   tr <- inner_join(intake |> dplyr::select(project_id, main_bas_a = main_bas, lon_a = x, lat_a = y),
                    ends |> dplyr::select(project_id, main_bas_b = main_bas, lon_b = x, lat_b = y),
                    by = "project_id", relationship = "one-to-many") |>
@@ -3685,9 +3703,9 @@ step_corridor_graph <- quote({
     mutate(source = "water transfer", key = pair_key(main_bas_a, main_bas_b))
   cat("\nTransfer projects:", nrow(meta), "| built:", sum(meta$built), "| built with an unknown year:",
       sum(meta$built & is.na(meta$opened)), "| intake outside the basin polygons:", sum(is.na(intake$main_bas)),
-      "\nBuilt projects linking two or more river systems:", n_distinct(tr$project_id[tr$built]),
-      "| links:", sum(tr$built), "\n")
-  tr <- tr |> filter(built)
+      "\nBuilt projects with a river/lake intake linking two or more river systems:",
+      n_distinct(tr$project_id[tr$built & tr$river_intake]), "| links:", sum(tr$built & tr$river_intake), "\n")
+  tr <- tr |> filter(built, river_intake)
 
   # ---- hand-coded links, and the check of the automatic ones against them ----
   man <- read_csv("data/derived/corridor_edges.csv", show_col_types = FALSE,
@@ -3719,8 +3737,12 @@ step_corridor_graph <- quote({
     osm |> transmute(source, corridor, type, opened, main_bas_a, main_bas_b, lon_a, lat_a, lon_b, lat_b,
                      cross_x, cross_y, km_a, km_b, same_system = FALSE),
     tr |> transmute(source, corridor, type, structure, opened, main_bas_a, main_bas_b, lon_a, lat_a, lon_b, lat_b,
-                    same_system = FALSE))
+                    project_id, same_system = FALSE))
   write_csv(all, "data/derived/corridor_edges_all.csv")
+  # canal pieces of the linking networks, for drawing (step species_map_geometry)
+  net_sys <- ok |> group_by(net) |> summarise(systems = n(), .groups = "drop")
+  write_csv(attrs |> filter(net %in% net_sys$net) |> transmute(id, net, nav = nav %in% TRUE),
+            file.path(od, "canal_link_ways.csv"))
   dom_sys <- unique(rs$main_bas)
   used <- all |> filter(!same_system, is.na(opened) | opened >= 1500)
   cat("\nCombined links (1500 or later, or year unknown):\n")
@@ -3739,12 +3761,13 @@ step_corridor_graph <- quote({
   # network that have no crossing of their own (joined through a third system) are not drawn
   o_pt <- used |> filter(source == "OSM canal", !is.na(cross_x)) |> arrange(type == "navigation canal")
   cat("OSM links with their own divide crossing (drawn):", nrow(o_pt), "of", sum(used$source == "OSM canal"), "\n")
+  # transfers drawn along their real routes
+  tr_path <- rc |> filter(project_id %in% used$project_id[used$source == "water transfer"])
   draw <- function(xlim, ylim, file, w, h, pt = 0.5) {
     g <- ggplot() + geom_tile(data = bg, aes(x, y), fill = "grey88") +
       geom_tile(data = sys, aes(x, y), fill = "#c6dbef") +
       geom_point(data = o_pt, aes(cross_x, cross_y, colour = type), size = pt, alpha = 0.8) +
-      geom_segment(data = used |> filter(source == "water transfer"),
-                   aes(lon_a, lat_a, xend = lon_b, yend = lat_b, colour = "water transfer"), linewidth = 0.45) +
+      geom_path(data = tr_path, aes(X, Y, group = L1, colour = "water transfer"), linewidth = 0.45) +
       geom_segment(data = man |> filter(!same_system),
                    aes(lon_a, lat_a, xend = lon_b, yend = lat_b, colour = if_else(opened < 1500, "hand-coded, before 1500", "hand-coded")),
                    linewidth = 0.7) +
@@ -3761,10 +3784,11 @@ step_corridor_graph <- quote({
   draw(c(65, 125), c(5, 45), "outputs/figures/figS_corridors_asia.png", 11, 7.5)
 })
 run_if_needed("corridor_graph", step_corridor_graph,
-  params = list(canal_min_km = 1),
+  params = list(canal_min_km = 1, nonriver_intake = "aquifer|groundwater|well ?field|\\bwells?\\b|spring|desalinat|borehole|fossil"),
   inputs = c("data/derived/corridor_edges.csv",
              file.path(data_root, "osm_canals", "derived", c("canal_parts.csv", "canal_pairs.csv", "transfer_points.csv"))),
   outputs = c("data/derived/corridor_edges_all.csv", "data/derived/corridor_link_check.csv",
+              file.path(data_root, "osm_canals", "derived", "canal_link_ways.csv"),
               paste0("outputs/figures/figS_corridors_", c("world", "europe", "north_america", "asia"), ".png")))
 ```
 
@@ -4461,6 +4485,68 @@ in the river/lake domain. The page code is in `templates/species_map.html`; this
 the data. It needs an internet connection for the map tiles and the Leaflet library. No IUCN
 data go into the page (IUCN terms: no redistribution).
 
+Geometry for the page (DuckDB): the HydroBASINS level-8 sub-catchment and the river system of
+every record location; outlines of the sub-catchments with records (simplified to 0.01°) and of
+their river systems (merged, simplified to 0.02°); the real lines of the OSM canals in the linking
+networks (navigation-tagged pieces and the rest separately); the routes of the water transfers.
+
+```{r}
+#| label: step-species-map-geometry
+step_species_map_geometry <- quote({
+  suppressPackageStartupMessages(library(tidyverse))
+  gd <- file.path(data_root, "outputs", "interactive_geom"); dir.create(gd, showWarnings = FALSE)
+  tmp <- file.path(gd, "duckdb_tmp"); dir.create(tmp, showWarnings = FALSE)
+  sp <- read_csv("data/derived/worms_habitat_check.csv", show_col_types = FALSE) |> filter(in_stacks)
+  locs <- bind_rows(
+    read_csv("data/derived/bulk_353_gbif_occurrences_clean.csv", show_col_types = FALSE,
+             col_select = c(species_requested, decimalLatitude, decimalLongitude)),
+    read_csv("data/derived/invert_ext_gbif_occurrences_clean.csv", show_col_types = FALSE,
+             col_select = c(species_requested, decimalLatitude, decimalLongitude))) |>
+    filter(species_requested %in% sp$species_requested) |>
+    distinct(x = as.integer(round(decimalLongitude * 1000)), y = as.integer(round(decimalLatitude * 1000)))
+  write_csv(locs, file.path(gd, "locs.csv"))
+  hb_files <- list.files(file.path(data_root, "native_ranges", "hydrobasins"), pattern = "^hybas_.*_lev08_v1c[.]shp$",
+                         recursive = TRUE, full.names = TRUE)
+  canal <- file.path(data_root, "osm_canals/overture_2026-11-18.0/overture_water_canal.parquet")
+  gdb <- file.path(data_root, "water_transfers/MWTP_v1.0/Global Major Water Transfer Projects Dataset v1.0/MWTP.gdb")
+  fgb <- function(f) sprintf("'%s' (FORMAT GDAL, DRIVER 'FlatGeobuf')", file.path(gd, f))
+  sql <- c(
+    "LOAD spatial;", "SET geometry_always_xy = true;", "SET memory_limit = '3GB';", "SET preserve_insertion_order = false;",
+    sprintf("SET temp_directory = '%s';", tmp),
+    paste("CREATE TABLE hb AS", paste(sprintf("SELECT HYBAS_ID::BIGINT AS h, MAIN_BAS::BIGINT AS m, geom FROM ST_Read('%s')",
+                                              hb_files), collapse = " UNION ALL "), ";"),
+    sprintf("CREATE TABLE loc AS SELECT x, y, ST_SetCRS(ST_Point(x / 1000.0, y / 1000.0), 'EPSG:4326') AS geom
+       FROM read_csv('%s');", file.path(gd, "locs.csv")),
+    "CREATE TABLE lb AS SELECT loc.x, loc.y, min(hb.h) AS h, min(hb.m) AS m FROM loc JOIN hb ON ST_Intersects(hb.geom, loc.geom) GROUP BY ALL;",
+    sprintf("COPY lb TO '%s' (HEADER);", file.path(gd, "loc_basins.csv")),
+    sprintf("COPY (SELECT h, ST_SimplifyPreserveTopology(geom, %s) AS geom FROM hb WHERE h IN (SELECT DISTINCT h FROM lb)) TO %s;",
+            simplify_sub, fgb("subcatchments.fgb")),
+    sprintf("COPY (SELECT m, ST_SimplifyPreserveTopology(ST_Union_Agg(geom), %s) AS geom FROM hb
+       WHERE m IN (SELECT DISTINCT m FROM lb) GROUP BY m) TO %s;", simplify_sys, fgb("river_systems.fgb")),
+    sprintf("CREATE TABLE w AS SELECT * FROM read_csv('%s', types = {'id': 'VARCHAR'});",
+            file.path(data_root, "osm_canals", "derived", "canal_link_ways.csv")),
+    sprintf("COPY (SELECT w.net, w.nav, ST_Collect(list(ST_SimplifyPreserveTopology(c.geometry, %s))) AS geom
+       FROM read_parquet('%s') c JOIN w USING (id)
+       WHERE ST_GeometryType(c.geometry)::VARCHAR IN ('LINESTRING', 'MULTILINESTRING') GROUP BY w.net, w.nav) TO %s;",
+            simplify_canal, canal, fgb("canal_lines.fgb")),
+    sprintf("COPY (SELECT Project_ID AS project_id, ST_SimplifyPreserveTopology(ST_Force2D(Shape), %s) AS geom
+       FROM ST_Read('%s', layer := 'water_transfer_route')) TO %s;", simplify_canal, gdb, fgb("transfer_routes.fgb")))
+  sql_file <- tempfile(fileext = ".sql"); writeLines(sql, sql_file)
+  stopifnot(system2("duckdb", c("-no-agent", "-bail", "-f", sql_file)) == 0)
+  unlink(tmp, recursive = TRUE)
+  lb <- read_csv(file.path(gd, "loc_basins.csv"), show_col_types = FALSE)
+  cat("Record locations:", nrow(locs), "| in a level-8 sub-catchment:", nrow(lb), "| sub-catchments:", n_distinct(lb$h),
+      "| river systems:", n_distinct(lb$m), "\n")
+})
+run_if_needed("species_map_geometry", step_species_map_geometry,
+  params = list(simplify_sub = 0.01, simplify_sys = 0.02, simplify_canal = 0.0005),
+  inputs = c("data/derived/worms_habitat_check.csv",
+             "data/derived/bulk_353_gbif_occurrences_clean.csv", "data/derived/invert_ext_gbif_occurrences_clean.csv",
+             file.path(data_root, "osm_canals", "derived", "canal_link_ways.csv")),
+  outputs = file.path(data_root, "outputs", "interactive_geom",
+                      c("loc_basins.csv", "subcatchments.fgb", "river_systems.fgb", "canal_lines.fgb", "transfer_routes.fgb")))
+```
+
 ```{r}
 #| label: step-species-map
 step_species_map <- quote({
@@ -4507,19 +4593,78 @@ step_species_map <- quote({
   grid <- occ |> group_by(lon = floor(decimalLongitude), lat = floor(decimalLatitude)) |>
     summarise(s = n_distinct(species_requested), r = n(), .groups = "drop")
 
-  # corridors
-  ce <- read_csv("data/derived/corridor_edges_all.csv", show_col_types = FALSE, guess_max = 1e5) |>
-    filter(!same_system)
-  osm <- ce |> filter(source == "OSM canal", !is.na(cross_x), is.na(opened) | opened >= 1500)
-  tr <- ce |> filter(source == "water transfer", is.na(opened) | opened >= 1500)
-  hand <- ce |> filter(source == "hand-coded") |>
+  # river systems and sub-catchments with records (step species_map_geometry)
+  gd <- file.path(data_root, "outputs", "interactive_geom")
+  id_chr <- \(v) sprintf("%.0f", as.numeric(v))
+  # encode (multi)polygons and (multi)lines as nested arrays of delta-coded integers (degrees x 1000):
+  # feature -> polygon -> ring (polygons) or feature -> line (lines); each ring/line [x0, y0, dx1, dy1, ...]
+  enc_geom <- function(g) {
+    poly <- grepl("POLYGON", class(g)[1])
+    g <- suppressWarnings(sf::st_cast(g, if (poly) "MULTIPOLYGON" else "MULTILINESTRING"))
+    cc <- sf::st_coordinates(g)
+    d <- tibble(x = as.integer(round(cc[, "X"] * 1000)), y = as.integer(round(cc[, "Y"] * 1000)),
+                f = cc[, if (poly) "L3" else "L2"], p = if (poly) cc[, "L2"] else 1, r = cc[, "L1"]) |>
+      mutate(pk = cumsum(c(TRUE, diff(f) != 0 | diff(p) != 0)),
+             rk = cumsum(c(TRUE, diff(f) != 0 | diff(p) != 0 | diff(r) != 0))) |>
+      group_by(rk) |> mutate(dx = x - lag(x, default = 0L), dy = y - lag(y, default = 0L)) |>
+      filter(row_number() == 1 | dx != 0 | dy != 0) |> mutate(np = n()) |> ungroup() |>
+      filter(np >= if (poly) 3 else 2)
+    if (poly) d <- d |> group_by(pk) |> filter(first(r) == 1) |> ungroup()   # drop polygons whose outer ring collapsed
+    rings <- split(as.integer(rbind(d$dx, d$dy)), rep(d$rk, each = 2))
+    rk <- d |> distinct(rk, pk, f)
+    out <- vector("list", length(g)); out[] <- list(list())
+    if (poly) {
+      polys <- split(unname(rings[as.character(rk$rk)]), rk$pk)
+      pk <- rk |> distinct(pk, f)
+      feat <- split(unname(polys[as.character(pk$pk)]), pk$f)
+    } else feat <- split(unname(rings[as.character(rk$rk)]), rk$f)
+    out[as.integer(names(feat))] <- lapply(feat, unname)
+    out
+  }
+  lb <- read_csv(file.path(gd, "loc_basins.csv"), col_types = cols(x = "i", y = "i", .default = "d")) |>
+    mutate(h = id_chr(h), m = id_chr(m))
+  sub <- sf::st_read(file.path(gd, "subcatchments.fgb"), quiet = TRUE) |> mutate(h = id_chr(h))
+  sys <- sf::st_read(file.path(gd, "river_systems.fgb"), quiet = TRUE) |> mutate(m = id_chr(m))
+  sub_sys <- lb |> distinct(h, m) |> distinct(h, .keep_all = TRUE)
+  ce <- read_csv("data/derived/corridor_edges_all.csv", show_col_types = FALSE, guess_max = 1e5,
+                 col_types = cols(main_bas_a = "c", main_bas_b = "c", project_id = "c")) |>
+    mutate(main_bas_a = id_chr(main_bas_a), main_bas_b = id_chr(main_bas_b))
+  used <- ce |> filter(!same_system, is.na(opened) | opened >= 1500)
+  links <- bind_rows(used |> transmute(m = main_bas_a, o = main_bas_b), used |> transmute(m = main_bas_b, o = main_bas_a)) |>
+    distinct() |> count(m, name = "k")
+  # per species: [sub-catchment index, colour code, records, ...]; code 0 = group colour, 1-5 = status category
+  lp <- loc |> inner_join(lb, by = c("x", "y")) |> mutate(code = if_else(flag >= 2, flag - 1L, 0L))
+  agg <- function(key, ids) lp |> mutate(i = match(.data[[key]], ids) - 1L) |>
+    group_by(species_requested, i) |>
+    summarise(c = { k <- code[code > 0]; if (length(k)) as.integer(names(which.max(table(k)))) else 0L },
+              n = sum(n), .groups = "drop") |>
+    split(~species_requested) |> lapply(\(d) as.integer(t(as.matrix(d[, c("i", "c", "n")]))))
+  b_sub <- agg("h", sub$h); b_sys <- agg("m", sys$m)
+  species_json <- lapply(species_json, \(s) {
+    s$b <- b_sub[[s$n]] %||% integer(0); s$y <- b_sys[[s$n]] %||% integer(0); s })
+  cat("Sub-catchments:", nrow(sub), "| river systems:", nrow(sys), "\n")
+
+  # corridors: real canal lines of the linking networks, transfer routes, hand-coded links (schematic)
+  r3 <- \(v) round(v, 3)
+  cl <- sf::st_read(file.path(gd, "canal_lines.fgb"), quiet = TRUE)
+  cnames <- read_csv(file.path(data_root, "osm_canals", "derived", "canal_attrs.csv"), col_types = cols(.default = "c"),
+                     col_select = c(id, name)) |>
+    inner_join(read_csv(file.path(data_root, "osm_canals", "derived", "canal_link_ways.csv"),
+                        col_types = cols(id = "c", net = "i", nav = "l")), by = "id") |>
+    filter(!is.na(name)) |> count(net, nav, name) |> group_by(net, nav) |> slice_max(n, n = 1, with_ties = FALSE) |>
+    ungroup()
+  cl <- cl |> left_join(cnames |> dplyr::select(net, nav, name), by = c("net", "nav"))
+  cl_g <- enc_geom(sf::st_geometry(cl))
+  canals_l <- lapply(seq_len(nrow(cl)), \(i) list(as.integer(cl$nav[i]), coalesce(cl$name[i], ""), cl_g[[i]]))
+  trm <- used |> filter(source == "water transfer") |> distinct(project_id, .keep_all = TRUE)
+  rt <- sf::st_read(file.path(gd, "transfer_routes.fgb"), quiet = TRUE) |> filter(project_id %in% trm$project_id) |>
+    group_by(project_id) |> summarise(.groups = "drop") |> left_join(trm, by = "project_id")
+  rt_g <- enc_geom(sf::st_geometry(rt))
+  tr_l <- lapply(seq_len(nrow(rt)), \(i) list(rt$corridor[i], coalesce(rt$structure[i], ""),
+                                              coalesce(as.integer(rt$opened[i]), 0L), rt_g[[i]]))
+  hand <- ce |> filter(source == "hand-coded", !same_system) |>
     left_join(read_csv("data/manual/corridors.csv", show_col_types = FALSE) |> distinct(corridor, .keep_all = TRUE) |>
                 dplyr::select(corridor, src = source), by = "corridor")
-  r3 <- \(v) round(v, 3)
-  osm_l <- pmap(list(r3(osm$cross_x), r3(osm$cross_y), as.integer(osm$type == "navigation canal"),
-                     coalesce(osm$corridor, ""), round(osm$km_a, 1), round(osm$km_b, 1)), list)
-  tr_l <- pmap(list(r3(tr$lon_a), r3(tr$lat_a), r3(tr$lon_b), r3(tr$lat_b), tr$corridor, coalesce(tr$structure, ""),
-                    coalesce(as.integer(tr$opened), 0L)), list)
   hand_l <- pmap(list(r3(hand$lon_a), r3(hand$lat_a), r3(hand$lon_b), r3(hand$lat_b), hand$corridor, hand$type,
                       as.integer(hand$opened), coalesce(hand$src, "")), list)
   gdw <- foreign::read.dbf(file.path(data_root, "barriers/gdw/GDW_v1_0_shp/GDW_v1_0_shp/GDW_barriers_v1_0.dbf"), as.is = TRUE)
@@ -4532,23 +4677,29 @@ step_species_map <- quote({
     status_levels = st$levels, status_colours = c("#1b7837", "#e69f00", "#a6dba0", "#9970ab", "#d7301f"),
     corridor_colours = list(nav = "#08306b", other = "#8c6d31", transfer = "#ec7014", hand = "#d7301f"),
     n_records = nrow(occ), species = species_json,
-    grid = unname(as.list(as.data.frame(t(as.matrix(grid))))), osm = osm_l, transfers = tr_l, hand = hand_l, dams = dams_l,
+    grid = unname(as.list(as.data.frame(t(as.matrix(grid))))),
+    sub = enc_geom(sf::st_geometry(sub)), sub_id = sub$h, sub_sys = match(sub_sys$m[match(sub$h, sub_sys$h)], sys$m) - 1L,
+    sys = enc_geom(sf::st_geometry(sys)), sys_id = sys$m, sys_links = coalesce(links$k[match(sys$m, links$m)], 0L),
+    canals = canals_l, transfers = tr_l, hand = hand_l, dams = dams_l,
     note = paste0("Built ", Sys.Date(), " from analysis.qmd (step species_map). Records: GBIF (cleaned, Sections 3a-3b). ",
                   "Canals: OpenStreetMap contributors (ODbL) via Overture Maps. Transfers: Cao, Yuan &amp; Zhang 2026, Sci Data. ",
-                  "Dams: Global Dam Watch v1.0 (Lehner et al. 2024). Status: literature-coded regions (Section 6h)."))
+                  "Dams: Global Dam Watch v1.0 (Lehner et al. 2024). Catchments: HydroBASINS level 8 (Lehner &amp; Grill 2013). ",
+                  "Status: literature-coded regions (Section 6h)."))
   js <- paste0("const DATA = ", jsonlite::toJSON(data, auto_unbox = TRUE, digits = NA, null = "null"), ";")
   html <- readLines("templates/species_map.html", warn = FALSE)
   html[html == "/*DATA*/"] <- js
   dir.create("outputs/interactive", showWarnings = FALSE)
   writeLines(html, "outputs/interactive/species_map.html")
-  cat("Species:", nrow(species), "| locations:", nrow(loc), "| OSM crossings:", length(osm_l), "| transfers:", length(tr_l),
+  cat("Species:", nrow(species), "| locations:", nrow(loc), "| canal networks:", length(canals_l), "| transfers:", length(tr_l),
       "| hand-coded:", length(hand_l), "| dams:", length(dams_l),
       sprintf("| page: %.1f MB\n", file.size("outputs/interactive/species_map.html") / 1e6))
 })
 run_if_needed("species_map", step_species_map,
   inputs = c("templates/species_map.html", "data/derived/worms_habitat_check.csv",
              "data/derived/bulk_353_gbif_occurrences_clean.csv", "data/derived/invert_ext_gbif_occurrences_clean.csv",
-             "data/derived/corridor_edges_all.csv", file.path(data_root, "outputs", "domain", "invert_status_cells.rds")),
+             "data/derived/corridor_edges_all.csv", file.path(data_root, "outputs", "domain", "invert_status_cells.rds"),
+             file.path(data_root, "outputs", "interactive_geom",
+                       c("loc_basins.csv", "subcatchments.fgb", "river_systems.fgb", "canal_lines.fgb", "transfer_routes.fgb"))),
   outputs = "outputs/interactive/species_map.html")
 ```
 

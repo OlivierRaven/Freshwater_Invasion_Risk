@@ -1026,6 +1026,21 @@ occurrence count comfortably above the marginal-species threshold.
   - Layers: light grey (default) / terrain / satellite background; Esri Hydro Reference waterway overlay (all rivers, more detail when zoomed in); OSM navigation-canal divide crossings (hollow rings, on), other OSM canals (off by default: 3,700 points crowd the map), water transfers, hand-coded corridors; Global Dam Watch dams and locks (off).
   - No IUCN data in the page (IUCN terms: no redistribution). Needs internet for the tiles and the Leaflet library. Checked in headless Chrome: no console errors; *D. villosus* and carp render correctly.
 
+- **Corridor fixes and catchment view in the species map, 2026-12-22** (user: "corridors look a bit strange", "can we make it like the prawn map that you see catchments and sub catchment colour", "check what is happening in libia").
+  - **Libya:** the fan of lines was the Great Man-Made River. It pumps fossil groundwater from the Nubian Sandstone Aquifer through pipelines, so no river species can travel along it.
+    - **Rule added** (step `corridor_graph`, param `nonriver_intake`): transfers whose intake is groundwater, a spring or desalinated sea water are left out. 14 projects, e.g. the Great Man-Made River, Disi-Amman, Riyadh (Al-Jubail desalination), the Second Damascus project (Figeh Spring), Grootfontein-Omatako and Hargeisa.
+    - **Second over-linking fixed:** every route-part end used to count as a destination, so branching pipelines linked their junctions too. Now only terminal ends count: an end lying on a vertex of another part of the same project is a junction. 5,575 part ends → 2,505 terminal ends.
+    - **Effect:** transfer links 346 → 299 (207 projects); river systems joined 2,628 → 2,596 (53.6% of domain cells). All 48 hand-coded links are still found; the Sao Francisco northern axis is now joined only through other links. Invertebrate status shares are unchanged to two decimals (e.g. *D. villosus* 81% corridor-reachable).
+  - **Corridors drawn as their real geometry** (map and PNG maps):
+    - Transfers follow Cao et al.'s routes instead of straight intake→end lines.
+    - The species map draws the real OSM canal lines of the linking networks: navigation-tagged pieces on, others off by default; 3,176 network-by-type features, simplified to 0.0005°.
+    - Hand-coded links are now a dashed, schematic layer, off by default. They were the straight lines that looked wrong (e.g. Thames to Trent).
+  - **Catchments per species, as in the prawn map** (new step `species_map_geometry`, DuckDB, 0.5 min; outputs on Disk_OR `outputs/interactive_geom/`):
+    - Each record location is placed in its HydroBASINS level-8 sub-catchment: 375,698 of 388,619 locations; 26,929 sub-catchments in 5,611 river systems.
+    - The page shows the species' whole river systems (light, merged, simplified 0.02°) and the sub-catchments with records (darker, simplified 0.01°).
+    - Colour: by group, or for the 52 status species by the status of most records there. Popups give the record count and the number of other river systems joined by corridors.
+  - Page now 28 MB (was 12.5 MB). Checked in headless Chrome: *Wolffia arrhiza* (world and England close-up) and *D. villosus* render correctly.
+
 ---
 
 ## 11. Immediate next actions
