@@ -4390,6 +4390,263 @@ run_if_needed("fish_status", step_fish_status,
                 flag_min_cells = 20, flag_share = 0.3, near_native_km = 200))
 ```
 
+### 6j. Status per place for plants: WCVP + IUCN (2026-12-23)
+
+Same labels as the fish (6i), with two differences that follow from CLAUDE.md Section 3c:
+
+- **No river-system or corridor categories.** Waterbirds carry aquatic plants between river
+  systems, so the watershed divide is not a barrier and canals are not the route that matters.
+  Labels: native, uncertain, non-native (coded "non-native, other"), no information.
+- **Regions are WCVP TDWG level-3 regions** (botanical countries; Kew, release 2026-06-04), plus
+  IUCN level-8 sub-catchments for the 47 plants IUCN maps. Domain cells on the coast that fall
+  outside every TDWG polygon take the region that holds most of their river system.
+
+Rule, per species and domain cell:
+
+1. **native**: WCVP native region (incl. native but extinct there);
+2. **uncertain**: the two sources disagree (IUCN native outside the WCVP native range, or IUCN
+   introduced inside it); WCVP "location doubtful"; IUCN origin uncertain; and sub-catchments with records that no source calls introduced, within 200 km of
+   native area, in a country where the species is not native (same rule as the fish; in a
+   country where it is native they become **native**);
+3. **non-native**: every other region WCVP cover. WCVP list native ranges in full, so a region
+   they do not list is outside the native range;
+4. **no information**: no WCVP region and no IUCN code. Becomes non-native where SInAS lists the
+   country as alien, or on a continent where the species has no native range.
+
+Not in WCVP: the liverworts *Riccia fluitans* and *Ricciocarpos natans* (WCVP is vascular plants
+only) have no information except SInAS alien countries; *Nymphaea marliacea* is a garden hybrid,
+non-native everywhere. Hand corrections, with a source per row, go in
+`data/manual/plant_native_corrections.csv` (area_type `tdwg_region` or `outlet_box`).
+
+WCVP, not IUCN, decides native for plants. A first run that let IUCN native areas count as
+native (as for the fish) showed IUCN plant maps calling many well-known introductions native:
+*Najas minor* across Nunavut, Quebec and Ontario, *Hydrilla verticillata* in Germany, Spain,
+Britain and Texas, *Marsilea quadrifolia* in Texas and California. WCVP list several of these as
+introduced.
+
+Checks as for the fish: known cases, too-small native ranges, IUCN-WCVP agreement.
+
+```{r}
+#| label: step-plant-status
+step_plant_status <- quote({
+  suppressPackageStartupMessages({ library(tidyverse); library(terra); library(sf) })
+  nr_dir <- file.path(data_root, "native_ranges")
+  dom <- readRDS(file.path(data_root, "outputs", "domain", "domain_predictors.rds"))
+  template <- rast(file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif"))[[1]]
+  rs <- readRDS(file.path(data_root, "outputs", "domain", "domain_river_systems.rds"))
+
+  plants <- read_csv("data/derived/worms_habitat_check.csv", show_col_types = FALSE) |>
+    filter(in_stacks, str_starts(taxon_group, "Plant")) |> pull(species_requested)
+  wid <- read_csv("data/derived/native_range_match.csv", show_col_types = FALSE) |>
+    filter(species_requested %in% plants) |> dplyr::select(species_requested, wcvp_id = matched_as)
+  stopifnot(setequal(wid$species_requested, plants))
+
+  # ---- WCVP regions per domain cell ----
+  wdist <- data.table::fread(file.path(nr_dir, "wcvp", "extracted", "wcvp_distribution.csv"), sep = "|", quote = "") |>
+    as_tibble() |> mutate(plant_name_id = as.character(plant_name_id)) |>
+    filter(plant_name_id %in% wid$wcvp_id)
+  tdwg <- st_read(file.path(nr_dir, "tdwg_level3", "level3.shp"), quiet = TRUE)
+  tdwg$id <- seq_len(nrow(tdwg))
+  reg_raw <- tdwg$LEVEL3_COD[values(rasterize(vect(tdwg), template, field = "id"), mat = FALSE)[dom$cell]]
+  sys_reg <- tibble(main_bas = rs$main_bas, reg = reg_raw) |> filter(!is.na(main_bas), !is.na(reg)) |>
+    count(main_bas, reg) |> group_by(main_bas) |> slice_max(n, n = 1, with_ties = FALSE) |> ungroup()
+  reg_cell <- coalesce(reg_raw, sys_reg$reg[match(rs$main_bas, sys_reg$main_bas)])
+  cat("Domain cells with a TDWG region: raw", round(mean(!is.na(reg_raw)), 4),
+      "| after filling coastal cells from their river system", round(mean(!is.na(reg_cell)), 4), "\n")
+
+  # ---- corrections, IUCN, countries, SInAS, records ----
+  corr <- read_csv("data/manual/plant_native_corrections.csv", show_col_types = FALSE,
+                   col_types = cols(.default = "c"))
+  stopifnot(all(corr$species %in% plants), all(corr$area_type %in% c("tdwg_region", "outlet_box")),
+            all(corr$status %in% c("native", "uncertain", "exotic")))
+  iucn <- read_csv("data/derived/iucn_ranges_our_species.csv", show_col_types = FALSE,
+                   col_types = cols(hybas_id = "c")) |> filter(species_requested %in% plants)
+  ne <- st_read(file.path(nr_dir, "naturalearth", "ne_10m_admin_0_countries.shp"), quiet = TRUE) |>
+    transmute(iso3 = case_when(ISO_A3_EH != "-99" ~ ISO_A3_EH, NAME == "Kosovo" ~ "XKX", NAME == "N. Cyprus" ~ "CYN"),
+              continent = CONTINENT) |>
+    filter(!is.na(iso3))
+  ne$cid <- seq_len(nrow(ne))
+  cid_cell <- values(rasterize(vect(ne), template, field = "cid"), mat = FALSE)[dom$cell]
+  country_cell <- ne$iso3[cid_cell]
+  cont_cell <- ne$continent[cid_cell]
+  cont_cell[country_cell %in% c("RUS", "KAZ") & dom$x >= 60] <- "Asia"
+  cont_cell[country_cell %in% c("RUS", "KAZ") & dom$x < 60] <- "Europe"
+  sinas_alien <- read_csv("data/derived/sinas_country_status.csv", show_col_types = FALSE) |>
+    filter(status == "introduced")
+  outlets <- tibble(main_bas = rs$main_bas, dist = rs$dist_main, x = dom$x, y = dom$y) |>
+    filter(!is.na(main_bas)) |> group_by(main_bas) |> slice_min(dist, n = 1, with_ties = FALSE) |> ungroup()
+  box_systems <- function(b) {
+    v <- as.numeric(strsplit(b, ";")[[1]])
+    outlets$main_bas[outlets$x >= v[1] & outlets$x <= v[2] & outlets$y >= v[3] & outlets$y <= v[4]]
+  }
+  occ <- read_csv("data/derived/bulk_353_gbif_occurrences_clean.csv", show_col_types = FALSE,
+                  col_select = c(species_requested, decimalLatitude, decimalLongitude)) |>
+    filter(species_requested %in% plants)
+  occ$row <- match(cellFromXY(template, cbind(occ$decimalLongitude, occ$decimalLatitude)), dom$cell)
+  occ <- occ |> filter(!is.na(row)) |> distinct(species_requested, row)
+  status_levels <- c("native", "uncertain", "native river system", "non-native, corridor-reachable",
+                     "non-native, other", "no information")
+
+  status <- list()
+  check <- map_dfr(plants, function(sp) {
+    id <- wid$wcvp_id[wid$species_requested == sp]
+    d <- wdist |> filter(plant_name_id %in% id)
+    w_nat <- reg_cell %in% d$area_code_l3[d$introduced == 0 & d$location_doubtful == 0]
+    w_int <- reg_cell %in% d$area_code_l3[d$introduced == 1 & d$location_doubtful == 0]
+    w_dbt <- reg_cell %in% d$area_code_l3[d$location_doubtful == 1]
+    covered <- if (sp == "Nymphaea marliacea" || !is.na(id)) !is.na(reg_cell) else rep(FALSE, length(reg_cell))
+    for (k in which(corr$species == sp & corr$area_type == "tdwg_region")) {
+      w <- reg_cell %in% corr$area[k]
+      w_nat[w] <- corr$status[k] == "native"; w_int[w] <- corr$status[k] == "exotic"; w_dbt[w] <- corr$status[k] == "uncertain"
+    }
+    r <- iucn |> filter(species_requested == sp)
+    ic <- r$status[match(rs$hybas_id, r$hybas_id)]
+    i_nat <- ic %in% "native"; i_int <- ic %in% "introduced"; i_unc <- ic %in% "uncertain"
+    # WCVP is the authority for plants: IUCN plant maps call many introductions native (e.g. Najas
+    # minor across Canada, Hydrilla in Germany and Texas), so IUCN native outside WCVP native and
+    # IUCN introduced inside WCVP native both make the place "uncertain"
+    conflict <- (i_nat & !w_nat) | (i_int & w_nat)
+    nat <- w_nat & !i_int
+    unc <- !nat & (conflict | w_dbt | i_unc)
+    m_exo <- logical(length(nat))
+    for (k in which(corr$species == sp & corr$area_type == "outlet_box")) {
+      w <- rs$main_bas %in% box_systems(corr$area[k])
+      if (corr$status[k] == "native") { nat[w] <- TRUE; unc[w] <- FALSE }
+      if (corr$status[k] == "uncertain") { nat[w] <- FALSE; unc[w] <- TRUE }
+      if (corr$status[k] == "exotic") { nat[w] <- FALSE; unc[w] <- FALSE; m_exo[w] <- TRUE }
+    }
+    info <- covered | !is.na(ic) | m_exo
+    code <- case_when(nat ~ 1L, unc ~ 2L, !info ~ 6L, TRUE ~ 5L)
+
+    tab_min <- function(v) { tt <- table(v); names(tt)[tt >= 10] }
+    nat_cty <- tab_min(country_cell[code == 1L]); nat_cont <- tab_min(cont_cell[code == 1L])
+    sinas_c <- setdiff(sinas_alien$iso3[sinas_alien$species_requested == sp], nat_cty)
+    other_cont <- !is.na(cont_cell) & length(nat_cont) > 0 & !(cont_cell %in% nat_cont)
+    w6 <- code == 6L & (country_cell %in% sinas_c | other_cont)
+    code[w6] <- 5L
+
+    # unbacked records near the native area: per level-8 sub-catchment (plants cross divides)
+    rr <- occ$row[occ$species_requested == sp]
+    backed_cell <- function(i) w_int[i] | i_int[i] | m_exo[i] | country_cell[i] %in% sinas_c | other_cont[i] |
+      sp == "Nymphaea marliacea"
+    nn0 <- rr[code[rr] %in% 5:6]
+    unb <- nn0[!backed_cell(nn0)]
+    sub_inferred <- character(0); sub_unlisted <- character(0)
+    if (length(unb) && any(code == 1L)) {
+      nc <- which(code == 1L)
+      np <- unique(cbind(round(dom$x[nc] * 4) / 4, round(dom$y[nc] * 4) / 4))
+      d_km <- vapply(unb, \(i) min(6371 * acos(pmin(1, sin(dom$y[i] * pi / 180) * sin(np[, 2] * pi / 180) +
+                       cos(dom$y[i] * pi / 180) * cos(np[, 2] * pi / 180) * cos((np[, 1] - dom$x[i]) * pi / 180)))), 0)
+      near <- unb[d_km <= near_native_km]
+      backed_sub <- unique(rs$hybas_id[nn0[backed_cell(nn0)]])
+      near_nat <- near[country_cell[near] %in% nat_cty]
+      sub_inferred <- setdiff(unique(rs$hybas_id[near_nat]), c(NA, backed_sub))
+      sub_unlisted <- setdiff(unique(rs$hybas_id[near]), c(NA, backed_sub, sub_inferred))
+      code[rs$hybas_id %in% sub_inferred & code %in% 5:6] <- 1L
+      code[rs$hybas_id %in% sub_unlisted & code %in% 5:6] <- 2L
+    }
+    status[[sp]] <<- as.raw(code)
+
+    nn <- rr[code[rr] == 5L]
+    backed <- backed_cell(nn)
+    un_reg <- sort(table(coalesce(reg_cell[nn[!backed]], "none")), decreasing = TRUE)
+    tibble(species = sp, in_wcvp = !is.na(id), in_iucn = nrow(r) > 0,
+           wcvp_native_regions = sum(d$introduced == 0), wcvp_intro_regions = sum(d$introduced == 1),
+           cells_native = sum(code == 1), cells_uncertain = sum(code == 2), cells_other = sum(code == 5),
+           cells_no_info = sum(code == 6),
+           cells_iucn_native_not_wcvp = sum(i_nat & !w_nat), cells_iucn_intro_in_wcvp_native = sum(i_int & w_nat),
+           subcatch_inferred_native = length(sub_inferred), subcatch_unlisted_near_native = length(sub_unlisted),
+           cells_noinfo_to_nonnative = sum(w6),
+           record_cells = length(rr),
+           rec_native = mean(code[rr] == 1), rec_uncertain = mean(code[rr] == 2),
+           rec_nonnative = mean(code[rr] == 5), rec_no_info = mean(code[rr] == 6),
+           nonnative_record_cells = length(nn), nonnative_unbacked = if (length(nn)) mean(!backed) else NA_real_,
+           top_unbacked_regions = paste0(names(un_reg)[seq_len(min(5, length(un_reg)))], ":",
+                                         un_reg[seq_len(min(5, length(un_reg)))], collapse = " "))
+  })
+  check <- check |> mutate(across(where(is.double), ~ round(.x, 3)),
+                           flag_small_native = nonnative_record_cells >= flag_min_cells & nonnative_unbacked >= flag_share)
+  saveRDS(list(levels = status_levels, status = status),
+          file.path(data_root, "outputs", "domain", "plant_status_cells.rds"))
+  write_csv(check, "data/derived/plant_status_check.csv")
+
+  # ---- known cases ----
+  known <- tribble(
+    ~species, ~place, ~lon, ~lat, ~expected,
+    "Pontederia crassipes", "Amazon, Manaus", -60.0, -3.1, "native",
+    "Pontederia crassipes", "Lake Victoria, Kisumu", 34.75, -0.1, "non-native",
+    "Pontederia crassipes", "St Johns, Florida", -81.6, 29.5, "non-native",
+    "Elodea nuttallii", "Mississippi, St Louis", -90.2, 38.6, "native",
+    "Elodea nuttallii", "Rhine, Cologne", 6.96, 50.94, "non-native",
+    "Elodea densa", "Parana, Corrientes", -58.8, -27.5, "native",
+    "Elodea densa", "Waikato, New Zealand", 175.3, -37.8, "non-native",
+    "Lagarosiphon major", "Waikato, New Zealand", 175.3, -37.8, "non-native",
+    "Lagarosiphon major", "Thames, Reading", -0.97, 51.46, "non-native",
+    "Myriophyllum spicatum", "Danube, Budapest", 19.05, 47.5, "native",
+    "Myriophyllum spicatum", "Lake Erie", -81.5, 42.0, "non-native",
+    "Hydrilla verticillata", "Yangtze, Wuhan", 114.3, 30.6, "native",
+    "Hydrilla verticillata", "St Johns, Florida", -81.6, 29.5, "non-native",
+    "Salvinia molesta", "Paraiba do Sul, Campos", -41.4, -21.7, "native",
+    "Salvinia molesta", "Brisbane River", 152.9, -27.5, "non-native",
+    "Lysichiton americanus", "Fraser, Mission", -122.3, 49.13, "native",
+    "Lysichiton americanus", "Thames, Reading", -0.97, 51.46, "non-native",
+    "Azolla filiculoides", "Mississippi, Memphis", -90.1, 35.1, "native",
+    "Azolla filiculoides", "Thames, Reading", -0.97, 51.46, "non-native",
+    "Trapa natans", "Danube, Budapest", 19.05, 47.5, "native",
+    "Trapa natans", "Hudson, Kingston", -73.95, 41.95, "non-native",
+    "Cabomba caroliniana", "Mississippi, Memphis", -90.1, 35.1, "native",
+    "Cabomba caroliniana", "Brisbane River", 152.9, -27.5, "non-native",
+    "Sagittaria platyphylla", "Mississippi, Memphis", -90.1, 35.1, "native",
+    "Sagittaria platyphylla", "Murray, Renmark", 140.7, -34.2, "non-native",
+    "Myriophyllum aquaticum", "Parana, Corrientes", -58.8, -27.5, "native",
+    "Myriophyllum aquaticum", "Thames, Reading", -0.97, 51.46, "non-native",
+    "Nymphoides peltata", "Danube, Budapest", 19.05, 47.5, "native",
+    "Nymphoides peltata", "Hudson, Kingston", -73.95, 41.95, "non-native",
+    "Potamogeton crispus", "Danube, Budapest", 19.05, 47.5, "native",
+    "Potamogeton crispus", "Mississippi, St Louis", -90.2, 38.6, "non-native")
+  stopifnot(all(known$species %in% plants))
+  place_row <- function(lon, lat) {
+    near <- which(abs(dom$x - lon) <= 0.25 & abs(dom$y - lat) <= 0.25)
+    near[which.max(dom$logQ_mean[near])]
+  }
+  known <- known |>
+    mutate(row = map2_int(lon, lat, place_row),
+           got = map2_chr(species, row, \(s, r) status_levels[as.integer(status[[s]][r])]),
+           got_simple = case_when(got == "native" ~ "native", startsWith(got, "non-native") ~ "non-native", TRUE ~ got),
+           ok = got_simple == expected) |>
+    dplyr::select(-row)
+  write_csv(known, "data/derived/plant_status_known_cases.csv")
+
+  cat("\nKnown cases:", sum(known$ok), "of", nrow(known), "as expected\n")
+  print(known |> filter(!ok) |> dplyr::select(species, place, expected, got), n = Inf)
+  cat("\nStatus of record cells, median across", length(plants), "plants (mean in brackets):\n")
+  print(check |> summarise(across(starts_with("rec_"), \(v) sprintf("%.3f (%.3f)", median(v, na.rm = TRUE), mean(v, na.rm = TRUE)))) |>
+          pivot_longer(everything()), n = Inf)
+  dc <- check |> summarise(across(c(cells_native, cells_uncertain, cells_other, cells_no_info), sum))
+  cat("\nShare of all species x domain cells:\n"); print(round(dc / sum(dc), 3))
+  cat("\nIn IUCN:", sum(check$in_iucn), "| IUCN native outside WCVP native range (made uncertain):",
+      sum(check$cells_iucn_native_not_wcvp > 0), "species, median",
+      median(check$cells_iucn_native_not_wcvp[check$cells_iucn_native_not_wcvp > 0]), "cells",
+      "| IUCN introduced inside WCVP native range:", sum(check$cells_iucn_intro_in_wcvp_native > 0), "species\n")
+  cat("Sub-catchments with unbacked records within", near_native_km, "km of native area: native",
+      sum(check$subcatch_inferred_native), "in", sum(check$subcatch_inferred_native > 0), "species | uncertain",
+      sum(check$subcatch_unlisted_near_native), "in", sum(check$subcatch_unlisted_near_native > 0), "species\n")
+  cat("Non-native record cells backed by a source:",
+      round(1 - sum(check$nonnative_unbacked * check$nonnative_record_cells, na.rm = TRUE) / sum(check$nonnative_record_cells), 3), "\n")
+  cat("\nFlagged as possibly too-small native range (>=", flag_min_cells, "non-native record cells, >=",
+      flag_share, "not backed by any source):", sum(check$flag_small_native, na.rm = TRUE), "species\n")
+  print(check |> filter(flag_small_native) |> arrange(desc(nonnative_record_cells * nonnative_unbacked)) |>
+          dplyr::select(species, record_cells, rec_native, nonnative_record_cells, nonnative_unbacked, top_unbacked_regions),
+        n = Inf, width = Inf)
+})
+run_if_needed("plant_status", step_plant_status,
+  inputs = c("data/derived/worms_habitat_check.csv", "data/derived/native_range_match.csv",
+             "data/derived/iucn_ranges_our_species.csv", "data/derived/sinas_country_status.csv",
+             "data/manual/plant_native_corrections.csv"),
+  outputs = c("data/derived/plant_status_check.csv", "data/derived/plant_status_known_cases.csv"),
+  params = list(flag_min_cells = 20, flag_share = 0.3, near_native_km = 200))
+```
+
 ### 6d. Null-model test
 
 <!-- FILL IN: spatial randomization null-model test on the refitted,
@@ -4859,7 +5116,7 @@ terrain or satellite background; the Esri waterway overlay (all rivers, more det
 the corridors (OSM navigation-canal divide crossings; other OSM canals as a separate layer, off by
 default because they crowd the map; water transfers; hand-coded links); Global Dam Watch
 dams and locks (off by default). Points are coloured by the five status categories (Section 3c)
-where those exist (so far the 52 literature-coded invertebrates), otherwise by whether they lie
+where those exist (fish, plants and the 52 literature-coded invertebrates), otherwise by whether they lie
 in the river/lake domain. The page code is in `templates/species_map.html`; this step fills in
 the data. It needs an internet connection for the map tiles and the Leaflet library. No IUCN
 data go into the page (IUCN terms: no redistribution).
@@ -4977,8 +5234,9 @@ step_species_map <- quote({
       sum(!is.na(near)), "\n")
   st_inv <- readRDS(file.path(data_root, "outputs", "domain", "invert_status_cells.rds"))
   st_fish <- readRDS(file.path(data_root, "outputs", "domain", "fish_status_cells.rds"))
-  stopifnot(identical(st_fish$levels[1:5], st_inv$levels))
-  st <- list(levels = st_fish$levels, status = c(st_inv$status, st_fish$status))
+  st_plant <- readRDS(file.path(data_root, "outputs", "domain", "plant_status_cells.rds"))
+  stopifnot(identical(st_fish$levels[1:5], st_inv$levels), identical(st_plant$levels, st_fish$levels))
+  st <- list(levels = st_fish$levels, status = c(st_inv$status, st_fish$status, st_plant$status))
   occ$flag <- ifelse(is.na(occ$row), 0L, 1L)
   for (s in names(st$status)) {
     i <- which(occ$species_requested == s & !is.na(occ$row))
@@ -5108,7 +5366,7 @@ step_species_map <- quote({
     note = paste0("Built ", Sys.Date(), " from analysis.qmd (step species_map). Records: GBIF (cleaned, Sections 3a-3b). ",
                   "Canals: OpenStreetMap contributors (ODbL) via Overture Maps. Transfers: Cao, Yuan &amp; Zhang 2026, Sci Data. ",
                   "Dams: Global Dam Watch v1.0 (Lehner et al. 2024). Catchments: HydroBASINS level 8 (Lehner &amp; Grill 2013). ",
-                  "Status: Tedesco et al. 2017 + IUCN (fish, Section 6i), literature-coded regions (invertebrates, Section 6h). ",
+                  "Status: Tedesco et al. 2017 + IUCN (fish, Section 6i), WCVP (plants, Section 6j), literature-coded regions (invertebrates, Section 6h). ",
                   "Transfers: drawn as straight intake-to-delivery links, each checked by hand (Section 6g)."))
   js <- paste0("const DATA = ", jsonlite::toJSON(data, auto_unbox = TRUE, digits = NA, null = "null"), ";")
   html <- readLines("templates/species_map.html", warn = FALSE)
@@ -5124,7 +5382,7 @@ run_if_needed("species_map", step_species_map,
              "data/derived/bulk_353_gbif_occurrences_clean.csv", "data/derived/invert_ext_gbif_occurrences_clean.csv",
              "data/derived/corridor_edges_all.csv", "data/derived/transfer_links_review.csv",
              file.path(data_root, "outputs", "domain", "invert_status_cells.rds"),
-             "data/derived/fish_status_check.csv",
+             "data/derived/fish_status_check.csv", "data/derived/plant_status_check.csv",
              file.path(data_root, "outputs", "interactive_geom",
                        c("loc_basins.csv", "subcatchments.fgb", "river_systems.fgb", "canal_lines.fgb", "transfer_routes.fgb"))),
   outputs = "outputs/interactive/species_map.html")

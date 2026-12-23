@@ -1109,6 +1109,36 @@ occurrence count comfortably above the marginal-species threshold.
     - Record cells, median: native 0.93, no information 0.
     - *C. rubrofuscus* stays "uncertain" in Japan (IUCN origin uncertain) and native in Taiwan (IUCN); koi records elsewhere are non-native.
 
+- **Status per place for the 68 plants, 2026-12-23** (`analysis.qmd` 6j, step `plant_status`, 0.7 min; user: keep the near-native rule as the main setting and move on to plants).
+  - **Rule:**
+    - **Sources:** WCVP (Kew 2026-06) TDWG level-3 regions, plus IUCN level-8 sub-catchments for the 47 plants IUCN maps.
+    - **Labels:** native / uncertain / non-native / no information. No "native river system" or "corridor-reachable" split: waterbirds carry plants across divides (Section 3c).
+    - **WCVP is the authority on native.** A region WCVP do not list counts as non-native: their native ranges are complete; their introduced lists are not.
+    - Domain cells outside every TDWG polygon (coast) take the region holding most of their river system. Coverage: 99.44% raw, 99.94% after filling.
+    - Same rules as the fish for near-native records and "no information", but applied per level-8 sub-catchment, not per river system.
+    - Not in WCVP: the liverworts *Riccia fluitans* and *Ricciocarpos natans* (vascular plants only) have no information except SInAS alien countries; *Nymphaea marliacea* (garden hybrid) is non-native everywhere.
+    - Hand corrections file `data/manual/plant_native_corrections.csv`; empty so far.
+  - **IUCN plant maps are not used for native area.** A first run that let IUCN native areas count as native (as for the fish) found IUCN calling many well-known introductions native:
+    - *Najas minor* across Nunavut, Quebec and Ontario;
+    - *Hydrilla verticillata* in Germany, Spain, Britain and Texas;
+    - *Marsilea quadrifolia* in Texas and California.
+
+    WCVP list several of these as introduced. Now IUCN native outside the WCVP native range, or IUCN introduced inside it, makes the place **uncertain**. That applies to all 47 IUCN plants, median 1,633 cells per species. IUCN introduced still backs non-native records.
+  - **Checks:**
+    - Known cases 31 of 31 as expected (15 species). Examples: water hyacinth native in the Amazon and non-native in Lake Victoria and Florida; *Elodea nuttallii* native in the Mississippi, non-native in the Rhine; *Hydrilla* native in the Yangtze, non-native in Florida; *Salvinia molesta* native in the Paraíba do Sul, non-native in the Brisbane River.
+    - Non-native record cells backed by a source: 97%.
+    - One flag: *Pistia stratiotes* in New South Wales (6 cells), where WCVP list it for northern Australia only. Probably a real southward spread; left as non-native.
+  - **Results:**
+
+    | | Native | Uncertain | Non-native | No information |
+    |---|---|---|---|---|
+    | Record cells, median (mean) | 0.96 (0.75) | 0 (0.014) | 0.04 (0.21) | 0 (0.03) |
+    | Species × domain cells | 25.9% | 1.6% | 69.5% | 2.9% (the two liverworts) |
+
+    Near-native rule: 154 sub-catchments in 32 species became native, 57 in 20 species uncertain.
+  - The species map now colours plants by status; screenshots of water hyacinth and *E. nuttallii* look right.
+  - **Next:** the 62 invertebrates with IUCN ranges, then rebuild the stacks.
+
 ---
 
 ## 11. Immediate next actions

@@ -1,0 +1,32 @@
+species,place,lon,lat,expected,got,got_simple,ok
+Pontederia crassipes,"Amazon, Manaus",-60,-3.1,native,native,native,TRUE
+Pontederia crassipes,"Lake Victoria, Kisumu",34.75,-0.1,non-native,"non-native, other",non-native,TRUE
+Pontederia crassipes,"St Johns, Florida",-81.6,29.5,non-native,"non-native, other",non-native,TRUE
+Elodea nuttallii,"Mississippi, St Louis",-90.2,38.6,native,native,native,TRUE
+Elodea nuttallii,"Rhine, Cologne",6.96,50.94,non-native,"non-native, other",non-native,TRUE
+Elodea densa,"Parana, Corrientes",-58.8,-27.5,native,native,native,TRUE
+Elodea densa,"Waikato, New Zealand",175.3,-37.8,non-native,"non-native, other",non-native,TRUE
+Lagarosiphon major,"Waikato, New Zealand",175.3,-37.8,non-native,"non-native, other",non-native,TRUE
+Lagarosiphon major,"Thames, Reading",-0.97,51.46,non-native,"non-native, other",non-native,TRUE
+Myriophyllum spicatum,"Danube, Budapest",19.05,47.5,native,native,native,TRUE
+Myriophyllum spicatum,Lake Erie,-81.5,42,non-native,"non-native, other",non-native,TRUE
+Hydrilla verticillata,"Yangtze, Wuhan",114.3,30.6,native,native,native,TRUE
+Hydrilla verticillata,"St Johns, Florida",-81.6,29.5,non-native,"non-native, other",non-native,TRUE
+Salvinia molesta,"Paraiba do Sul, Campos",-41.4,-21.7,native,native,native,TRUE
+Salvinia molesta,Brisbane River,152.9,-27.5,non-native,"non-native, other",non-native,TRUE
+Lysichiton americanus,"Fraser, Mission",-122.3,49.13,native,native,native,TRUE
+Lysichiton americanus,"Thames, Reading",-0.97,51.46,non-native,"non-native, other",non-native,TRUE
+Azolla filiculoides,"Mississippi, Memphis",-90.1,35.1,native,native,native,TRUE
+Azolla filiculoides,"Thames, Reading",-0.97,51.46,non-native,"non-native, other",non-native,TRUE
+Trapa natans,"Danube, Budapest",19.05,47.5,native,native,native,TRUE
+Trapa natans,"Hudson, Kingston",-73.95,41.95,non-native,"non-native, other",non-native,TRUE
+Cabomba caroliniana,"Mississippi, Memphis",-90.1,35.1,native,native,native,TRUE
+Cabomba caroliniana,Brisbane River,152.9,-27.5,non-native,"non-native, other",non-native,TRUE
+Sagittaria platyphylla,"Mississippi, Memphis",-90.1,35.1,native,native,native,TRUE
+Sagittaria platyphylla,"Murray, Renmark",140.7,-34.2,non-native,"non-native, other",non-native,TRUE
+Myriophyllum aquaticum,"Parana, Corrientes",-58.8,-27.5,native,native,native,TRUE
+Myriophyllum aquaticum,"Thames, Reading",-0.97,51.46,non-native,"non-native, other",non-native,TRUE
+Nymphoides peltata,"Danube, Budapest",19.05,47.5,native,native,native,TRUE
+Nymphoides peltata,"Hudson, Kingston",-73.95,41.95,non-native,"non-native, other",non-native,TRUE
+Potamogeton crispus,"Danube, Budapest",19.05,47.5,native,native,native,TRUE
+Potamogeton crispus,"Mississippi, St Louis",-90.2,38.6,non-native,"non-native, other",non-native,TRUE
