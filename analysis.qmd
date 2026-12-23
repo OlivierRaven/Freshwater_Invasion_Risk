@@ -4740,6 +4740,337 @@ run_if_needed("plant_status", step_plant_status,
   params = list(flag_min_cells = 20, flag_share = 0.3, near_native_km = 200))
 ```
 
+### 6k. Status per place for the 62 invertebrates with IUCN ranges (2026-12-23)
+
+The last group without a status: the bivalves, gastropods, crayfish and shrimps that IUCN maps
+per HydroBASINS level-8 sub-catchment (6f). Same six labels and the same rules as the fish
+(6i), with IUCN as the only spatial source:
+
+1. **native**: an IUCN native sub-catchment;
+2. **uncertain**: IUCN origin uncertain, hand-coded uncertain areas, and river systems with
+   records that no source calls introduced within 200 km of native area, outside the countries
+   where the species is native (inside them such systems become native);
+3. **native river system**, 4. **non-native, corridor-reachable**, 5. **non-native, other**:
+   as in Section 3c;
+6. **no information**: no IUCN code for the species there. Becomes non-native where SInAS lists
+   the country as alien, or on a continent where the species has no native range.
+
+Cells outside every country polygon (lakes, coasts) take the country and continent most common in
+their river system. Continents come from Natural Earth, with two fixes: Russia and Kazakhstan east of 60°E count as
+Asia (as for the fish), and France's overseas areas (French Guiana, the Antilles, Réunion,
+Mayotte, New Caledonia, Polynesia) take the continent where they lie, not Europe.
+
+**Hand corrections** (`data/manual/invert_iucn_corrections.csv`, one source per row). A first
+look found IUCN maps that are wrong for our purpose:
+
+- *Procambarus virginalis* (marbled crayfish) has no IUCN map. The GBIF synonym match took the range of
+  its parent species *P. fallax* (Florida), but no wild native population of the marbled crayfish is
+  known, so it is non-native everywhere;
+- *Corbicula fluminea* has no IUCN map either; the match took *C. aurea* (India, Nepal);
+- the IUCN native maps of *Physella acuta* (304 cells) and *Sinanodonta woodiana* (113 cells)
+  cover only a small part of the native range;
+- IUCN codes some invaded areas as native: *Melanoides tuberculata* and *Tarebia granifera* in
+  the Americas, *Radix auricularia*, *Pisidium amnicum* and *Valvata piscinalis* in North
+  America, and *Procambarus acutus* in Cyprus.
+
+Actions: `no_native_range` (non-native everywhere), `replace_native` (IUCN native ignored; the
+area is native), `not_native` (IUCN native cells in the area count as introduced), `introduced`
+(a documented introduction outside the IUCN map: the area is non-native unless native), `uncertain`
+(the area becomes uncertain unless it is native through a `replace_native` row). Areas use the
+token language of 6h (`ISO3`, `ISO3[lon1;lon2;lat1;lat2]`, `box[...]`, `cont:Name`). For
+`replace_native` and `uncertain` areas the countries are snapped to level-5 units as in 6h.
+
+Checks as for the fish: known cases, too-small native ranges, and the share of non-native
+record cells backed by a source (IUCN introduced, a `not_native` area, a SInAS-alien country,
+or another continent).
+
+```{r}
+#| label: step-invert-iucn-status
+step_invert_iucn_status <- quote({
+  suppressPackageStartupMessages({ library(tidyverse); library(terra); library(sf) })
+  nr_dir <- file.path(data_root, "native_ranges")
+  dom <- readRDS(file.path(data_root, "outputs", "domain", "domain_predictors.rds"))
+  template <- rast(file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif"))[[1]]
+  rs <- readRDS(file.path(data_root, "outputs", "domain", "domain_river_systems.rds"))
+  edges <- read_csv("data/derived/corridor_edges_all.csv", show_col_types = FALSE,
+                    col_types = cols(main_bas_a = "c", main_bas_b = "c")) |>
+    filter(!same_system, is.na(opened) | opened >= corridor_min_year, source %in% corridor_sources)
+
+  lit <- read_csv("data/manual/invert_native_regions.csv", show_col_types = FALSE)$species
+  inv <- read_csv("data/derived/iucn_coverage.csv", show_col_types = FALSE) |>
+    filter(in_stacks, in_iucn, taxon_group != "Fish", !startsWith(taxon_group, "Plant")) |>
+    pull(species_requested)
+  stopifnot(!length(intersect(inv, lit)))
+  corr <- read_csv("data/manual/invert_iucn_corrections.csv", show_col_types = FALSE)
+  stopifnot(all(corr$species %in% inv),
+            all(corr$action %in% c("no_native_range", "replace_native", "not_native", "introduced", "uncertain")))
+  iucn <- read_csv("data/derived/iucn_ranges_our_species.csv", show_col_types = FALSE,
+                   col_types = cols(hybas_id = "c")) |> filter(species_requested %in% inv)
+
+  # ---- countries and continents per domain cell ----
+  ne <- st_read(file.path(nr_dir, "naturalearth", "ne_10m_admin_0_countries.shp"), quiet = TRUE) |>
+    transmute(iso3 = case_when(ISO_A3_EH != "-99" ~ ISO_A3_EH, NAME == "Kosovo" ~ "XKX", NAME == "N. Cyprus" ~ "CYN"),
+              continent = CONTINENT) |>
+    filter(!is.na(iso3))
+  ne$cid <- seq_len(nrow(ne))
+  cid_cell <- values(rasterize(vect(ne), template, field = "cid"), mat = FALSE)[dom$cell]
+  country_cell <- ne$iso3[cid_cell]
+  cont_cell <- ne$continent[cid_cell]
+  cont_cell[country_cell %in% c("RUS", "KAZ") & dom$x >= 60] <- "Asia"   # Natural Earth puts all of Russia in Europe
+  cont_cell[country_cell %in% c("RUS", "KAZ") & dom$x < 60] <- "Europe"
+  fra <- country_cell %in% "FRA" & !(dom$x > -6 & dom$x < 10 & dom$y > 41 & dom$y < 52)   # France's overseas areas
+  cont_cell[fra] <- case_when(dom$x[fra] < -30 & dom$y[fra] < 10 ~ "South America", dom$x[fra] < -100 ~ "Oceania",
+                              dom$x[fra] < -30 ~ "North America", dom$x[fra] < 100 ~ "Africa", TRUE ~ "Oceania")
+  # cells outside every country polygon (lakes, coasts) take the country and continent most common in their river system
+  mode_by_sys <- function(v) {
+    m <- tibble(s = rs$main_bas, v = v) |> filter(!is.na(s), !is.na(v)) |> count(s, v) |>
+      group_by(s) |> slice_max(n, n = 1, with_ties = FALSE) |> ungroup()
+    w <- is.na(v) & !is.na(rs$main_bas)
+    v[w] <- m$v[match(rs$main_bas[w], m$s)]
+    v
+  }
+  n_na <- sum(is.na(country_cell))
+  country_cell <- mode_by_sys(country_cell); cont_cell <- mode_by_sys(cont_cell)
+  cat("Domain cells without a country:", n_na, "| after filling from the river system:", sum(is.na(country_cell)), "\n")
+  sinas_alien <- read_csv("data/derived/sinas_country_status.csv", show_col_types = FALSE) |> filter(status == "introduced")
+
+  # ---- areas: the token language of 6h (countries, boxes, continents), snapped to level-5 units ----
+  in_box <- function(arg) {
+    v <- as.numeric(strsplit(arg, ";", fixed = TRUE)[[1]]); stopifnot(length(v) == 4)
+    dom$x >= v[1] & dom$x <= v[2] & dom$y >= v[3] & dom$y <= v[4]
+  }
+  snap <- function(area) { share <- tapply(area, rs$pfaf5, mean); rs$pfaf5 %in% names(share)[share >= snap_share] }
+  eval_atom <- function(a) {
+    m <- regmatches(a, regexec("^([A-Za-z: ]+?)(\\[([^]]*)\\])?$", a))[[1]]
+    if (length(m) == 0) stop("cannot read token '", a, "'")
+    head <- m[2]; arg <- m[4]
+    if (head == "box") return(in_box(arg))
+    if (startsWith(head, "cont:")) {
+      cn <- sub("cont:", "", head); stopifnot(cn %in% cont_cell)
+      return(cont_cell %in% cn & (if (nzchar(arg)) in_box(arg) else TRUE))
+    }
+    if (!grepl("^[A-Z]{3}$", head) || !head %in% ne$iso3) stop("unknown token '", a, "'")
+    country_cell %in% head & (if (nzchar(arg)) in_box(arg) else TRUE)
+  }
+  area_of <- function(s, snapped) {
+    toks <- trimws(strsplit(s, ";\\s*(?![^\\[]*\\])", perl = TRUE)[[1]])
+    a <- Reduce(`|`, map(toks, eval_atom), rep(FALSE, nrow(dom)))
+    if (snapped) snap(a) else a
+  }
+
+  # ---- corridors ----
+  reach <- function(start) {
+    seen <- start; frontier <- start
+    repeat {
+      nb <- c(edges$main_bas_b[edges$main_bas_a %in% frontier], edges$main_bas_a[edges$main_bas_b %in% frontier])
+      new <- setdiff(nb, seen)
+      if (!length(new)) break
+      seen <- c(seen, new); frontier <- new
+    }
+    seen
+  }
+  status_levels <- c("native", "uncertain", "native river system", "non-native, corridor-reachable",
+                     "non-native, other", "no information")
+
+  # ---- records (one per domain cell) ----
+  cols <- c("species_requested", "decimalLatitude", "decimalLongitude")
+  occ <- bind_rows(read_csv("data/derived/occurrences_with_predictors.csv", col_select = all_of(cols), show_col_types = FALSE),
+                   read_csv("data/derived/invert_ext_gbif_occurrences_clean.csv", col_select = all_of(cols), show_col_types = FALSE)) |>
+    filter(species_requested %in% inv)
+  occ$row <- match(cellFromXY(template, cbind(occ$decimalLongitude, occ$decimalLatitude)), dom$cell)
+  occ <- occ |> filter(!is.na(row)) |> distinct(species_requested, row)
+
+  status <- list()
+  check <- map_dfr(inv, function(sp) {
+    r <- iucn |> filter(species_requested == sp)
+    ic <- r$status[match(rs$hybas_id, r$hybas_id)]
+    i_nat <- ic %in% "native"; i_int <- ic %in% "introduced"; i_unc <- ic %in% "uncertain"
+    iucn_native_cells <- sum(i_nat)
+    cs <- corr |> filter(species == sp)
+    m_info <- logical(nrow(dom)); m_exo <- logical(nrow(dom)); repl <- logical(nrow(dom))
+    if (any(cs$action == "no_native_range")) {
+      i_nat[] <- FALSE; i_unc[] <- FALSE; m_exo[] <- TRUE; m_info[] <- TRUE
+    }
+    if (any(cs$action == "replace_native")) {
+      repl <- Reduce(`|`, map(cs$area[cs$action == "replace_native"], area_of, snapped = TRUE))
+      i_nat <- repl; m_info <- m_info | repl
+    }
+    for (a in cs$area[cs$action == "not_native"]) {
+      w <- area_of(a, snapped = FALSE) & i_nat
+      i_nat[w] <- FALSE; m_exo[w] <- TRUE
+    }
+    for (a in cs$area[cs$action == "introduced"]) {   # documented introductions outside the IUCN map
+      w <- area_of(a, snapped = FALSE) & !i_nat
+      m_exo[w] <- TRUE
+    }
+    for (a in cs$area[cs$action == "uncertain"]) {
+      w <- area_of(a, snapped = TRUE) & !repl
+      i_nat[w] <- FALSE; i_unc[w] <- TRUE; m_info[w] <- TRUE
+    }
+    nat <- i_nat; unc <- !nat & i_unc
+    nat_sys <- setdiff(unique(rs$main_bas[nat]), NA)
+    in_sys <- rs$main_bas %in% nat_sys
+    in_cor <- rs$main_bas %in% setdiff(reach(nat_sys), nat_sys)
+    info <- !is.na(ic) | m_info | m_exo
+    code <- case_when(nat ~ 1L, unc ~ 2L, in_sys ~ 3L, !info ~ 6L, in_cor ~ 4L, TRUE ~ 5L)
+
+    # "no information" becomes non-native in SInAS-alien countries (where the species is not also
+    # native) and on continents without native range
+    tab_min <- function(v) { tt <- table(v); names(tt)[tt >= 10] }
+    nat_cty <- tab_min(country_cell[code == 1L]); nat_cont <- tab_min(cont_cell[code == 1L])
+    sinas_c <- setdiff(sinas_alien$iso3[sinas_alien$species_requested == sp], nat_cty)
+    other_cont <- !is.na(cont_cell) & length(nat_cont) > 0 & !(cont_cell %in% nat_cont)
+    w6 <- code == 6L & (country_cell %in% sinas_c | other_cont)
+    code[w6] <- if_else(in_cor[w6], 4L, 5L)
+
+    # records that no source calls introduced, near native area (as for the fish)
+    rr <- occ$row[occ$species_requested == sp]
+    backed_cell <- function(i) i_int[i] | m_exo[i] | country_cell[i] %in% sinas_c | other_cont[i]
+    nn0 <- rr[code[rr] %in% 4:6]
+    unb <- nn0[!backed_cell(nn0)]
+    sys_unlisted <- character(0); sys_inferred <- character(0)
+    if (length(unb) && any(code == 1L)) {
+      nc <- which(code == 1L)
+      np <- unique(cbind(round(dom$x[nc] * 4) / 4, round(dom$y[nc] * 4) / 4))
+      d_km <- vapply(unb, \(i) min(6371 * acos(pmin(1, sin(dom$y[i] * pi / 180) * sin(np[, 2] * pi / 180) +
+                       cos(dom$y[i] * pi / 180) * cos(np[, 2] * pi / 180) * cos((np[, 1] - dom$x[i]) * pi / 180)))), 0)
+      near <- unb[d_km <= near_native_km]
+      backed_sys <- unique(rs$main_bas[nn0[backed_cell(nn0)]])
+      near_nat <- near[country_cell[near] %in% nat_cty]
+      sys_inferred <- setdiff(unique(rs$main_bas[near_nat]), c(NA, backed_sys))
+      sys_unlisted <- setdiff(unique(rs$main_bas[near]), c(NA, backed_sys, sys_inferred))
+      code[rs$main_bas %in% sys_inferred & code %in% 4:6] <- 1L
+      code[rs$main_bas %in% sys_unlisted & code %in% 4:6] <- 2L
+      code[near_nat[is.na(rs$main_bas[near_nat])]] <- 1L
+      code[setdiff(near, near_nat)[is.na(rs$main_bas[setdiff(near, near_nat)])]] <- 2L
+    }
+    status[[sp]] <<- as.raw(code)
+
+    nn <- rr[code[rr] %in% 4:5]
+    backed <- backed_cell(nn)
+    un_cty <- sort(table(coalesce(country_cell[nn[!backed]], "none")), decreasing = TRUE)
+    tibble(species = sp, corrected = paste(sort(unique(cs$action)), collapse = " "),
+           iucn_native_cells = iucn_native_cells, iucn_intro_cells = sum(ic %in% "introduced"),
+           cells_native = sum(code == 1), cells_uncertain = sum(code == 2), cells_native_system = sum(code == 3),
+           cells_corridor = sum(code == 4), cells_other = sum(code == 5), cells_no_info = sum(code == 6),
+           systems_unlisted_near_native = length(sys_unlisted), systems_inferred_native = length(sys_inferred),
+           cells_noinfo_to_nonnative = sum(w6), native_continents = paste(nat_cont, collapse = ", "),
+           native_top_countries = { tt <- sort(table(country_cell[code == 1L]), decreasing = TRUE)
+                                    paste0(names(tt)[seq_len(min(6, length(tt)))], ":", tt[seq_len(min(6, length(tt)))], collapse = " ") },
+           record_cells = length(rr),
+           rec_native = mean(code[rr] == 1), rec_uncertain = mean(code[rr] == 2), rec_native_system = mean(code[rr] == 3),
+           rec_corridor = mean(code[rr] == 4), rec_other = mean(code[rr] == 5), rec_no_info = mean(code[rr] == 6),
+           nonnative_record_cells = length(nn), nonnative_unbacked = if (length(nn)) mean(!backed) else NA_real_,
+           top_unbacked_countries = paste0(names(un_cty)[seq_len(min(5, length(un_cty)))], ":",
+                                           un_cty[seq_len(min(5, length(un_cty)))], collapse = " "))
+  })
+  check <- check |> mutate(across(where(is.double), ~ round(.x, 3)),
+                           flag_small_native = nonnative_record_cells >= flag_min_cells & nonnative_unbacked >= flag_share)
+  saveRDS(list(levels = status_levels, status = status),
+          file.path(data_root, "outputs", "domain", "invert_iucn_status_cells.rds"))
+  write_csv(check, "data/derived/invert_iucn_status_check.csv")
+
+  # ---- known cases ----
+  known <- tribble(
+    ~species, ~place, ~lon, ~lat, ~expected,
+    "Procambarus clarkii", "Atchafalaya, Louisiana", -91.75, 30.45, "native",
+    "Procambarus clarkii", "Guadalquivir, Seville", -6.0, 37.4, "non-native",
+    "Procambarus clarkii", "Lake Naivasha", 36.35, -0.77, "non-native",
+    "Procambarus clarkii", "Yangtze, Wuhan", 114.3, 30.6, "non-native",
+    "Pacifastacus leniusculus", "Columbia, The Dalles", -121.2, 45.6, "native",
+    "Pacifastacus leniusculus", "Thames, Reading", -0.97, 51.46, "non-native",
+    "Pacifastacus leniusculus", "Sacramento, Sacramento", -121.5, 38.58, "non-native",
+    "Faxonius limosus", "Delaware, Philadelphia", -75.15, 39.95, "native",
+    "Faxonius limosus", "Rhine, Cologne", 6.96, 50.94, "non-native",
+    "Faxonius limosus", "Vistula, Warsaw", 21.03, 52.23, "non-native",
+    "Faxonius rusticus", "Ohio, Cincinnati", -84.5, 39.1, "native",
+    "Faxonius virilis", "Thames, Reading", -0.97, 51.46, "non-native",
+    "Astacus astacus", "Vistula, Warsaw", 21.03, 52.23, "native",
+    "Pontastacus leptodactylus", "Danube, Galati", 28.0, 45.4, "native",
+    "Pontastacus leptodactylus", "Thames, Reading", -0.97, 51.46, "non-native",
+    "Cherax quadricarinatus", "Guayas, Ecuador", -79.9, -2.2, "non-native",
+    "Procambarus virginalis", "Rhine, Cologne", 6.96, 50.94, "non-native",
+    "Procambarus virginalis", "St Johns, Florida", -81.6, 29.5, "non-native",
+    "Macrobrachium rosenbergii", "Mekong, Phnom Penh", 104.9, 11.6, "native",
+    "Macrobrachium rosenbergii", "Parana, Corrientes", -58.8, -27.5, "non-native",
+    "Dreissena bugensis", "Dnieper, Kherson", 32.6, 46.65, "native",
+    "Dreissena bugensis", "Rhine, Duisburg", 6.75, 51.43, "non-native",
+    "Dreissena bugensis", "Lake Erie", -81.5, 42.0, "non-native",
+    "Corbicula fluminea", "Yangtze, Wuhan", 114.3, 30.6, "native",
+    "Corbicula fluminea", "Rhine, Duisburg", 6.75, 51.43, "non-native",
+    "Corbicula fluminea", "Mississippi, St Louis", -90.2, 38.6, "non-native",
+    "Sinanodonta woodiana", "Yangtze, Wuhan", 114.3, 30.6, "native",
+    "Sinanodonta woodiana", "Danube, Budapest", 19.05, 47.5, "non-native",
+    "Euglesa supina", "Rhine, Cologne", 6.96, 50.94, "native",
+    "Sphaerium corneum", "Thames, Reading", -0.97, 51.46, "native",
+    "Pisidium amnicum", "Lake Ontario", -77.5, 43.6, "non-native",
+    "Potamopyrgus antipodarum", "Waikato, New Zealand", 175.3, -37.8, "native",
+    "Potamopyrgus antipodarum", "Thames, Reading", -0.97, 51.46, "non-native",
+    "Potamopyrgus antipodarum", "Snake, Twin Falls", -114.5, 42.6, "non-native",
+    "Physella acuta", "Mississippi, St Louis", -90.2, 38.6, "native",
+    "Physella acuta", "Rhine, Cologne", 6.96, 50.94, "non-native",
+    "Cipangopaludina chinensis", "Yangtze, Wuhan", 114.3, 30.6, "native",
+    "Cipangopaludina chinensis", "Hudson, Kingston", -73.95, 41.95, "non-native",
+    "Pomacea maculata", "Parana, Corrientes", -58.8, -27.5, "native",
+    "Pomacea maculata", "Mississippi, Baton Rouge", -91.2, 30.45, "non-native",
+    "Melanoides tuberculata", "Nile, Khartoum", 32.5, 15.6, "native",
+    "Melanoides tuberculata", "Parana, Corrientes", -58.8, -27.5, "non-native",
+    "Tarebia granifera", "Mekong, Phnom Penh", 104.9, 11.6, "native",
+    "Tarebia granifera", "Mfolozi, KwaZulu-Natal", 32.3, -28.4, "non-native",
+    "Radix auricularia", "Rhine, Cologne", 6.96, 50.94, "native",
+    "Radix auricularia", "Mississippi, St Louis", -90.2, 38.6, "non-native",
+    "Bithynia tentaculata", "Thames, Reading", -0.97, 51.46, "native",
+    "Bithynia tentaculata", "Lake Michigan", -87.0, 43.5, "non-native",
+    "Gyraulus parvus", "Mississippi, St Louis", -90.2, 38.6, "native",
+    "Gyraulus parvus", "Thames, Reading", -0.97, 51.46, "non-native",
+    "Valvata piscinalis", "Thames, Reading", -0.97, 51.46, "native",
+    "Valvata piscinalis", "Lake Ontario", -77.5, 43.6, "non-native")
+  stopifnot(all(known$species %in% inv))
+  place_row <- function(lon, lat) {
+    near <- which(abs(dom$x - lon) <= 0.25 & abs(dom$y - lat) <= 0.25)
+    near[which.max(dom$logQ_mean[near])]
+  }
+  known <- known |>
+    mutate(row = map2_int(lon, lat, place_row),
+           got = map2_chr(species, row, \(s, r) status_levels[as.integer(status[[s]][r])]),
+           got_simple = case_when(got %in% c("native", "native river system") ~ "native",
+                                  startsWith(got, "non-native") ~ "non-native", TRUE ~ got),
+           ok = got_simple == expected) |>
+    dplyr::select(-row)
+  write_csv(known, "data/derived/invert_iucn_status_known_cases.csv")
+
+  cat("\nKnown cases:", sum(known$ok), "of", nrow(known), "as expected\n")
+  print(known |> filter(!ok) |> dplyr::select(species, place, expected, got), n = Inf)
+  cat("\nStatus of record cells, median across", length(inv), "species (mean in brackets):\n")
+  print(check |> summarise(across(starts_with("rec_"), \(v) sprintf("%.3f (%.3f)", median(v, na.rm = TRUE), mean(v, na.rm = TRUE)))) |>
+          pivot_longer(everything()), n = Inf)
+  dc <- check |> summarise(across(c(cells_native, cells_uncertain, cells_native_system, cells_corridor, cells_other, cells_no_info), sum))
+  cat("\nShare of all species x domain cells:\n"); print(round(dc / sum(dc), 3))
+  cat("River systems with unbacked records within", near_native_km, "km of native area: native",
+      sum(check$systems_inferred_native), "in", sum(check$systems_inferred_native > 0), "species | uncertain",
+      sum(check$systems_unlisted_near_native), "in", sum(check$systems_unlisted_near_native > 0), "species\n")
+  cat("Non-native record cells backed by a source:",
+      round(1 - sum(check$nonnative_unbacked * check$nonnative_record_cells, na.rm = TRUE) / sum(check$nonnative_record_cells), 3), "\n")
+  cat("Hand corrections:", nrow(corr), "rows for", n_distinct(corr$species), "species\n")
+  cat("\nFlagged as possibly too-small native range (>=", flag_min_cells, "non-native record cells, >=",
+      flag_share, "not backed by any source):", sum(check$flag_small_native, na.rm = TRUE), "species\n")
+  print(check |> filter(flag_small_native) |> arrange(desc(nonnative_record_cells * nonnative_unbacked)) |>
+          dplyr::select(species, record_cells, rec_native, nonnative_record_cells, nonnative_unbacked, top_unbacked_countries),
+        n = Inf, width = Inf)
+  print(check |> dplyr::select(species, native_top_countries), n = Inf, width = Inf)
+  print(check |> dplyr::select(species, native_continents, rec_native, rec_uncertain, rec_native_system, rec_corridor,
+                               rec_other, rec_no_info), n = Inf, width = Inf)
+})
+run_if_needed("invert_iucn_status", step_invert_iucn_status,
+  inputs = c("data/derived/iucn_coverage.csv", "data/derived/iucn_ranges_our_species.csv",
+             "data/manual/invert_native_regions.csv", "data/manual/invert_iucn_corrections.csv",
+             "data/derived/sinas_country_status.csv", "data/derived/corridor_edges_all.csv"),
+  outputs = c("data/derived/invert_iucn_status_check.csv", "data/derived/invert_iucn_status_known_cases.csv"),
+  params = list(snap_share = 0.5, corridor_min_year = 1500,
+                corridor_sources = c("hand-coded", "OSM canal", "water transfer"),
+                flag_min_cells = 20, flag_share = 0.3, near_native_km = 200))
+```
+
 ### 6d. Null-model test
 
 <!-- FILL IN: spatial randomization null-model test on the refitted,
@@ -5397,8 +5728,12 @@ step_species_map <- quote({
   st_inv <- readRDS(file.path(data_root, "outputs", "domain", "invert_status_cells.rds"))
   st_fish <- readRDS(file.path(data_root, "outputs", "domain", "fish_status_cells.rds"))
   st_plant <- readRDS(file.path(data_root, "outputs", "domain", "plant_status_cells.rds"))
-  stopifnot(identical(st_fish$levels[1:5], st_inv$levels), identical(st_plant$levels, st_fish$levels))
-  st <- list(levels = st_fish$levels, status = c(st_inv$status, st_fish$status, st_plant$status))
+  st_iucn <- readRDS(file.path(data_root, "outputs", "domain", "invert_iucn_status_cells.rds"))
+  stopifnot(identical(st_fish$levels[1:5], st_inv$levels), identical(st_plant$levels, st_fish$levels),
+            identical(st_iucn$levels, st_fish$levels))
+  st <- list(levels = st_fish$levels, status = c(st_inv$status, st_fish$status, st_plant$status, st_iucn$status))
+  stopifnot(!anyDuplicated(names(st$status)))
+  cat("Species with a status:", length(st$status), "of", nrow(sp), "\n")
   occ$flag <- ifelse(is.na(occ$row), 0L, 1L)
   for (s in names(st$status)) {
     i <- which(occ$species_requested == s & !is.na(occ$row))
@@ -5545,6 +5880,7 @@ run_if_needed("species_map", step_species_map,
              "data/derived/corridor_edges_all.csv", "data/derived/transfer_links_review.csv",
              file.path(data_root, "outputs", "domain", "invert_status_cells.rds"),
              "data/derived/fish_status_check.csv", "data/derived/plant_status_check.csv",
+             "data/derived/invert_iucn_status_check.csv",
              file.path(data_root, "outputs", "interactive_geom",
                        c("loc_basins.csv", "subcatchments.fgb", "river_systems.fgb", "canal_lines.fgb", "transfer_routes.fgb"))),
   outputs = "outputs/interactive/species_map.html")

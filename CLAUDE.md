@@ -1141,6 +1141,43 @@ occurrence count comfortably above the marginal-species threshold.
   - The species map now colours plants by status; screenshots of water hyacinth and *E. nuttallii* look right.
   - **Next:** the 62 invertebrates with IUCN ranges, then rebuild the stacks.
 
+- **Status per place for the 62 invertebrates with IUCN ranges; all 409 species now have a status, 2026-12-23** (user: "make sure indeed that all species have the status"; `analysis.qmd` 6k, step `invert_iucn_status`, 1.1 min; outputs `data/derived/invert_iucn_status_{check,known_cases}.csv`, Disk_OR `outputs/domain/invert_iucn_status_cells.rds`).
+  - **Trigger:** the user saw *Euglesa supina* all red on the map, while Wikipedia says it is native in the Palearctic. The red was the bivalve group colour (no status had been built yet), not "non-native". IUCN has it native in 12,750 sub-catchments. The map now draws species without a status in a neutral slate colour (commit c23c590).
+  - **Rule:** as for the fish (6i), with IUCN level-8 sub-catchments as the only spatial source.
+    - Six labels.
+    - "No information" = no IUCN code; it becomes non-native in SInAS-alien countries and on continents without native range.
+    - Near-native rule (200 km) as for the fish.
+    - Cells outside every country polygon (lakes, coasts; 6,843 domain cells) now take the country and continent most common in their river system (1,001 left without).
+    - French overseas areas take the continent where they lie (Natural Earth puts French Guiana etc. in Europe).
+  - **IUCN errors found and fixed by hand** (`data/manual/invert_iucn_corrections.csv`, 17 rows, 12 species, one source per row; actions `no_native_range`, `replace_native`, `not_native`, `introduced`, `uncertain`):
+
+    | Species | Problem | Fix | Source |
+    |---|---|---|---|
+    | *Procambarus virginalis* | the GBIF synonym match took the range of *P. fallax* (Florida) | non-native everywhere: no wild native population is known | Martin et al. 2010, doi 10.1163/18759866-07903003 (abstract) |
+    | *Corbicula fluminea* | the match took *C. aurea* (India, Nepal) | native: China east of 100°E, Korea, Taiwan, mainland SE Asia; uncertain: South Asia, island SE Asia, Japan | Pootanon et al. 2026, doi 10.1007/s10750-026-06234-8; Sousa et al. 2008 (abstracts) |
+    | *Physella acuta* | IUCN native only 304 cells | native USA, Canada south of 60°N, Mexico; rest of North America uncertain | Lydeard et al. 2016, doi 10.4002/040.059.0213 (abstract) |
+    | *Sinanodonta woodiana* | IUCN native only 113 cells | native China east of 100°E; Korea, Japan, Taiwan, Vietnam, Laos, Mongolia, Amur uncertain | Douda et al. 2024, doi 10.1007/s10750-023-05457-3 (abstract) |
+    | *Melanoides tuberculata* | IUCN native in the USA, Mexico, Brazil | Americas not native; Europe uncertain | Vogler 2012 and Peso et al. 2011 (titles only) |
+    | *Tarebia granifera* | IUCN native in the USA and Africa | Americas and Africa not native; Madagascar uncertain | Appleton et al. 2009 *Zool Med Leiden* 83:525 (full text read, pp. 525-526) |
+    | *Radix auricularia* | IUCN native in the USA | North America not native | Larson 2018, doi 10.3398/064.078.0112 (abstract) |
+    | *Pisidium amnicum*, *Valvata piscinalis* | IUCN native in North America | North America not native (Great Lakes introductions) | Mills et al. 1993 (abstract; species rows from my own knowledge, to verify) |
+    | *Procambarus acutus* | IUCN native in Cyprus | not native | my own knowledge, to verify |
+    | *Euglesa casertana* | IUCN maps Europe and Asia only, but the species is near-cosmopolitan | other continents uncertain | my own knowledge, to verify |
+    | *Pacifastacus leniusculus* | California not in the IUCN map | California/Nevada south of 40.5°N introduced | Larson et al. 2017, doi 10.1007/s10750-017-3210-7 (abstract) |
+
+    China east of 100°E for *Corbicula* and *Sinanodonta*: with all of China, the Irtysh (Ob system) and Ili headwaters became native, and canal chains then made Europe "corridor-reachable".
+  - **Checks:**
+    - Known cases 52 of 52 as expected (25 species, e.g. *Procambarus clarkii* native in the Atchafalaya and non-native in the Guadalquivir, Lake Naivasha and the Yangtze; *Dreissena bugensis* native in the lower Dnieper and non-native in the Rhine and Lake Erie; *Potamopyrgus* native in the Waikato and non-native in the Thames and the Snake).
+    - Non-native record cells backed by a source: 100%. No too-small-range flags.
+  - **Results:** record cells, median across the 62 (mean): native 0.64 (0.52), uncertain 0 (0.008), native river system 0.19 (0.20), corridor 0 (0.03), other 0.02 (0.21), no information 0.02 (0.04).
+    - Species × domain cells: native 4.1%, uncertain 1.2%, native river system 4.6%, corridor 1.1%, other 64.2%, no information 24.7%. "No information" is large because IUCN is the only spatial source here, so most of a species' native continent outside its IUCN map stays unlabelled.
+    - Near-native rule: 855 river systems in 55 species became native, 31 in 12 species uncertain.
+  - **Known gaps, left as they are:**
+    - *Dreissena bugensis* in the Volga (introduced) is "no information": Russia is a native country and IUCN does not map the Volga.
+    - Some IUCN native areas are not checked: *Macrobrachium rosenbergii* in China, *Tarebia* in Japan, *Cipangopaludina chinensis* in Indonesia and the Philippines, *Indoplanorbis exustus* in West Africa.
+  - The species map now shows status for **all 409 species** (fish 227, plants 68, literature-coded invertebrates 52, IUCN invertebrates 62).
+  - Water transfers are still in the corridor graph: the user's decision on dropping the Cao et al. transfers is pending.
+
 - **All canal links checked, 2026-12-23** (user, answering "all canals, or navigation + transfers + hand-coded only?": "yes check them all"). Read as: **keep all canal types in the main graph, but check every link**; navigation-only stays a possible sensitivity run. `analysis.qmd` 6g, step `corridor_graph`; new step `corridor_sample_check`.
   - **Canals dropped by name** (`data/manual/canal_review.csv`, one rule per row with reason and source; param `canal_drop_classes`). Pieces are removed before the canal networks are built:
 

@@ -1,0 +1,53 @@
+species,place,lon,lat,expected,got,got_simple,ok
+Procambarus clarkii,"Atchafalaya, Louisiana",-91.75,30.45,native,native,native,TRUE
+Procambarus clarkii,"Guadalquivir, Seville",-6,37.4,non-native,"non-native, other",non-native,TRUE
+Procambarus clarkii,Lake Naivasha,36.35,-0.77,non-native,"non-native, other",non-native,TRUE
+Procambarus clarkii,"Yangtze, Wuhan",114.3,30.6,non-native,"non-native, other",non-native,TRUE
+Pacifastacus leniusculus,"Columbia, The Dalles",-121.2,45.6,native,native river system,native,TRUE
+Pacifastacus leniusculus,"Thames, Reading",-0.97,51.46,non-native,"non-native, other",non-native,TRUE
+Pacifastacus leniusculus,"Sacramento, Sacramento",-121.5,38.58,non-native,"non-native, corridor-reachable",non-native,TRUE
+Faxonius limosus,"Delaware, Philadelphia",-75.15,39.95,native,native,native,TRUE
+Faxonius limosus,"Rhine, Cologne",6.96,50.94,non-native,"non-native, other",non-native,TRUE
+Faxonius limosus,"Vistula, Warsaw",21.03,52.23,non-native,"non-native, other",non-native,TRUE
+Faxonius rusticus,"Ohio, Cincinnati",-84.5,39.1,native,native,native,TRUE
+Faxonius virilis,"Thames, Reading",-0.97,51.46,non-native,"non-native, other",non-native,TRUE
+Astacus astacus,"Vistula, Warsaw",21.03,52.23,native,native,native,TRUE
+Pontastacus leptodactylus,"Danube, Galati",28,45.4,native,native river system,native,TRUE
+Pontastacus leptodactylus,"Thames, Reading",-0.97,51.46,non-native,"non-native, other",non-native,TRUE
+Cherax quadricarinatus,"Guayas, Ecuador",-79.9,-2.2,non-native,"non-native, other",non-native,TRUE
+Procambarus virginalis,"Rhine, Cologne",6.96,50.94,non-native,"non-native, other",non-native,TRUE
+Procambarus virginalis,"St Johns, Florida",-81.6,29.5,non-native,"non-native, other",non-native,TRUE
+Macrobrachium rosenbergii,"Mekong, Phnom Penh",104.9,11.6,native,native,native,TRUE
+Macrobrachium rosenbergii,"Parana, Corrientes",-58.8,-27.5,non-native,"non-native, other",non-native,TRUE
+Dreissena bugensis,"Dnieper, Kherson",32.6,46.65,native,native,native,TRUE
+Dreissena bugensis,"Rhine, Duisburg",6.75,51.43,non-native,"non-native, corridor-reachable",non-native,TRUE
+Dreissena bugensis,Lake Erie,-81.5,42,non-native,"non-native, other",non-native,TRUE
+Corbicula fluminea,"Yangtze, Wuhan",114.3,30.6,native,native,native,TRUE
+Corbicula fluminea,"Rhine, Duisburg",6.75,51.43,non-native,"non-native, other",non-native,TRUE
+Corbicula fluminea,"Mississippi, St Louis",-90.2,38.6,non-native,"non-native, other",non-native,TRUE
+Sinanodonta woodiana,"Yangtze, Wuhan",114.3,30.6,native,native,native,TRUE
+Sinanodonta woodiana,"Danube, Budapest",19.05,47.5,non-native,"non-native, other",non-native,TRUE
+Euglesa supina,"Rhine, Cologne",6.96,50.94,native,native,native,TRUE
+Sphaerium corneum,"Thames, Reading",-0.97,51.46,native,native,native,TRUE
+Pisidium amnicum,Lake Ontario,-77.5,43.6,non-native,"non-native, other",non-native,TRUE
+Potamopyrgus antipodarum,"Waikato, New Zealand",175.3,-37.8,native,native,native,TRUE
+Potamopyrgus antipodarum,"Thames, Reading",-0.97,51.46,non-native,"non-native, other",non-native,TRUE
+Potamopyrgus antipodarum,"Snake, Twin Falls",-114.5,42.6,non-native,"non-native, other",non-native,TRUE
+Physella acuta,"Mississippi, St Louis",-90.2,38.6,native,native,native,TRUE
+Physella acuta,"Rhine, Cologne",6.96,50.94,non-native,"non-native, other",non-native,TRUE
+Cipangopaludina chinensis,"Yangtze, Wuhan",114.3,30.6,native,native,native,TRUE
+Cipangopaludina chinensis,"Hudson, Kingston",-73.95,41.95,non-native,"non-native, other",non-native,TRUE
+Pomacea maculata,"Parana, Corrientes",-58.8,-27.5,native,native river system,native,TRUE
+Pomacea maculata,"Mississippi, Baton Rouge",-91.2,30.45,non-native,"non-native, other",non-native,TRUE
+Melanoides tuberculata,"Nile, Khartoum",32.5,15.6,native,native,native,TRUE
+Melanoides tuberculata,"Parana, Corrientes",-58.8,-27.5,non-native,"non-native, other",non-native,TRUE
+Tarebia granifera,"Mekong, Phnom Penh",104.9,11.6,native,native,native,TRUE
+Tarebia granifera,"Mfolozi, KwaZulu-Natal",32.3,-28.4,non-native,"non-native, other",non-native,TRUE
+Radix auricularia,"Rhine, Cologne",6.96,50.94,native,native,native,TRUE
+Radix auricularia,"Mississippi, St Louis",-90.2,38.6,non-native,"non-native, corridor-reachable",non-native,TRUE
+Bithynia tentaculata,"Thames, Reading",-0.97,51.46,native,native,native,TRUE
+Bithynia tentaculata,Lake Michigan,-87,43.5,non-native,"non-native, other",non-native,TRUE
+Gyraulus parvus,"Mississippi, St Louis",-90.2,38.6,native,native river system,native,TRUE
+Gyraulus parvus,"Thames, Reading",-0.97,51.46,non-native,"non-native, other",non-native,TRUE
+Valvata piscinalis,"Thames, Reading",-0.97,51.46,native,native,native,TRUE
+Valvata piscinalis,Lake Ontario,-77.5,43.6,non-native,"non-native, other",non-native,TRUE
