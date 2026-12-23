@@ -4162,7 +4162,7 @@ run_if_needed("invert_native", step_invert_native,
              "data/derived/sinas_country_status.csv", "data/derived/corridor_edges_all.csv"),
   outputs = c("data/derived/invert_native_check.csv", "outputs/figures/figS_invert_native_regions.png"),
   params = list(snap_share = 0.5, corridor_min_year = 1500,
-                corridor_sources = c("hand-coded", "OSM canal", "water transfer")))
+                corridor_sources = c("hand-coded", "OSM canal")))
 ```
 
 ```{r}
@@ -4479,7 +4479,7 @@ run_if_needed("fish_status", step_fish_status,
              "data/derived/corridor_edges_all.csv", "data/manual/fish_native_corrections.csv"),
   outputs = c("data/derived/fish_status_check.csv", "data/derived/fish_status_known_cases.csv"),
   params = list(ted_snap_share = 0.5, corridor_min_year = 1500,
-                corridor_sources = c("hand-coded", "OSM canal", "water transfer"),
+                corridor_sources = c("hand-coded", "OSM canal"),
                 flag_min_cells = 20, flag_share = 0.3, near_native_km = 200))
 ```
 
@@ -5067,8 +5067,212 @@ run_if_needed("invert_iucn_status", step_invert_iucn_status,
              "data/derived/sinas_country_status.csv", "data/derived/corridor_edges_all.csv"),
   outputs = c("data/derived/invert_iucn_status_check.csv", "data/derived/invert_iucn_status_known_cases.csv"),
   params = list(snap_share = 0.5, corridor_min_year = 1500,
-                corridor_sources = c("hand-coded", "OSM canal", "water transfer"),
+                corridor_sources = c("hand-coded", "OSM canal"),
                 flag_min_cells = 20, flag_share = 0.3, near_native_km = 200))
+```
+
+### 6l. Non-native stacks for all 409 species (DynQual fit, 2026-12-23)
+
+The stacks of 6a-6c used the first (FutureStreams) fit, the coverage mask and native ranges for
+fish and plants only. These replace them for the main analysis:
+
+- **Models:** the DynQual fit (5b, "v2"), thresholded at each species' max-TSS cut-off
+  (`sdm_v2_thresholds.csv`). This is the main fit chosen by the checklist test (5d). The
+  effort-corrected fit (v3, P10 threshold) is a sensitivity run, not built yet.
+- **Status:** the six labels of 6h-6k for all 409 species. The corridors are OSM canals plus the
+  hand-coded links (including 13 sourced water transfers); the Cao et al. 2026 transfers are left out
+  (user decision 2026-12-23).
+- **Recorded:** a species counts as recorded in a cell when it has a cleaned GBIF record in the
+  same HydroBASINS level-8 sub-catchment (records placed in the sub-catchment polygons, so records
+  just outside the river/lake domain count too). `record_year_max` limits the records by year (for
+  the 2015 retrospective test); here it is not limited.
+
+Per cell, counting species:
+
+| Stack | Species counted |
+|---|---|
+| `nonnative` | suitable, and non-native (corridor-reachable or other) |
+| `invaded` | ... of which recorded in the sub-catchment ("already invaded") |
+| `primed` | ... of which not recorded ("primed") |
+| `nonnative_sens` | as `nonnative`, but also counting the native river system (sensitivity, Section 3c) |
+| `unknown` | suitable, but uncertain or no information (left out of the counts above) |
+| `psum` | sum of continuous suitability (0-1) over non-native species; not thresholded (Calabrese et al. 2014). These are relative suitabilities, not probabilities, so it is not a true expected count |
+
+Each stack is written for all species and per group (fish, plants, invertebrates). The cells per
+species (non-native suitable; recorded non-native) are saved as index lists for the null model (6d).
+
+```{r}
+#| label: step-stacks-v2
+step_stacks_v2 <- quote({
+  suppressPackageStartupMessages({ library(tidyverse); library(terra) })
+  dom <- readRDS(file.path(data_root, "outputs", "domain", "domain_predictors.rds"))
+  rs <- readRDS(file.path(data_root, "outputs", "domain", "domain_river_systems.rds"))
+  template <- rast(file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif"))[[1]]
+  pred_dir <- file.path(data_root, "outputs", "sdm_v2_dynqual")
+  out_dir <- file.path(data_root, "outputs", "stacked_v2")
+  dir.create(out_dir, showWarnings = FALSE)
+  n <- nrow(dom)
+
+  sp_tab <- read_csv("data/derived/worms_habitat_check.csv", show_col_types = FALSE) |> filter(in_stacks) |>
+    transmute(species = species_requested,
+              group = case_when(taxon_group == "Fish" ~ "fish", startsWith(taxon_group, "Plant") ~ "plants",
+                                TRUE ~ "invertebrates"))
+  thr <- read_csv("data/derived/sdm_v2_thresholds.csv", show_col_types = FALSE)
+  stopifnot(all(sp_tab$species %in% thr$species))
+  st <- list()
+  for (f in c("invert_status_cells.rds", "fish_status_cells.rds", "plant_status_cells.rds", "invert_iucn_status_cells.rds"))
+    st <- c(st, readRDS(file.path(data_root, "outputs", "domain", f))$status)
+  stopifnot(!anyDuplicated(names(st)), setequal(names(st), sp_tab$species), all(lengths(st) == n))
+
+  # ---- recorded: GBIF records per level-8 sub-catchment ----
+  lb <- read_csv(file.path(data_root, "outputs", "interactive_geom", "loc_basins.csv"),
+                 col_types = cols(x = "i", y = "i", .default = "d"))
+  cols <- c("species_requested", "decimalLatitude", "decimalLongitude", "year")
+  occ <- bind_rows(read_csv("data/derived/bulk_353_gbif_occurrences_clean.csv", col_select = all_of(cols), show_col_types = FALSE),
+                   read_csv("data/derived/invert_ext_gbif_occurrences_clean.csv", col_select = all_of(cols), show_col_types = FALSE)) |>
+    filter(species_requested %in% sp_tab$species, is.na(year) | year <= record_year_max) |>
+    mutate(x = as.integer(round(decimalLongitude * 1000)), y = as.integer(round(decimalLatitude * 1000))) |>
+    left_join(lb |> dplyr::select(x, y, h), by = c("x", "y"))
+  # records not placed in a polygon: the sub-catchment of their domain cell, if any
+  miss <- is.na(occ$h)
+  occ$h[miss] <- as.numeric(rs$hybas_id)[match(cellFromXY(template, cbind(occ$decimalLongitude[miss], occ$decimalLatitude[miss])), dom$cell)]
+  rec <- occ |> filter(!is.na(h)) |> distinct(species_requested, h)
+  cat("Records:", nrow(occ), "| in a level-8 sub-catchment:", sum(!is.na(occ$h)),
+      "| species x sub-catchment pairs:", nrow(rec), "\n")
+  hyb <- as.numeric(rs$hybas_id)
+
+  # ---- per species ----
+  groups <- c("fish", "plants", "invertebrates", "all")
+  keys <- c("nonnative", "invaded", "primed", "nonnative_sens", "unknown")
+  acc <- setNames(lapply(groups, \(g) setNames(lapply(keys, \(k) integer(n)), keys)), groups)
+  psum <- setNames(lapply(groups, \(g) numeric(n)), groups)
+  cells <- list(nonnative = list(), recorded = list())
+  summ <- vector("list", nrow(sp_tab))
+  for (i in seq_len(nrow(sp_tab))) {
+    sp <- sp_tab$species[i]; g <- sp_tab$group[i]
+    p <- readRDS(file.path(pred_dir, paste0(gsub("[^A-Za-z0-9]+", "_", sp), "_pred_current.rds")))
+    stopifnot(length(p) == n)
+    p[is.na(p)] <- 0
+    suit <- p >= thr$threshold[thr$species == sp]
+    code <- as.integer(st[[sp]])
+    nonnat <- code %in% 4:5
+    recd <- hyb %in% rec$h[rec$species_requested == sp]
+    nn <- suit & nonnat
+    add <- list(nonnative = nn, invaded = nn & recd, primed = nn & !recd,
+                nonnative_sens = suit & code %in% 3:5, unknown = suit & code %in% c(2L, 6L))
+    for (gg in c(g, "all")) {
+      for (k in keys) acc[[gg]][[k]] <- acc[[gg]][[k]] + add[[k]]
+      psum[[gg]] <- psum[[gg]] + (p / 1000) * nonnat
+    }
+    cells$nonnative[[sp]] <- which(nn)
+    cells$recorded[[sp]] <- which(recd & nonnat)
+    ks <- code[suit]
+    summ[[i]] <- tibble(species = sp, group = g, suitable_cells = sum(suit),
+                        suit_native = mean(ks == 1), suit_uncertain = mean(ks == 2), suit_native_system = mean(ks == 3),
+                        suit_corridor = mean(ks == 4), suit_other = mean(ks == 5), suit_no_info = mean(ks == 6),
+                        nonnative_suitable = sum(nn), invaded = sum(nn & recd), primed = sum(nn & !recd),
+                        recorded_nonnative_cells = sum(recd & nonnat),
+                        recorded_nonnative_suitable = if (any(recd & nonnat)) mean(suit[recd & nonnat]) else NA_real_)
+  }
+  summ <- bind_rows(summ) |> mutate(across(where(is.double), ~ round(.x, 4)))
+  write_csv(summ, "data/derived/stacks_v2_species_summary.csv")
+  saveRDS(list(n_cells = n, species = sp_tab, record_year_max = record_year_max,
+               nonnative = cells$nonnative, recorded = cells$recorded),
+          file.path(out_dir, "species_cells_v2.rds"))
+
+  # ---- rasters ----
+  to_rast <- function(vals, name) {
+    out <- rast(template); v <- rep(NA_real_, ncell(out)); v[dom$cell] <- vals
+    values(out) <- v; names(out) <- name; out
+  }
+  for (g in groups) {
+    for (k in keys) writeRaster(to_rast(acc[[g]][[k]], k), file.path(out_dir, paste0(k, "_", g, "_current.tif")),
+                                overwrite = TRUE, gdal = "COMPRESS=DEFLATE")
+    writeRaster(to_rast(psum[[g]], "psum"), file.path(out_dir, paste0("psum_", g, "_current.tif")),
+                overwrite = TRUE, gdal = "COMPRESS=DEFLATE")
+  }
+
+  # ---- summaries ----
+  band <- cut(dom$y, c(-60, -30, 0, 30, 45, 60, 70, 90))
+  prof <- map_dfr(c(keys, "psum"), function(k) {
+    v <- if (k == "psum") psum$all else acc$all[[k]]
+    tibble(stack = k, band, v) |> group_by(stack, band) |>
+      summarise(cells = n(), mean = mean(v), median = median(v), p95 = quantile(v, 0.95), max = max(v),
+                share_ge1 = mean(v >= 1), .groups = "drop")
+  })
+  write_csv(prof |> mutate(across(where(is.double), ~ round(.x, 3))), "data/derived/stacks_v2_by_latitude.csv")
+  grp <- map_dfr(groups, \(g) tibble(group = g, species = if (g == "all") nrow(sp_tab) else sum(sp_tab$group == g),
+                                       mean_nonnative = mean(acc[[g]]$nonnative), max_nonnative = max(acc[[g]]$nonnative),
+                                       mean_invaded = mean(acc[[g]]$invaded), mean_primed = mean(acc[[g]]$primed),
+                                       mean_nonnative_sens = mean(acc[[g]]$nonnative_sens), mean_unknown = mean(acc[[g]]$unknown),
+                                       mean_psum = mean(psum[[g]])))
+  write_csv(grp |> mutate(across(where(is.double), ~ round(.x, 3))), "data/derived/stacks_v2_by_group.csv")
+
+  cat("\nPer group, mean species per domain cell:\n"); print(grp |> mutate(across(where(is.double), ~ round(.x, 2))), width = Inf)
+  cat("\nBy latitude band (all species):\n"); print(prof |> filter(stack %in% c("nonnative", "invaded", "primed", "psum")) |>
+                                                     mutate(across(where(is.double), ~ round(.x, 2))), n = Inf)
+  cat("\nMedian over species, share of suitable cells: native", median(summ$suit_native), "| uncertain", median(summ$suit_uncertain),
+      "| native river system", median(summ$suit_native_system), "| corridor", median(summ$suit_corridor),
+      "| other", median(summ$suit_other), "| no information", median(summ$suit_no_info), "\n")
+  cat("Recorded non-native cells predicted suitable (median over", sum(!is.na(summ$recorded_nonnative_suitable)), "species):",
+      median(summ$recorded_nonnative_suitable, na.rm = TRUE), "| pooled:",
+      round(sum(summ$recorded_nonnative_suitable * summ$recorded_nonnative_cells, na.rm = TRUE) /
+              sum(summ$recorded_nonnative_cells), 3), "\n")
+  cat("Binary vs suitability-sum stack, Spearman r over cells:",
+      round(cor(acc$all$nonnative, psum$all, method = "spearman"), 3), "\n")
+  top <- tibble(x = dom$x, y = dom$y, nonnative = acc$all$nonnative, invaded = acc$all$invaded, primed = acc$all$primed) |>
+    arrange(desc(nonnative)) |> head(10)
+  cat("\nCells with the most non-native species:\n"); print(top)
+
+  # ---- figure ----
+  world_map <- map_data("world")
+  panel <- function(vals, title, ramp) {
+    r <- aggregate(to_rast(vals, "v"), 3, fun = "mean", na.rm = TRUE)
+    d <- as.data.frame(r, xy = TRUE); names(d)[3] <- "value"
+    ggplot() +
+      geom_polygon(data = world_map, aes(long, lat, group = group), fill = "#efefef", colour = NA) +
+      geom_tile(data = d, aes(x, y, fill = value)) +
+      geom_polygon(data = world_map, aes(long, lat, group = group), fill = NA, colour = "#9c9c9c", linewidth = 0.08) +
+      coord_fixed(1.3, xlim = c(-170, 180), ylim = c(-56, 80), expand = FALSE) +
+      scale_fill_gradientn(colours = ramp, name = "Species") +
+      labs(title = title, x = NULL, y = NULL) +
+      theme_minimal(base_size = 11) +
+      theme(panel.grid = element_blank(), axis.text = element_blank(),
+            plot.title = element_text(colour = "#191919", size = 11),
+            legend.title = element_text(colour = "#666666", size = 9), legend.text = element_text(colour = "#666666", size = 8))
+  }
+  blue <- c("#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e")
+  red <- c("#fde0dd", "#fcc5c0", "#fa9fb5", "#f768a1", "#dd3497", "#ae017e", "#7a0177")
+  panels <- list(
+    panel(acc$all$nonnative, sprintf("A. Non-native species predicted suitable (%d species; native range and native river system removed)", nrow(sp_tab)), blue),
+    panel(acc$all$invaded, "B. ... of which already recorded in the sub-catchment", red),
+    panel(acc$all$primed, "C. ... of which not yet recorded there (\"primed\")", blue),
+    panel(psum$all, "D. Sum of suitability over non-native species (not thresholded)", blue))
+  png("outputs/figures/fig7_nonnative_stacks_v2.png", width = 12, height = 22, units = "in", res = 150)
+  grid::grid.newpage()
+  grid::pushViewport(grid::viewport(layout = grid::grid.layout(5, 1, heights = grid::unit(c(1, 1, 1, 1, 0.07), "null"))))
+  for (j in 1:4) print(panels[[j]], vp = grid::viewport(layout.pos.row = j, layout.pos.col = 1))
+  grid::grid.text(paste("Models: DynQual fit (v2), max-TSS thresholds. Status: Tedesco + IUCN (fish), WCVP (plants), IUCN and literature (invertebrates).",
+                        "Mean over 0.25-degree blocks of river/lake cells."),
+                  x = 0.03, just = "left", gp = grid::gpar(col = "#666666", fontsize = 9),
+                  vp = grid::viewport(layout.pos.row = 5, layout.pos.col = 1))
+  invisible(dev.off())
+})
+run_if_needed("stacks_v2", step_stacks_v2,
+  inputs = c("data/derived/worms_habitat_check.csv", "data/derived/sdm_v2_thresholds.csv",
+             "data/derived/invert_native_check.csv", "data/derived/fish_status_check.csv",
+             "data/derived/plant_status_check.csv", "data/derived/invert_iucn_status_check.csv",
+             "data/derived/bulk_353_gbif_occurrences_clean.csv", "data/derived/invert_ext_gbif_occurrences_clean.csv",
+             file.path(data_root, "outputs", "interactive_geom", "loc_basins.csv")),
+  outputs = c("data/derived/stacks_v2_species_summary.csv", "data/derived/stacks_v2_by_latitude.csv",
+              "data/derived/stacks_v2_by_group.csv", "outputs/figures/fig7_nonnative_stacks_v2.png"),
+  params = list(record_year_max = Inf))
+```
+
+```{r}
+#| label: show-stacks-v2
+knitr::kable(read_csv("data/derived/stacks_v2_by_group.csv", show_col_types = FALSE), digits = 2)
+show_figure("fig7_nonnative_stacks_v2.png")
 ```
 
 ### 6d. Null-model test
@@ -5796,7 +6000,7 @@ step_species_map <- quote({
   ce <- read_csv("data/derived/corridor_edges_all.csv", show_col_types = FALSE, guess_max = 1e5,
                  col_types = cols(main_bas_a = "c", main_bas_b = "c", project_id = "c")) |>
     mutate(main_bas_a = id_chr(main_bas_a), main_bas_b = id_chr(main_bas_b))
-  used <- ce |> filter(!same_system, is.na(opened) | opened >= 1500)
+  used <- ce |> filter(!same_system, is.na(opened) | opened >= 1500, source %in% corridor_sources)
   links <- bind_rows(used |> transmute(m = main_bas_a, o = main_bas_b), used |> transmute(m = main_bas_b, o = main_bas_a)) |>
     distinct() |> count(m, name = "k")
   # per species: [sub-catchment index, colour code, records, ...]; code 0 = group colour, 1-5 = status category
@@ -5824,26 +6028,18 @@ step_species_map <- quote({
   cl <- cl |> left_join(cnames |> dplyr::select(net, nav, name), by = c("net", "nav"))
   cl_g <- enc_geom(sf::st_geometry(cl))
   canals_l <- lapply(seq_len(nrow(cl)), \(i) list(as.integer(cl$nav[i]), coalesce(cl$name[i], ""), cl_g[[i]]))
-  # transfers: straight links from intake to delivery end, named by river system (hand-checked,
-  # step corridor_graph); the routes as mapped by Cao et al. as a separate layer (most are modelled)
-  trv <- read_csv("data/derived/transfer_links_review.csv", show_col_types = FALSE,
-                  col_types = cols(main_bas_a = "c", main_bas_b = "c"))
-  trk <- used |> filter(source == "water transfer") |>
-    left_join(trv |> dplyr::select(project_id, main_bas_b, from, to, purpose, verdict), by = c("project_id", "main_bas_b"))
-  tr_l <- pmap(list(r3(trk$lon_a), r3(trk$lat_a), r3(trk$lon_b), r3(trk$lat_b), trk$corridor, trk$from, trk$to,
-                    coalesce(trk$structure, ""), coalesce(as.integer(trk$opened), 0L),
-                    as.integer(trk$transfer_class == "open channel"), as.integer(trk$mapping == "traced"),
-                    coalesce(trk$purpose, ""), as.integer(trk$verdict == "delivery end corrected")), list)
-  trd <- trv |> filter(verdict == "dropped")
-  trd_l <- pmap(list(r3(trd$lon_a), r3(trd$lat_a), r3(trd$lon_b), r3(trd$lat_b), trd$project, trd$from, trd$to, trd$reason), list)
-  trm <- trk |> distinct(project_id, .keep_all = TRUE)
-  rt <- sf::st_read(file.path(gd, "transfer_routes.fgb"), quiet = TRUE) |> filter(project_id %in% trm$project_id) |>
-    group_by(project_id) |> summarise(.groups = "drop") |> left_join(trm, by = "project_id")
-  rt_g <- enc_geom(sf::st_geometry(rt))
-  trr_l <- lapply(seq_len(nrow(rt)), \(i) list(as.integer(rt$mapping[i] == "traced"), rt$corridor[i], rt_g[[i]]))
+  # water transfers: only the hand-coded ones, each with a source (user decision 2026-12-23: the Cao et
+  # al. 2026 transfers are left out of the main graph, so they are not drawn); curved intake -> delivery links
+  rsn <- read_csv("data/derived/river_system_names.csv", col_types = cols(main_bas = "c"), show_col_types = FALSE) |>
+    mutate(main_bas = id_chr(main_bas))
+  sname <- \(m) coalesce(rsn$name[match(m, rsn$main_bas)], "unnamed system")
   hand <- ce |> filter(source == "hand-coded", !same_system) |>
     left_join(read_csv("data/manual/corridors.csv", show_col_types = FALSE) |> distinct(corridor, .keep_all = TRUE) |>
                 dplyr::select(corridor, src = source), by = "corridor")
+  trk <- hand |> filter(type == "water transfer")
+  tr_l <- pmap(list(r3(trk$lon_a), r3(trk$lat_a), r3(trk$lon_b), r3(trk$lat_b), trk$corridor,
+                    sname(trk$main_bas_a), sname(trk$main_bas_b), as.integer(trk$opened), coalesce(trk$src, "")), list)
+  hand <- hand |> filter(type != "water transfer")
   hand_l <- pmap(list(r3(hand$lon_a), r3(hand$lat_a), r3(hand$lon_b), r3(hand$lat_b), hand$corridor, hand$type,
                       as.integer(hand$opened), coalesce(hand$src, "")), list)
   gdw <- foreign::read.dbf(file.path(data_root, "barriers/gdw/GDW_v1_0_shp/GDW_v1_0_shp/GDW_barriers_v1_0.dbf"), as.is = TRUE)
@@ -5859,12 +6055,12 @@ step_species_map <- quote({
     grid = unname(as.list(as.data.frame(t(as.matrix(grid))))),
     sub = enc_geom(sf::st_geometry(sub)), sub_id = sub$h, sub_sys = match(sub_sys$m[match(sub$h, sub_sys$h)], sys$m) - 1L,
     sys = enc_geom(sf::st_geometry(sys)), sys_id = sys$m, sys_links = coalesce(links$k[match(sys$m, links$m)], 0L),
-    canals = canals_l, transfers = tr_l, transfer_routes = trr_l, transfers_dropped = trd_l, hand = hand_l, dams = dams_l,
+    canals = canals_l, transfers = tr_l, hand = hand_l, dams = dams_l,
     note = paste0("Built ", Sys.Date(), " from analysis.qmd (step species_map). Records: GBIF (cleaned, Sections 3a-3b). ",
-                  "Canals: OpenStreetMap contributors (ODbL) via Overture Maps. Transfers: Cao, Yuan &amp; Zhang 2026, Sci Data. ",
+                  "Canals: OpenStreetMap contributors (ODbL) via Overture Maps. Water transfers: hand-coded, with a source each (data/manual/corridors.csv). ",
                   "Dams: Global Dam Watch v1.0 (Lehner et al. 2024). Catchments: HydroBASINS level 8 (Lehner &amp; Grill 2013). ",
-                  "Status: Tedesco et al. 2017 + IUCN (fish, Section 6i), WCVP (plants, Section 6j), literature-coded regions (invertebrates, Section 6h). ",
-                  "Transfers: drawn as straight intake-to-delivery links, each checked by hand (Section 6g)."))
+                  "Status: Tedesco et al. 2017 + IUCN (fish, Section 6i), WCVP (plants, Section 6j), literature-coded regions (invertebrates, Section 6h), IUCN (invertebrates, Section 6k). ",
+                  "Water transfers: drawn as curved intake-to-delivery links."))
   js <- paste0("const DATA = ", jsonlite::toJSON(data, auto_unbox = TRUE, digits = NA, null = "null"), ";")
   html <- readLines("templates/species_map.html", warn = FALSE)
   html[html == "/*DATA*/"] <- js
@@ -5877,13 +6073,14 @@ step_species_map <- quote({
 run_if_needed("species_map", step_species_map,
   inputs = c("templates/species_map.html", "data/derived/worms_habitat_check.csv",
              "data/derived/bulk_353_gbif_occurrences_clean.csv", "data/derived/invert_ext_gbif_occurrences_clean.csv",
-             "data/derived/corridor_edges_all.csv", "data/derived/transfer_links_review.csv",
+             "data/derived/corridor_edges_all.csv", "data/manual/corridors.csv", "data/derived/river_system_names.csv",
              file.path(data_root, "outputs", "domain", "invert_status_cells.rds"),
              "data/derived/fish_status_check.csv", "data/derived/plant_status_check.csv",
              "data/derived/invert_iucn_status_check.csv",
              file.path(data_root, "outputs", "interactive_geom",
-                       c("loc_basins.csv", "subcatchments.fgb", "river_systems.fgb", "canal_lines.fgb", "transfer_routes.fgb"))),
-  outputs = "outputs/interactive/species_map.html")
+                       c("loc_basins.csv", "subcatchments.fgb", "river_systems.fgb", "canal_lines.fgb"))),
+  outputs = "outputs/interactive/species_map.html",
+  params = list(corridor_sources = c("hand-coded", "OSM canal")))
 ```
 
 ### Result figures

@@ -1143,6 +1143,18 @@ occurrence count comfortably above the marginal-species threshold.
   - The species map now colours plants by status; screenshots of water hyacinth and *E. nuttallii* look right.
   - **Next:** the 62 invertebrates with IUCN ranges, then rebuild the stacks.
 
+- **Cao et al. 2026 water transfers dropped from the main corridor graph, 2026-12-23** (user: "drop the water transfers as they dont look like they make sense and i dont think they are to relavant to species spread"; after my advice, "yes do what you suggest").
+  - **My advice, accepted:**
+    - Transfers do move species (Gallardo & Aldridge 2018; Orange-Fish tunnel; quagga mussels through the Colorado River Aqueduct), so drop only the Cao et al. data, which is unreliable:
+      - most routes are modelled least-cost paths;
+      - 59 of the 154 routes with a reported length are more than 2× too long (e.g. the Chicago Sanitary and Ship Canal is drawn as 1,751 km through Lake Michigan against 54.6 km reported; Ogoki Diversion 68 km against 0.4 km; Garrison Diversion 2,110 km against 118 km).
+    - Keep the 13 hand-coded transfers, each with a source.
+  - **Effect on the graph:** river systems joined 2,746 → 2,626 (50.6% → 46.4% of domain cells). Removing every transfer, the hand-coded ones too, gives 2,625: OSM canals already find them, because open aqueducts are tagged as canals.
+  - **Code:** `corridor_sources = c("hand-coded", "OSM canal")` in the steps `invert_native`, `fish_status` and `invert_iucn_status`, and as a new param of `species_map`. Step `corridor_graph` is unchanged: it still builds the Cao links in `corridor_edges_all.csv` (source "water transfer") for a sensitivity run, and its PNG corridor maps still draw them (to update when that step next reruns).
+  - **Map:** the Cao transfer layers (intake→delivery links, mapped routes, links left out) are gone. New layer: "Water transfers (hand-coded, with sources)", the 13 drawn as curved intake→delivery links with the source in the popup. The hand-coded canal links (schematic) are a separate layer.
+  - **Status barely changes:** known cases still 48/48 (fish) and 52/52 (IUCN invertebrates); *D. villosus* 81% of record cells corridor-reachable, *Limnomysis* 79%, *E. berilloni* 73%; fish corridor share median 0.001, mean 0.059.
+  - Also added Vogt et al. 2004 (*J Morphol* 261:286, doi 10.1002/jmor.10250) as a second source for the marbled crayfish row (user supplied the Wikipedia text).
+
 - **Status per place for the 62 invertebrates with IUCN ranges; all 409 species now have a status, 2026-12-23** (user: "make sure indeed that all species have the status"; `analysis.qmd` 6k, step `invert_iucn_status`, 1.1 min; outputs `data/derived/invert_iucn_status_{check,known_cases}.csv`, Disk_OR `outputs/domain/invert_iucn_status_cells.rds`).
   - **Trigger:** the user saw *Euglesa supina* all red on the map, while Wikipedia says it is native in the Palearctic. The red was the bivalve group colour (no status had been built yet), not "non-native". IUCN has it native in 12,750 sub-catchments. The map now draws species without a status in a neutral slate colour (commit c23c590).
   - **Rule:** as for the fish (6i), with IUCN level-8 sub-catchments as the only spatial source.
@@ -1211,6 +1223,32 @@ occurrence count comfortably above the marginal-species threshold.
   - **Limitation for the retrospective validation:** OSM links have no opening year. Post-2015 links (e.g. Polavaram 2015, Chaoer 2018, Yaoundé 2024) would count as open before the 2015 cutoff. Years for links opened after about 2010 are needed before step 5a.
   - Run times were 43 min (corridor graph) and 76 min (`invert_native`) against under a minute before: the Mac was swapping (8.3 of 9.2 GB swap in use with Positron, Word and a browser open), not a code problem.
   - **Sample check of the small links** (step `corridor_sample_check`, seed 23, 8 links each from "one side small", "small, coastal", "small, inland"; `outputs/figures/figS_canal_link_sample.png`, `data/derived/canal_link_sample.csv`). All 24 are real canals crossing between neighbouring river systems; none of the errors found among the major pairs. Most are short irrigation and drainage canals on deltas and plains (Godavari delta, Pampas, Suriname coast, Kerala backwaters, Yellow River delta, Malaysian coast); a few are real transfers (Jiaodong water line, Kagawa Canal, California Aqueduct East Branch). Several are only 1-6 km long and lie under the crossing marker. So the small links are real water connections, but local: kept in the main graph; a run with major + navigation + transfer links only stays a candidate sensitivity run.
+
+- **Non-native stacks for all 409 species, 2026-12-23** (step 2 of the plan; `analysis.qmd` 6l, step `stacks_v2`, 1.7 min; user: "yes do what you suggest").
+  - **Design:** v2 (DynQual) fits, each species cut at its max-TSS threshold. A species counts in a cell as **non-native** where it is suitable and the cell's status is corridor-reachable or other (codes 4-5). **Sensitivity:** add "native river system" (code 3). Uncertain and no-information cells are counted separately and left out.
+    - **Invaded** = non-native and the species has a GBIF record in the cell's level-8 sub-catchment.
+    - **Primed** = non-native, no record there yet.
+    - Also stacked: the sum of suitabilities over non-native species (not thresholded).
+    - Rasters on Disk_OR `outputs/stacked_v2/`. Index lists per species for the null model in `species_cells_v2.rds`. Param `record_year_max` (Inf now; 2014 for the retrospective validation).
+    - CSVs: `data/derived/stacks_v2_{species_summary,by_latitude,by_group}.csv`. Figure: `outputs/figures/fig7_nonnative_stacks_v2.png`.
+  - **Mean species per domain cell:**
+
+    | Group | Species | Non-native | Max | Invaded | Primed | Non-native (sens.) | Unknown | Suitability sum |
+    |---|---|---|---|---|---|---|---|---|
+    | Fish | 227 | 7.4 | 72 | 0.11 | 7.3 | 7.6 | 0.72 | 10.7 |
+    | Plants | 68 | 1.7 | 41 | 0.05 | 1.6 | 1.7 | 0.14 | 3.0 |
+    | Invertebrates | 114 | 3.4 | 53 | 0.12 | 3.3 | 3.9 | 0.69 | 5.5 |
+    | All | 409 | 12.5 | 149 | 0.28 | 12.2 | 13.2 | 1.54 | 19.2 |
+
+  - **By latitude (all species, non-native, median):** south of 30°S 41; 30-45°N 16; 0-30°N 10; 45-60°N 8; 0-30°S 8; 60-70°N 1; >70°N 0. The old northern peak is gone.
+  - **The highest predicted non-native richness is south-temperate and almost all primed:** southern Chile around 73°W 40°S (149 species, 0-2 recorded), South Island New Zealand (143), southern Brazil/Uruguay (139). These are cool-temperate waters on continents with few native species of the Holarctic groups that dominate the pool. Then eastern China, the Mediterranean, the Black Sea region and the western USA.
+  - **The "already invaded" map is dominated by recording effort.** 975 of the 1,186 cells with ≥20 recorded non-native species (82%) lie in Belgium and the Netherlands (2-7°E, 49.5-54°N). The maximum, 53 species, is on the Maas in Limburg. Waarneming.nl/observation.org feeds GBIF there.
+    - **For step 3, the null model must hold sampling effort fixed.** A raw co-occurrence test would mostly find the Benelux recorders.
+  - **The SDMs predict only about half of the recorded non-native cells as suitable:** median 0.47 per species (348 species with recorded non-native cells), pooled 0.59. Reasons: v2's thresholds are fairly strict (median prevalence 4.4%), the sub-catchment unit is finer than a model cell's environment, and some invaders live in conditions they don't occupy at home (niche shift).
+    - **Matters for the validation:** primed zones will miss part of real spread. Report sensitivity at the P10 threshold.
+  - Suitable cells by status, median share per species: native 0.33, non-native other 0.54, corridor 0.006, no information 0.018.
+  - Thresholded richness vs suitability sum: Spearman r = 0.87 over domain cells.
+  - **Not yet:** v3 P10 sensitivity stacks; stacks with the Cao transfers or with navigation canals only.
 
 ---
 

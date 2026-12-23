@@ -102,9 +102,8 @@ function dec(a) { const out = []; let x = 0, y = 0;
 const decPoly = f => f.map(p => p.map(dec));     // feature -> polygons -> rings
 const decLines = f => f.map(dec);                // feature -> lines
 
-// ---- corridors: real canal lines; water transfers as intake -> delivery links; hand-coded links (schematic) ----
+// ---- corridors: real canal lines; hand-coded water transfers (intake -> delivery); hand-coded canal links (schematic) ----
 const corrOSM = L.layerGroup(), corrOther = L.layerGroup(), corrTr = L.layerGroup(), corrHand = L.layerGroup();
-const corrTrRoute = L.layerGroup(), corrTrDrop = L.layerGroup();
 const CC = DATA.corridor_colours;
 DATA.canals.forEach(r => {   // [nav, name, lines]
   L.polyline(decLines(r[2]), { color: r[0] ? CC.nav : CC.other, weight: r[0] ? 2.2 : 1.2, opacity: 0.85 })
@@ -120,30 +119,15 @@ function arc(x1, y1, x2, y2) {
   return out;
 }
 const sysName = n => n.startsWith("unnamed system") ? "an unnamed river system" : `the <b>${n}</b>`;
-DATA.transfers.forEach(r => {   // [x1, y1, x2, y2, project, from, to, structure, year, open channel, traced, purpose, end corrected]
-  const open = r[9] === 1;
-  L.polyline(arc(r[0], r[1], r[2], r[3]), { color: CC.transfer, weight: open ? 2.6 : 2.2, opacity: 0.9, dashArray: open ? null : "6 4" })
-    .bindPopup(`<b>${r[4]}</b><br>Water transfer from ${sysName(r[5])} to ${sysName(r[6])}` +
-               `<br>Water travels in: ${open ? "an open channel (canal or aqueduct)" : "a closed conduit (pipeline or tunnel)"}` +
-               `<br>Structure: ${r[7] || "?"}<br>Purpose: ${r[11] || "?"}<br>Opened: ${r[8] || "unknown"}` +
-               (r[12] ? "<br>Delivery end corrected by hand (data/manual/transfer_review.csv)" : "") +
-               `<br><span style="color:#666">Drawn as a curve from the intake (ring) to the delivery end (dot), not along the route. ` +
-               `Route as mapped by Cao et al. 2026: ${r[10] ? "traced from imagery" : "modelled (approximate)"}; see the layer "Transfer routes as mapped".</span>`)
+DATA.transfers.forEach(r => {   // [x1, y1, x2, y2, name, from, to, year, source]: hand-coded, each with a source
+  L.polyline(arc(r[0], r[1], r[2], r[3]), { color: CC.transfer, weight: 2.6, opacity: 0.9 })
+    .bindPopup(`<b>${r[4]}</b><br>Water transfer from ${sysName(r[5])} to ${sysName(r[6])}<br>Opened: ${r[7] || "unknown"}` +
+               `<br>Source: ${r[8] || "?"}<br><span style="color:#666">Drawn as a curve from the intake (ring) to the delivery end (dot), not along the route.</span>`)
     .addTo(corrTr);
   L.circleMarker([r[1], r[0]], { radius: 4, weight: 2, color: CC.transfer, fillColor: "#fff", fillOpacity: 1 })
     .bindPopup(`<b>${r[4]}</b><br>Intake in ${sysName(r[5])}`).addTo(corrTr);
   L.circleMarker([r[3], r[2]], { radius: 3.5, weight: 1, color: "#fff", fillColor: CC.transfer, fillOpacity: 1 })
     .bindPopup(`<b>${r[4]}</b><br>Delivery end in ${sysName(r[6])}`).addTo(corrTr);
-});
-DATA.transfer_routes.forEach(r => {   // [traced, project, lines]
-  L.polyline(decLines(r[2]), { color: "#a6611a", weight: 1.4, opacity: 0.8, dashArray: r[0] ? null : "2 4" })
-    .bindPopup(`<b>${r[1]}</b><br>Route as mapped by Cao et al. 2026: ` +
-               (r[0] ? "traced from imagery." : "modelled as a least-cost path between known nodes, so only approximate; it often runs along valleys and rivers."))
-    .addTo(corrTrRoute);
-});
-DATA.transfers_dropped.forEach(r => {   // [x1, y1, x2, y2, project, from, to, reason]
-  L.polyline(arc(r[0], r[1], r[2], r[3]), { color: "#777", weight: 1.8, opacity: 0.85, dashArray: "2 5" })
-    .bindPopup(`<b>${r[4]}</b><br>Link from ${sysName(r[5])} to ${sysName(r[6])} <b>left out</b> after checking:<br>${r[7]}`).addTo(corrTrDrop);
 });
 DATA.hand.forEach(r => {   // [x1, y1, x2, y2, name, type, year, source]
   L.polyline([[r[1], r[0]], [r[3], r[2]]], { color: r[6] < 1500 ? "#666" : CC.hand, weight: 2.5, opacity: 0.9, dashArray: "6 5" })
@@ -181,9 +165,8 @@ L.control.layers(
   { "Waterways (Esri)": water, "Records / overview": recLayer,
     "River systems with records": sysLayer, "Sub-catchments with records": subLayer, "Corridors: OSM navigation canals": corrOSM,
     "Corridors: OSM other canals (irrigation, drainage, untagged)": corrOther,
-    "Corridors: water transfers (intake to delivery)": corrTr, "Water transfer routes as mapped (Cao et al.)": corrTrRoute,
-    "Water transfer links left out after checking": corrTrDrop,
-    "Corridors: hand-coded (schematic)": corrHand, "Dams and locks (GDW)": dams },
+    "Corridors: water transfers (hand-coded, with sources)": corrTr,
+    "Corridors: hand-coded canal links (schematic)": corrHand, "Dams and locks (GDW)": dams },
   { collapsed: true }).addTo(map);
 L.control.scale({ imperial: false }).addTo(map);
 
@@ -191,7 +174,7 @@ L.control.scale({ imperial: false }).addTo(map);
 // (all vector layers share one canvas, so drawing order = order added; restack() keeps
 //  catchments at the bottom, then corridors, then records on top)
 function front(lg) { lg.eachLayer(l => l.bringToFront ? l.bringToFront() : (l.eachLayer && front(l))); }
-function restack() { [sysLayer, subLayer, corrOther, corrOSM, corrTrRoute, corrTrDrop, corrTr, corrHand, dams, recLayer].forEach(lg => { if (map.hasLayer(lg)) front(lg); }); }
+function restack() { [sysLayer, subLayer, corrOther, corrOSM, corrTr, corrHand, dams, recLayer].forEach(lg => { if (map.hasLayer(lg)) front(lg); }); }
 const LAYERS = [
   ["hd", "Species"],
   [recLayer, "Records (overview: species per 1° cell)"],
@@ -200,10 +183,8 @@ const LAYERS = [
   ["hd", "Corridors"],
   [corrOSM, "Navigation canals (OSM)"],
   [corrOther, "Other canals (irrigation, drainage, untagged)"],
-  [corrTr, "Water transfers (intake to delivery)"],
-  [corrTrRoute, "Transfer routes as mapped (mostly approximate)"],
-  [corrTrDrop, "Transfer links left out after checking"],
-  [corrHand, "Hand-coded links (schematic)"],
+  [corrTr, "Water transfers (hand-coded, with sources)"],
+  [corrHand, "Hand-coded canal links (schematic)"],
   ["hd", "Other"],
   [dams, "Dams and locks (Global Dam Watch)"],
   [water, "Waterways (Esri background)"]
@@ -239,7 +220,7 @@ LAYERS.forEach(([lg, txt]) => {
   boxes.push([lg, cb]);
 });
 const quick = document.createElement("div"); quick.className = "quick";
-const corrAll = [corrOSM, corrOther, corrTr, corrTrRoute, corrTrDrop, corrHand];
+const corrAll = [corrOSM, corrOther, corrTr, corrHand];
 [["Records only", [recLayer]], ["Records + catchments", [recLayer, sysLayer, subLayer]],
  ["Corridors only", [corrOSM, corrTr]], ["Everything", [recLayer, sysLayer, subLayer, corrOSM, corrOther, corrTr, corrHand]]].forEach(([t, on]) => {
   const b = document.createElement("button"); b.textContent = t;
