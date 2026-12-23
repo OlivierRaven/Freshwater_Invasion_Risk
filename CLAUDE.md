@@ -1272,6 +1272,52 @@ occurrence count comfortably above the marginal-species threshold.
     - 396,137 records have a coordinate uncertainty above 10 km. Drop these before assigning sub-catchments.
     - GBIF's `establishmentMeans` is filled for only 8% of records (native 1.45M, introduced 0.62M), so status stays from our own sources.
 
+- **First meltdown tests run, 2026-12-23/24** (user: "yes start next part"; `analysis.qmd` 3e step `records_full`; 6m steps `pressure_covariates`, `meltdown_data`, `meltdown_cross`, `meltdown_temporal`; `fixest` 0.14.2 and `RANN` 2.6.3 added to renv; `renv::snapshot()` also recorded `foreign`).
+  - **Full records per sub-catchment (3e):**
+    - Rules: records uncertain by more than 10 km dropped; locations rounded to 0.001°; machine observations count as presence but not as effort.
+    - Result: 6.04 million species × location pairs, 95% in a level-8 sub-catchment. Per species, median 1,089 sub-catchments with records (capped pull: 308), of which 154 are first recorded from 2015 on.
+    - 64 species have slightly fewer sub-catchments than in the capped pull, through the uncertainty rule and the living-specimen filter. *Potamon ibericum* drops from 118 to 37: 208 of its 387 records are uncertain by more than 10 km, from grid atlases.
+    - Table: `data/derived/records_full_by_species.csv`.
+  - **Recording-effort decision:**
+    - A family-based target group was rejected. Plantaginaceae and Ranunculaceae (27M records) are mostly land plants, and Clupeidae, Pleuronectidae and Sciaenidae mostly sea fish.
+    - **Used:** records of the *other* study species of the same group (fish, plants, invertebrates) in the sub-catchment, per period, without machine observations (leave-one-out target group; Phillips et al. 2009).
+    - Conservative for meltdown, because other invaders' records enter the effort.
+    - Sensitivity: effort from native species only.
+  - **Pressure covariates per domain cell** (`outputs/domain/domain_pressure.rds`):
+    - human footprint 2000/2014/2024, 9 km means; missing for 0.6% of cells;
+    - port pressure = Σ vessels × exp(−d/50 km) for ports within 200 km;
+    - vessels at ports snapped (≤15 km) to the river system. 32.5% of domain cells lie in a river system with a port.
+  - **Table** (`outputs/meltdown/meltdown_rows.rds`):
+    - Rows: species × level-8 sub-catchment where the most common cell status is non-native and at least one cell is suitable. 3,583,171 rows, 408 species, 139,423 of 145,006 sub-catchments. 92,730 rows have records.
+    - Origin per species: "Ponto-Caspian" if ≥50% of native cells drain to the Black/Azov/Caspian Sea, otherwise the continent with most native cells. Counts: North America 172, Asia 91, Europe 64, Ponto-Caspian 37, South America 25, Oceania 9, Africa 7, none 4. Table: `data/derived/meltdown_species_origin.csv`.
+    - Effort before 2015 is zero for 72-80% of rows.
+  - **Part 1, co-occurrence beyond effort and pressure** (`data/derived/meltdown_cross_results.csv`):
+    - Method: per-species logistic models of "recorded" on suitability, effort, footprint and port pressure; 999 simulations.
+    - Results:
+
+      | Effort version | Pairs, observed / expected | z | Same-origin pairs | Different-origin pairs |
+      |---|---|---|---|---|
+      | Other study species (main) | 1.05 | 9.6 | 1.06 | 1.05 |
+      | Native species only | 1.20 | 35.6 | 1.23 | 1.19 |
+
+    - p = 0.001, the floor of the simulation, for all six.
+    - Invaders are recorded together more than effort and pressure predict. The excess is the same for different-origin pairs, so it is not only shared arrival routes.
+  - **Part 2, temporal** (`data/derived/meltdown_temporal_results.csv`):
+    - Rows: 3.50M species × sub-catchment without a record before 2015; 2.76M used (species with no new records drop out of the fixed-effects model). 26,484 new records from 2015 on; *C. rubrofuscus* excluded.
+    - Model: logistic with species fixed effects, standard errors clustered by river system. Controls: suitability, effort before and after, footprint, port pressure, ports on the system, distance to the species' nearest pre-2015 record, same river system, corridor link.
+    - Results:
+      - **A:** log(1 + prior non-native species), β = 0.209, SE 0.033, p = 2×10⁻¹⁰. The odds of a new arrival rise 16% per doubling.
+      - **Per group:** fish 16%, plants 13%, invertebrates 16%, all p < 0.001.
+      - **B:** same origin 8% (p = 0.001), different origin 9% (p = 2×10⁻⁵). Difference p = 0.60.
+      - **C, placebo:** non-native 12% (p = 1×10⁻⁵), native species already recorded 9% (p = 1×10⁻⁵). **Difference 0.040, SE 0.053, p = 0.45.**
+      - **D:** native-only effort, 5% (p = 0.007).
+  - **Reading:** a consistent, modest signal in the direction of meltdown, in both tests and all three groups, and not limited to same-origin species. **But the native placebo predicts new arrivals as strongly, so the data cannot yet tell facilitation apart from "well-recorded or attractive places gain all species"** (habitat heterogeneity, recorder hotspots, unmeasured pressure such as aquaculture, angling and the aquarium trade). The effect size also depends on how effort is measured. This is the central open point for the paper's claim.
+  - **Correction, largemouth bass** (user checked the map, 2026-12-24):
+    - The Saco, the Presumpscot, small Maine coastal rivers and the Charles had come out native. Tedesco do not list bass there, and the near-native rule (200 km from the native St Lawrence system) did the rest.
+    - New `fish_native_corrections.csv` row: exotic in all river systems with an Atlantic outlet between New York Bay and Nova Scotia. Source: Whittier & Kincaid 1999 (abstract); the range limits are from my own knowledge (Page & Burr 2011), to verify.
+    - Known cases still 48/48. All the 2026-12-23/24 results above are from the rerun after this fix.
+  - **Single eDNA detections:** the only New Zealand bass record is one DOC eDNA sample (Waikato, 2023-03-06, dataset "DOC eDNA public records 2023"). As far as I know bass is not in New Zealand, and SInAS does not list it there. **Asked the user** whether lone eDNA detections in countries where no other source lists the species should count as "unconfirmed".
+
 ---
 
 ## 11. Immediate next actions
