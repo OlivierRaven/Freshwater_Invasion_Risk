@@ -1263,6 +1263,14 @@ occurrence count comfortably above the marginal-species threshold.
   - **Filter:** the 409 species keys, coordinates, no geospatial issue, occurrence status present, basis of record not `FOSSIL_SPECIMEN` or `LIVING_SPECIMEN`. **New decision (mine):** living specimens are kept animals and plants in zoos, aquaria and botanic gardens, so they would count as false non-native records. The capped pull did not exclude them.
   - GBIF download key `0015333-261214114630708`, requested 21:43 UTC. Key, DOI (assigned when built) and record count in `data/derived/gbif_full_download.csv`. **The DOI must be cited in the paper.** A rerun reuses the download unless the species list or filter changes.
   - The fetch step waits for GBIF, then writes `gbif_full/<key>/occurrences.parquet` on Disk_OR (selected columns, via DuckDB).
+  - **Received 2026-12-23, 31 min after the request.** DOI **10.15468/dl.b4xaxy**. 28,732,822 records, the same as GBIF's total, so none were lost in the conversion. All 409 species keys present. Zip 1.6 GB; `occurrences.parquet` 0.75 GB. The 17 GB unzipped CSV was deleted; the step re-extracts it from the zip if needed.
+    - **Years:** before 1985 8.1%, 1985-2014 55.2%, 2015 on 32.0%, no year 4.7%. Per species, median 9,965 records before 2015 and 3,313 from 2015 on. The minimum before 2015 is 2.
+    - **Locations:** 6.19 million distinct species × location pairs (~100 m), against 516,224 locations in the capped pull.
+    - **Types:** human observation 21.0M; machine observation 3.75M; preserved specimen 1.9M; material sample 1.0M.
+      - The machine observations are almost all acoustic telemetry at fixed receivers: *Salmo trutta* 1.08M, *Acipenser fulvescens* 0.58M, *S. salar* 0.38M, *Anguilla anguilla* 0.33M, *Salvelinus alpinus* 0.32M. They are many detections at few places, so harmless once counted per sub-catchment, but they must not count as recording effort.
+    - **Ranks:** 1.6M records are at subspecies rank (rolled up to species through `speciesKey`).
+    - 396,137 records have a coordinate uncertainty above 10 km. Drop these before assigning sub-catchments.
+    - GBIF's `establishmentMeans` is filled for only 8% of records (native 1.45M, introduced 0.62M), so status stays from our own sources.
 
 ---
 
