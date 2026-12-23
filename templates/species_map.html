@@ -68,7 +68,7 @@ if (typeof DATA === "undefined") {
   throw new Error("template without data");
 }
 const GROUP_COL = DATA.group_colours;
-const STATUS = DATA.status_levels;          // flag 2.. = STATUS[flag - 2]
+const STATUS = DATA.status_levels;          // flag 2.. = STATUS[flag - 2]; "no information" = no source covers the place
 const STATUS_COL = DATA.status_colours;
 const fmt = n => n.toLocaleString("en-US");
 

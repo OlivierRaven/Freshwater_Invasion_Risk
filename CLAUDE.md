@@ -237,6 +237,7 @@ These definitions apply to every analysis and to the manuscript.
 | Non-native, corridor-reachable: in a river system connected to the native systems by a canal or water transfer | *D. villosus*, Rhine | counted |
 | Non-native, other (transport only) | *Crangonyx pseudogracilis*, Britain | counted |
 | Uncertain / cryptogenic | *G. roeselii*, central Europe | left out |
+| No information (added 2026-12-23): no source covers the place | coastal fish records outside every Tedesco basin | left out |
 
 The "native river system" category matters for the large Ponto-Caspian rivers: much of the upper Danube is treated as invaded range in the literature (SInAS lists AUT and DEU as alien for *D. villosus*). The main analysis is the conservative choice (not counted); report both.
 
@@ -1044,6 +1045,28 @@ occurrence count comfortably above the marginal-species threshold.
   - Panel header has a minimise (−/+) and a close (×) button; a "☰ Panel" button brings it back. The state is remembered in the browser (localStorage); on narrow screens it starts minimised.
   - "Show on map" checkboxes in the panel, kept in step with the layer control: records, river systems, sub-catchments (now two separate layers), navigation canals, other canals, transfers, hand-coded links, dams, waterways. Quick buttons: records only / records + catchments / corridors only / everything. Drawing order is kept as catchments → corridors → records whatever is switched on.
   - Doubled country names: the Esri Light Gray Base has its own labels on top of the labels of the Esri Hydro Reference overlay. The grey background is now Esri's label-free terrain base shown in grey (CSS filter). CARTO's no-label tiles were tried and rejected: they need an API key when the page is opened as a local file.
+
+- **Status per place for all 227 fish, 2026-12-23** (`analysis.qmd` 6i, step `fish_status`, 1.1 min; user decisions the same day: a sixth label "no information"; a river system that Tedesco lists as native counts as native as a whole; fish first, with checks).
+  - **Rule:**
+    - native = river systems Tedesco et al. 2017 list as native, or IUCN native level-8 sub-catchments;
+    - uncertain = IUCN native where Tedesco say exotic, IUCN origin uncertain, Tedesco "questionable" native (234 records in the whole table);
+    - then native river system / corridor-reachable / other as in Section 3c;
+    - no information = outside every Tedesco basin and no IUCN code for the species there.
+  - **Tedesco basins snapped to our river systems** (`MAIN_BAS`): each system takes the Tedesco basin holding most of its cells, if at least half its cells lie in one. Domain cells with a Tedesco basin: 76.6% raw, 77.6% snapped.
+  - **Check 1, known cases: 41 of 41 as expected** (`data/derived/fish_status_known_cases.csv`). 15 species at places with a well-known answer, e.g. bass native in the Mississippi, non-native in the Rhine, Lake Biwa and the Vaal; brown trout native in the Thames, non-native in the Waikato, Patagonia and Lake Michigan; round goby native in the lower Danube, non-native in the Rhine (corridor-reachable) and Lake Erie. Each place is the highest-flow domain cell within 0.25° of the point.
+  - **Check 2, too-small native ranges.** Flag: ≥20 non-native record cells, ≥30% of them not backed by any source (Tedesco exotic system, IUCN introduced, SInAS alien country). The first run flagged 15 species. Most were records just beside the native range in small coastal or neighbouring basins that Tedesco covers but does not list the species for (e.g. *Misgurnus mizolepis* near Mokpo, Korea; barramundi at Townsville), plus estuarine and diadromous species. An incomplete basin list, not an invasion.
+    - **Rule added (param `near_native_km` = 200):** a river system where the species has records that no source calls introduced, within 200 km of its native area, and no backed non-native record, becomes **uncertain**. 308 river systems in 81 species. Most affected: *Atherina boyeri* 24 systems, *Anguilla australis* 18, *Terapon jarbua* 18, *Lutjanus argentimaculatus* 17, *Clarias gariepinus* 16, *M. mizolepis* 14.
+    - **Still flagged (4):**
+      - *Cyprinus rubrofuscus*: Europe, Australia, Brazil. Probably correct: koi are this species, and SInAS does not list it there. Already excluded from the validation.
+      - *Oryzias sinensis* in Korea: as far as I know native there (Korean ricefish are now placed in *O. sinensis*), but Tedesco lists it only for China and the Mekong and further south. Needs a sourced manual correction.
+      - *Geophagus brasiliensis* in Taiwan: a real introduction that SInAS lacks.
+      - *Terapon jarbua*: a coastal/brackish species.
+  - **Check 3, agreement:** 196 fish are in IUCN. 89 have cells where IUCN says native and Tedesco exotic (median 322 cells) → uncertain. For 182, IUCN adds native area beyond Tedesco (median 2,681 cells).
+  - **Results:** record cells, median across species (mean): native 0.83 (0.73), uncertain 0.001 (0.016), native river system 0 (0.012), corridor 0.011 (0.064), other 0.010 (0.078), no information 0.049 (0.100). Non-native record cells backed by a source: 92%. Species × domain cells: native 6.2%, native river system 0.6%, corridor 4.5%, other 66.9%, no information 21.7%.
+    - 24 species have >25% of record cells with no information, all coastal or diadromous: *Fundulus heteroclitus* 80%, *Terapon jarbua* 76%, *Lutjanus argentimaculatus* 73%, *Atherina boyeri* 68%, *Anguilla anguilla* 54%. Their coastal records lie outside Tedesco's basins.
+  - **Outputs:** per-cell status for each fish on Disk_OR, `outputs/domain/fish_status_cells.rds`; `data/derived/fish_status_check.csv`. The species map now colours fish by status (6 labels; "no information" in sand colour).
+  - IUCN terms: only aggregated, derived labels leave the project (record status in the map, shares in the CSVs); no IUCN range polygons are in the page.
+  - **Next:** plants (WCVP + IUCN, no river-system/corridor split), then the 62 IUCN invertebrates, with the same checks.
 
 ---
 
