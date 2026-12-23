@@ -74,17 +74,27 @@ const NOSTATUS_COL = "#4f6d8a"; // species without status: neutral slate, not a 
 const fmt = n => n.toLocaleString("en-US");
 
 const map = L.map("map", { preferCanvas: true, minZoom: 2, worldCopyJump: true }).setView([30, 10], 2);
-const terrain = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}",
-  { maxNativeZoom: 9, maxZoom: 18, attribution: "Background: Esri" });
-// light grey background without place names: the waterways overlay already draws names, and a labelled
-// background (Esri Light Gray Base) printed every country name twice. Esri's terrain base has no labels;
-// it is shown in grey here (CSS filter). CARTO's no-label tiles need an API key from a local file.
-const grey = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}",
-  { maxNativeZoom: 9, maxZoom: 18, className: "greytiles", attribution: "Background: Esri" }).addTo(map);
-const imagery = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-  { maxZoom: 18, attribution: "Imagery: Esri" });
+// ---- backgrounds (all Esri: their tiles load from a local file without an API key; OpenStreetMap's do not) ----
+const esri = (svc, opt) => L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${svc}/MapServer/tile/{z}/{y}/{x}`,
+  Object.assign({ maxZoom: 18, attribution: "Background: Esri" }, opt || {}));
+// light grey without place names: Esri's terrain base shown in grey (CSS filter)
+const grey = esri("World_Terrain_Base", { maxNativeZoom: 9, className: "greytiles" });
+const imagery = esri("World_Imagery", { attribution: "Imagery: Esri, Maxar, Earthstar Geographics" });
+const placeNames = () => esri("Reference/World_Boundaries_and_Places", { zIndex: 4 });
+// labelled: the background draws place names itself, so the waterways overlay (which has its own
+// names) is switched off with it, to avoid names printed twice; it can be switched on again
+const BASES = [
+  ["Colour, blue sea (no names)", esri("Ocean/World_Ocean_Base", { maxNativeZoom: 10 }), false],
+  ["Topographic map", esri("World_Topo_Map"), true],
+  ["Street map", esri("World_Street_Map"), true],
+  ["Satellite", imagery, false],
+  ["Satellite with names", L.layerGroup([esri("World_Imagery", { attribution: "Imagery: Esri, Maxar, Earthstar Geographics" }), placeNames()]), true],
+  ["Terrain", esri("World_Terrain_Base", { maxNativeZoom: 9 }), false],
+  ["Shaded relief", esri("World_Shaded_Relief", { maxNativeZoom: 13 }), false],
+  ["Light grey (no names)", grey, false]
+];
 const water = L.tileLayer("https://tiles.arcgis.com/tiles/P3ePLMYs2RVChkJx/arcgis/rest/services/Esri_Hydro_Reference_Overlay/MapServer/tile/{z}/{y}/{x}",
-  { maxNativeZoom: 10, maxZoom: 18, zIndex: 5, attribution: "Waterways: Esri Hydro Reference Overlay" }).addTo(map);
+  { maxNativeZoom: 10, maxZoom: 18, zIndex: 5, attribution: "Waterways: Esri Hydro Reference Overlay" });
 
 // ---- geometry decoding: rings/lines are [x0, y0, dx1, dy1, ...] in degrees x 1000 ----
 function dec(a) { const out = []; let x = 0, y = 0;
@@ -162,8 +172,12 @@ const sysLayer = L.layerGroup().addTo(map);
 const subLayer = L.layerGroup().addTo(map);
 const recLayer = L.layerGroup().addTo(map);
 const subCache = {}, sysCache = {};
+const baseCtl = Object.fromEntries(BASES.map(b => [b[0], b[1]]));
+let baseIdx = Math.max(0, BASES.findIndex(b => b[0] === localStorage.getItem("speciesMapBase")));
+BASES[baseIdx][1].addTo(map);
+if (!BASES[baseIdx][2]) water.addTo(map);
 L.control.layers(
-  { "Light grey": grey, "Terrain": terrain, "Satellite": imagery },
+  baseCtl,
   { "Waterways (Esri)": water, "Records / overview": recLayer,
     "River systems with records": sysLayer, "Sub-catchments with records": subLayer, "Corridors: OSM navigation canals": corrOSM,
     "Corridors: OSM other canals (irrigation, drainage, untagged)": corrOther,
@@ -195,7 +209,26 @@ const LAYERS = [
   [water, "Waterways (Esri background)"]
 ];
 const layersDiv = document.getElementById("layers");
-layersDiv.innerHTML = "<b>Show on map</b>";
+// ---- background choice in the panel, kept in step with the layer control ----
+layersDiv.innerHTML = "<b>Background</b>";
+const baseSel = document.createElement("select"); baseSel.id = "basesel";
+BASES.forEach((b, i) => { const o = document.createElement("option"); o.value = i; o.textContent = b[0]; baseSel.appendChild(o); });
+baseSel.value = baseIdx;
+layersDiv.appendChild(baseSel);
+function applyBase(i) {   // state after the background changed (from the panel or the layer control)
+  const wasLabelled = BASES[baseIdx][2];
+  baseIdx = i; baseSel.value = i; localStorage.setItem("speciesMapBase", BASES[i][0]);
+  if (BASES[i][2]) map.removeLayer(water); else if (wasLabelled) water.addTo(map);
+  syncBoxes();
+}
+baseSel.onchange = () => {
+  const i = +baseSel.value; if (i === baseIdx) return;
+  map.removeLayer(BASES[baseIdx][1]); BASES[i][1].addTo(map);
+  applyBase(i);
+};
+map.on("baselayerchange", e => { const i = BASES.findIndex(b => b[1] === e.layer); if (i >= 0 && i !== baseIdx) applyBase(i); });
+const showHd = document.createElement("div"); showHd.style.marginTop = "8px"; showHd.innerHTML = "<b>Show on map</b>";
+layersDiv.appendChild(showHd);
 const boxes = [];
 LAYERS.forEach(([lg, txt]) => {
   if (lg === "hd") { const d = document.createElement("div"); d.className = "hd"; d.textContent = txt; layersDiv.appendChild(d); return; }
