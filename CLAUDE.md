@@ -1068,6 +1068,47 @@ occurrence count comfortably above the marginal-species threshold.
   - IUCN terms: only aggregated, derived labels leave the project (record status in the map, shares in the CSVs); no IUCN range polygons are in the page.
   - **Next:** plants (WCVP + IUCN, no river-system/corridor split), then the 62 IUCN invertebrates, with the same checks.
 
+- **Water transfers checked by hand and redrawn, 2026-12-23** (user: transfers "just follow existing rivers … look like they run random lines … check over them very good on the map"; `analysis.qmd` 6g, step `corridor_graph`; species map).
+  - **Why they looked random:**
+    - 354 of Cao et al.'s 435 routes are modelled least-cost paths ("node-link method + least-cost path model"), not traced canals. They follow valleys and rivers.
+    - Many routes are broken: 70 projects have a straight segment >25 km; 60 have a route length more than 2× (or less than half) the reported length. Examples: the Chicago Sanitary and Ship Canal crossed Lake Michigan; Tagus-Segura followed the Júcar and Segura rivers.
+  - **Every link reviewed by hand** (`data/manual/transfer_review.csv`; per-link table `data/derived/transfer_links_review.csv` with project, structure, purpose, mapping, open/closed class, reported and straight-line km, named river systems, verdict and reason).
+    - 300 links: 272 kept, 3 delivery ends corrected, 25 dropped in 19 projects.
+    - **Dropped (whole project):** routes far longer than reported, or links that do not move river water between river systems. Examples: Swift Current (651 km line for a 30 km scheme), New Valley/Toshka, Lesotho Highlands (the route end lay in Pretoria; the scheme delivers to the Vaal, which is in the same Orange system), Delta Works, Zuiderzee, Pearl River salt suppression, Acheloos (never completed).
+    - **Dropped (one link):** e.g. Truckee Canal → Walker, Coghinas end of the Sardinian scheme.
+    - **Delivery ends moved:** Mersey-Forth → River Forth; Shoalhaven → Wingecarribee (Hawkesbury-Nepean); Tugela-Vaal → Sterkfontein Dam (Vaal headwaters; the route end in Johannesburg sat on the Vaal-Limpopo divide).
+    - **Sources:** almost all verdicts are "my own knowledge, to verify". **The file needs the user's review.**
+  - **New fields:** `transfer_class` = open channel (structure has an open canal or aqueduct) vs closed conduit (pipeline, tunnel, pump station), because fish and invertebrates pass open channels much more easily. River systems are named from the Tedesco basin holding ≥50% of their cells (`data/derived/river_system_names.csv`).
+  - **Result:** 274 transfer links used. All 48 hand-coded links are still found. River systems joined: 2,584 of 16,891 (52.9% of domain cells; before the review 53.6%).
+    - Remaining links: open channel 170 (113 modelled, 57 traced), closed conduit 105 (66 modelled, 39 traced).
+  - **Drawing:**
+    - Species map: transfers are now curved arcs from intake (ring) to delivery end (dot), solid for open channels and dashed for closed conduits; popups name both river systems, the structure, purpose, year and mapping method.
+    - Routes as mapped and the dropped links are separate layers, off by default.
+    - PNG corridor maps: schematic intake-to-end segments.
+  - Downstream steps rerun: `invert_native`, `fish_status`, `species_map`.
+  - **Possible sensitivity run, not built:** open-channel transfers only.
+
+- **Fish status fixes after the user's map check, 2026-12-23** (user compared *Cyprinus rubrofuscus*, *Geophagus brasiliensis* and *Oryzias sinensis* on the map with Wikipedia).
+  - **Map bug:** catchments with only records outside the river/lake domain were drawn in the fish group colour (green). That looked like "native", which caused the green in Taiwan and Australia (*Geophagus*) and on the Azov coast (*Oryzias*). The status labels themselves were not native there.
+    - **Fix:** records outside the domain now take the status of the nearest domain cell (up to 3 cells, about 25 km) in the same river system; 66,950 of 84,952 such records get one. They are drawn with a dark outline. Catchments without any status are grey.
+  - **Source errors, fixed by hand** (`data/manual/fish_native_corrections.csv`, one source per row; new param input of step `fish_status`):
+    - *G. brasiliensis*: Tedesco list the Tweed River (Australia) as native → exotic (Beatty et al. 2013, *Aquatic Invasions*, doi 10.3391/ai.2013.8.1.03; abstract).
+    - *O. sinensis*: native in river systems with an outlet on the Korean Yellow Sea/south-west coast; uncertain on the Korean east coast (Takehana et al. 2004, *Zool Sci*, doi 10.2108/zsj.21.483: the "China-West Korean" medaka lineage is *O. sinensis*, the "East Korean" lineage *O. latipes*). Exotic in all continental Eurasian systems west of the native range (Makhrov et al. 2023, *Diversity*, doi 10.3390/d15030317). This closes the Korea flag.
+    - *Nipponocypris temminckii*: native in western Japan (Taniguchi et al. 2021, *Genes*, doi 10.3390/genes12020303); Tedesco list Korea only.
+    - Box edges are my own. Abstracts read, not full texts.
+    - Not changed: Tedesco also list *G. brasiliensis* as native in the Amazon and Parnaíba, outside the range in most accounts (south-eastern Brazil, Paraguay, Uruguay, north-eastern Argentina). It makes no difference to the meltdown test (no records there; "uncertain" would also be left out), so it is left as Tedesco have it.
+  - **Rule changes** (all in step `fish_status`):
+    1. Records that no source calls introduced, within 200 km of native area: the river system becomes **native** if the record lies in a country where the species is native (≥10 native cells), otherwise **uncertain**. Before, all were "uncertain", which gave the orange patches inside *Geophagus*' Brazilian range. Now 3,718 systems in 215 species are native this way and 182 systems in 62 species are uncertain. The rule now also covers "no information" records. Both labels are left out of the meltdown count, so the test itself is unaffected.
+    2. "No information" cells become **non-native** where SInAS lists the country as alien, or on a continent where the species has no native range. The species × cell share with no information drops from 21.7% to 8.1%; "non-native, other" rises from 66.9% to 80.7%. This **does** enlarge the non-native area in the stacks, mostly the uncovered coasts of other continents.
+    3. A SInAS alien listing now counts as evidence of introduction only in countries where the species is not also native. Example: bass, which SInAS lists for the USA.
+    4. Continents from Natural Earth, except that Russia and Kazakhstan east of 60°E count as Asia (Natural Earth puts all of Russia in Europe, which made Europe a "native continent" for East Asian fish via the Amur).
+  - **Checks:**
+    - Known cases: 48 of 48 as expected, including 7 new ones (*Geophagus*: Paraíba do Sul native, Tweed and Tamsui non-native; *Oryzias*: Han native, Kuban non-native; *C. rubrofuscus*: Amur native, Mississippi non-native).
+    - Flags for a too-small native range: 4 → 1 (*Terapon jarbua*, a coastal/brackish species).
+    - Non-native record cells backed by a source: 96% (was 92%).
+    - Record cells, median: native 0.93, no information 0.
+    - *C. rubrofuscus* stays "uncertain" in Japan (IUCN origin uncertain) and native in Taiwan (IUCN); koi records elsewhere are non-native.
+
 ---
 
 ## 11. Immediate next actions

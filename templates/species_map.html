@@ -91,17 +91,48 @@ function dec(a) { const out = []; let x = 0, y = 0;
 const decPoly = f => f.map(p => p.map(dec));     // feature -> polygons -> rings
 const decLines = f => f.map(dec);                // feature -> lines
 
-// ---- corridors: real canal lines and transfer routes; hand-coded links as a schematic layer ----
+// ---- corridors: real canal lines; water transfers as intake -> delivery links; hand-coded links (schematic) ----
 const corrOSM = L.layerGroup(), corrOther = L.layerGroup(), corrTr = L.layerGroup(), corrHand = L.layerGroup();
+const corrTrRoute = L.layerGroup(), corrTrDrop = L.layerGroup();
 const CC = DATA.corridor_colours;
 DATA.canals.forEach(r => {   // [nav, name, lines]
   L.polyline(decLines(r[2]), { color: r[0] ? CC.nav : CC.other, weight: r[0] ? 2.2 : 1.2, opacity: 0.85 })
     .bindPopup(`<b>${r[1] || "Unnamed canal"}</b><br>OSM ${r[0] ? "navigation-tagged" : "other (irrigation, drainage or untagged)"} canal` +
                `<br>Part of a canal network that joins two or more river systems`).addTo(r[0] ? corrOSM : corrOther);
 });
-DATA.transfers.forEach(r => {   // [name, structure, year, lines]
-  L.polyline(decLines(r[3]), { color: CC.transfer, weight: 2.2, opacity: 0.9 })
-    .bindPopup(`<b>${r[0]}</b><br>Water transfer route (Cao et al. 2026)<br>Structure: ${r[1] || "?"}<br>Opened: ${r[2] || "unknown"}`).addTo(corrTr);
+// a gently curved line from intake to delivery end, so that links never look like a river course
+function arc(x1, y1, x2, y2) {
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, k = 0.18;
+  const cx = mx - dy * k, cy = my + dx * k, out = [];
+  for (let t = 0; t <= 1.0001; t += 0.05)
+    out.push([(1 - t) * (1 - t) * y1 + 2 * (1 - t) * t * cy + t * t * y2, (1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * cx + t * t * x2]);
+  return out;
+}
+const sysName = n => n.startsWith("unnamed system") ? "an unnamed river system" : `the <b>${n}</b>`;
+DATA.transfers.forEach(r => {   // [x1, y1, x2, y2, project, from, to, structure, year, open channel, traced, purpose, end corrected]
+  const open = r[9] === 1;
+  L.polyline(arc(r[0], r[1], r[2], r[3]), { color: CC.transfer, weight: open ? 2.6 : 2.2, opacity: 0.9, dashArray: open ? null : "6 4" })
+    .bindPopup(`<b>${r[4]}</b><br>Water transfer from ${sysName(r[5])} to ${sysName(r[6])}` +
+               `<br>Water travels in: ${open ? "an open channel (canal or aqueduct)" : "a closed conduit (pipeline or tunnel)"}` +
+               `<br>Structure: ${r[7] || "?"}<br>Purpose: ${r[11] || "?"}<br>Opened: ${r[8] || "unknown"}` +
+               (r[12] ? "<br>Delivery end corrected by hand (data/manual/transfer_review.csv)" : "") +
+               `<br><span style="color:#666">Drawn as a curve from the intake (ring) to the delivery end (dot), not along the route. ` +
+               `Route as mapped by Cao et al. 2026: ${r[10] ? "traced from imagery" : "modelled (approximate)"}; see the layer "Transfer routes as mapped".</span>`)
+    .addTo(corrTr);
+  L.circleMarker([r[1], r[0]], { radius: 4, weight: 2, color: CC.transfer, fillColor: "#fff", fillOpacity: 1 })
+    .bindPopup(`<b>${r[4]}</b><br>Intake in ${sysName(r[5])}`).addTo(corrTr);
+  L.circleMarker([r[3], r[2]], { radius: 3.5, weight: 1, color: "#fff", fillColor: CC.transfer, fillOpacity: 1 })
+    .bindPopup(`<b>${r[4]}</b><br>Delivery end in ${sysName(r[6])}`).addTo(corrTr);
+});
+DATA.transfer_routes.forEach(r => {   // [traced, project, lines]
+  L.polyline(decLines(r[2]), { color: "#a6611a", weight: 1.4, opacity: 0.8, dashArray: r[0] ? null : "2 4" })
+    .bindPopup(`<b>${r[1]}</b><br>Route as mapped by Cao et al. 2026: ` +
+               (r[0] ? "traced from imagery." : "modelled as a least-cost path between known nodes, so only approximate; it often runs along valleys and rivers."))
+    .addTo(corrTrRoute);
+});
+DATA.transfers_dropped.forEach(r => {   // [x1, y1, x2, y2, project, from, to, reason]
+  L.polyline(arc(r[0], r[1], r[2], r[3]), { color: "#777", weight: 1.8, opacity: 0.85, dashArray: "2 5" })
+    .bindPopup(`<b>${r[4]}</b><br>Link from ${sysName(r[5])} to ${sysName(r[6])} <b>left out</b> after checking:<br>${r[7]}`).addTo(corrTrDrop);
 });
 DATA.hand.forEach(r => {   // [x1, y1, x2, y2, name, type, year, source]
   L.polyline([[r[1], r[0]], [r[3], r[2]]], { color: r[6] < 1500 ? "#666" : CC.hand, weight: 2.5, opacity: 0.9, dashArray: "6 5" })
@@ -135,7 +166,9 @@ L.control.layers(
   { "Waterways (Esri)": water, "Records / overview": recLayer,
     "River systems with records": sysLayer, "Sub-catchments with records": subLayer, "Corridors: OSM navigation canals": corrOSM,
     "Corridors: OSM other canals (irrigation, drainage, untagged)": corrOther,
-    "Corridors: water transfers": corrTr, "Corridors: hand-coded (schematic)": corrHand, "Dams and locks (GDW)": dams },
+    "Corridors: water transfers (intake to delivery)": corrTr, "Water transfer routes as mapped (Cao et al.)": corrTrRoute,
+    "Water transfer links left out after checking": corrTrDrop,
+    "Corridors: hand-coded (schematic)": corrHand, "Dams and locks (GDW)": dams },
   { collapsed: true }).addTo(map);
 L.control.scale({ imperial: false }).addTo(map);
 
@@ -143,7 +176,7 @@ L.control.scale({ imperial: false }).addTo(map);
 // (all vector layers share one canvas, so drawing order = order added; restack() keeps
 //  catchments at the bottom, then corridors, then records on top)
 function front(lg) { lg.eachLayer(l => l.bringToFront ? l.bringToFront() : (l.eachLayer && front(l))); }
-function restack() { [sysLayer, subLayer, corrOther, corrOSM, corrTr, corrHand, dams, recLayer].forEach(lg => { if (map.hasLayer(lg)) front(lg); }); }
+function restack() { [sysLayer, subLayer, corrOther, corrOSM, corrTrRoute, corrTrDrop, corrTr, corrHand, dams, recLayer].forEach(lg => { if (map.hasLayer(lg)) front(lg); }); }
 const LAYERS = [
   ["hd", "Species"],
   [recLayer, "Records (overview: species per 1° cell)"],
@@ -152,7 +185,9 @@ const LAYERS = [
   ["hd", "Corridors"],
   [corrOSM, "Navigation canals (OSM)"],
   [corrOther, "Other canals (irrigation, drainage, untagged)"],
-  [corrTr, "Water transfers"],
+  [corrTr, "Water transfers (intake to delivery)"],
+  [corrTrRoute, "Transfer routes as mapped (mostly approximate)"],
+  [corrTrDrop, "Transfer links left out after checking"],
   [corrHand, "Hand-coded links (schematic)"],
   ["hd", "Other"],
   [dams, "Dams and locks (Global Dam Watch)"],
@@ -170,7 +205,7 @@ LAYERS.forEach(([lg, txt]) => {
   boxes.push([lg, cb]);
 });
 const quick = document.createElement("div"); quick.className = "quick";
-const corrAll = [corrOSM, corrOther, corrTr, corrHand];
+const corrAll = [corrOSM, corrOther, corrTr, corrTrRoute, corrTrDrop, corrHand];
 [["Records only", [recLayer]], ["Records + catchments", [recLayer, sysLayer, subLayer]],
  ["Corridors only", [corrOSM, corrTr]], ["Everything", [recLayer, sysLayer, subLayer, corrOSM, corrOther, corrTr, corrHand]]].forEach(([t, on]) => {
   const b = document.createElement("button"); b.textContent = t;
@@ -215,9 +250,16 @@ groupSel.onchange = fillList; fillList();
 function legendRows(rows, cls = "") {
   return rows.map(([c, t]) => `<div class="legend-row"><i class="${cls}" style="background:${c}"></i>${t}</div>`).join("");
 }
-const corridorLegend = "<div style='margin-top:6px'><b>Corridors</b> (canal networks that join two or more river systems)</div>" +
-  legendRows([[CC.nav, "OSM navigation canal"], [CC.other, "OSM other canal (layer off by default)"],
-              [CC.transfer, "Water transfer route"], [CC.hand, "Hand-coded link, schematic (off by default)"]], "ln");
+const corridorLegend = "<div style='margin-top:6px'><b>Corridors</b> (links between river systems)</div>" +
+  legendRows([[CC.nav, "OSM navigation canal (real course)"], [CC.other, "OSM other canal (off by default)"]], "ln") +
+  `<div class="legend-row"><svg width="30" height="12" style="margin-right:6px;flex:none"><path d="M3 9 Q15 0 27 9" stroke="${CC.transfer}" stroke-width="2.4" fill="none"/>` +
+  `<circle cx="4" cy="9" r="2.6" fill="#fff" stroke="${CC.transfer}" stroke-width="1.6"/><circle cx="26" cy="9" r="2.6" fill="${CC.transfer}"/></svg>` +
+  "Water transfer, open channel: intake (ring) to delivery (dot)</div>" +
+  `<div class="legend-row"><svg width="30" height="12" style="margin-right:6px;flex:none"><path d="M3 9 Q15 0 27 9" stroke="${CC.transfer}" stroke-width="2" stroke-dasharray="5 3" fill="none"/></svg>` +
+  "Water transfer, pipeline or tunnel</div>" +
+  "<div style='color:#666'>Transfers are drawn as curves, not along their routes: most routes in the source data are modelled. " +
+  "The routes and the links left out after checking are separate layers (off by default).</div>" +
+  legendRows([[CC.hand, "Hand-coded link, schematic (off by default)"]], "ln");
 
 function showOverview() {
   recLayer.clearLayers(); sysLayer.clearLayers(); subLayer.clearLayers(); recLayer.addLayer(gridLayer);
@@ -228,8 +270,9 @@ function showOverview() {
     corridorLegend;
 }
 
-function colourOf(s, c) { return c ? STATUS_COL[c - 1] : GROUP_COL[s.g]; }
-function statusText(s, c) { return s.st ? (c ? "Status (most records): " + STATUS[c - 1] : "Records outside the river/lake domain only") : ""; }
+// species with status: catchments without a status are grey (never the group colour, which could read as a status)
+function colourOf(s, c) { return c ? STATUS_COL[c - 1] : (s.st ? "#9a9a9a" : GROUP_COL[s.g]); }
+function statusText(s, c) { return s.st ? (c ? "Status (most records): " + STATUS[c - 1] : "No status: records outside the river/lake domain, with no domain cell of the same river system nearby") : ""; }
 
 function showSpecies(name) {
   const s = byName[name]; if (!s) return;
@@ -258,12 +301,14 @@ function showSpecies(name) {
   let inDom = 0;
   for (let i = 0; i < p.length; i += 5) {
     const x = p[i] / 1000, y = p[i + 1] / 1000, n = p[i + 2], yr = p[i + 3], f = p[i + 4];
-    let col, what;
+    let col, what, edge = "#fff";
     if (f === 0) { col = "#9a9a9a"; what = "outside the river/lake domain (not used in the models)"; }
     else if (f === 1) { col = GROUP_COL[s.g]; what = "in the river/lake domain"; inDom += n; }
+    else if (f >= 8) { col = STATUS_COL[f - 8]; edge = "#333"; what = "status: " + STATUS[f - 8] +
+      "<br><span style='color:#666'>outside the river/lake domain (not used in the models); status of the nearest domain cell in the same river system</span>"; }
     else { col = STATUS_COL[f - 2]; what = "status: " + STATUS[f - 2]; inDom += n; }
     pts.push([y, x]);
-    L.circleMarker([y, x], { radius: n > 9 ? 5.5 : n > 1 ? 4.2 : 3.3, weight: 0.8, color: "#fff", fillColor: col, fillOpacity: 0.95 })
+    L.circleMarker([y, x], { radius: n > 9 ? 5.5 : n > 1 ? 4.2 : 3.3, weight: 0.8, color: edge, fillColor: col, fillOpacity: 0.95 })
       .bindPopup(`<i><b>${s.n}</b></i><br>${n} record${n > 1 ? "s" : ""} here` + (yr ? `, latest ${yr}` : "") +
                  `<br>${what}<br><a href="https://www.gbif.org/occurrence/search?taxon_key=${s.k}&geometry=POLYGON((${x-0.01} ${y-0.01},${x+0.01} ${y-0.01},${x+0.01} ${y+0.01},${x-0.01} ${y+0.01},${x-0.01} ${y-0.01}))" target="_blank">GBIF records near here</a>`)
       .addTo(recLayer);
@@ -272,7 +317,8 @@ function showSpecies(name) {
   if (pts.length) map.fitBounds(L.latLngBounds(pts).pad(0.1), { maxZoom: 7 });
   history.replaceState(null, "", "#" + encodeURIComponent(s.n));
   const leg = s.st
-    ? legendRows(STATUS.map((t, i) => [STATUS_COL[i], t]).concat([["#9a9a9a", "outside the river/lake domain"]]))
+    ? legendRows(STATUS.map((t, i) => [STATUS_COL[i], t]).concat([["#9a9a9a", "outside the river/lake domain, no status"]])) +
+      "<div style='font-size:11px;color:#555;margin-top:2px'>Dark outline: record outside the river/lake domain, coloured by the nearest domain cell in the same river system.</div>"
     : legendRows([[GROUP_COL[s.g], "in the river/lake domain"], ["#9a9a9a", "outside the domain (not used in models)"]]);
   const bc = s.st ? "#777" : GROUP_COL[s.g];
   const basinLeg = "<div style='margin-top:6px'><b>Catchments</b></div>" +
