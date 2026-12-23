@@ -1250,6 +1250,14 @@ occurrence count comfortably above the marginal-species threshold.
   - Thresholded richness vs suitability sum: Spearman r = 0.87 over domain cells.
   - **Not yet:** v3 P10 sensitivity stacks; stacks with the Cao transfers or with navigation canals only.
 
+- **Introduction-pressure data downloaded, 2026-12-23** (user: "do as supposed and start downloads"; `analysis.qmd` 6m, step `pressure_downloads`, 3.9 min; Disk_OR `pressure/`, 6.3 GB). Input for the meltdown test (step 3), which must hold introduction pressure fixed.
+  - **Human Footprint, annual** (Mu et al. 2022, *Sci Data* 9:176, doi 10.1038/s41597-022-01284-8; figshare 16571064 v8), years 2000, 2014 (last before the 2015 cutoff) and 2024. 1 km Mollweide GeoTIFF, values 0-50, md5 checked. **No licence set on figshare: check before publication.**
+  - **IMF PortWatch ports**: 2,071 ports, 1,978 with AIS vessel counts by ship type (top: Singapore 44,369, Shanghai 41,093, Rotterdam 32,584, Antwerp 22,760). From the ArcGIS feature service. **IMF terms of use: check before publication.** The NGA World Port Index was the first choice, but its server returned HTTP 503 to every scripted request.
+  - **Why the Benelux "invaded" peak is both real and effort:**
+    - SInAS lists 94 of our 409 species as alien in the Netherlands and 82 in Belgium. That is 6th and 9th worldwide, after the USA 242, Germany 112, France 104, UK 98 and Italy 95.
+    - Pre-2015 GBIF records per km² for our groups: Netherlands ~36, Belgium ~25, France ~13, UK ~4, USA ~0.3. The Netherlands holds 8.7% of all pre-2015 effort.
+  - **Still needed for the temporal test:** the full GBIF record set per species (our pull is capped at 5,000 per species, newest first, so pre-2015 records are under-counted). This needs the GBIF Download API and a GBIF account in the user's name, stored in `~/.Renviron` only. **Asked the user.** Recording effort per period can come from GBIF's public density-map service without an account.
+
 ---
 
 ## 11. Immediate next actions

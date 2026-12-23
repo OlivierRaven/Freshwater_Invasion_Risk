@@ -5275,6 +5275,53 @@ knitr::kable(read_csv("data/derived/stacks_v2_by_group.csv", show_col_types = FA
 show_figure("fig7_nonnative_stacks_v2.png")
 ```
 
+### 6m. Introduction-pressure data (2026-12-23)
+
+The meltdown test (6d) has to hold introduction pressure constant. Otherwise places that
+receive many species through the same ports, canals and trade would look like facilitation
+(CLAUDE.md, standing rule 2 of 2026-12-16). Downloaded to `pressure/` on the data drive:
+
+| Data | What | Source | Licence |
+|---|---|---|---|
+| Human Footprint, annual, 1 km | pressure index 0-50 from built-up land, population, night lights, cropland, pasture, roads, railways, navigable waterways; years 2000 (start), 2014 (last year before the validation cutoff) and 2024 (latest) | Mu et al. 2022, *Sci Data* 9:176, doi 10.1038/s41597-022-01284-8; figshare 16571064 v8 | none set on figshare; to check |
+| IMF PortWatch ports | 2,071 ports with AIS vessel counts by ship type (container, dry bulk, general cargo, RoRo, tanker) | IMF PortWatch (Arslanalp, Koepke & Verschueren 2021, IMF Working Paper 21/245) | IMF terms of use; to check |
+
+The NGA World Port Index (Pub. 150) was the first choice, but its server returned HTTP 503
+to every scripted request (2026-12-23). PortWatch carries vessel counts, which measure
+shipping pressure better than a list of port locations.
+
+```{r}
+#| label: step-pressure-downloads
+step_pressure_downloads <- quote({
+  d <- file.path(data_root, "pressure"); dir.create(file.path(d, "hfp"), recursive = TRUE, showWarnings = FALSE)
+  for (y in names(hfp_files)) {
+    f <- file.path(d, "hfp", sprintf("hfp%s.zip", y))
+    if (!file.exists(f) || unname(tools::md5sum(f)) != hfp_files[[y]]$md5)
+      system2("curl", c("-sS", "-L", "-A", "research-client", "-C", "-", "-o", shQuote(f),
+                        shQuote(paste0("https://ndownloader.figshare.com/files/", hfp_files[[y]]$id))))
+    stopifnot(unname(tools::md5sum(f)) == hfp_files[[y]]$md5)
+    unzip(f, exdir = file.path(d, "hfp", y))
+  }
+  # PortWatch: ArcGIS feature service, at most 1,000 records per request
+  svc <- "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/PortWatch_ports_database/FeatureServer/0/query"
+  n <- jsonlite::fromJSON(paste0(svc, "?where=1%3D1&returnCountOnly=true&f=json"))$count
+  ports <- purrr::map_dfr(seq(0, n - 1, by = 1000), function(o)
+    jsonlite::fromJSON(sprintf("%s?where=1%%3D1&outFields=*&returnGeometry=false&orderByFields=ObjectId&resultOffset=%d&resultRecordCount=1000&f=json",
+                               svc, o))$features$attributes)
+  stopifnot(nrow(ports) == n, !anyDuplicated(ports$portid))
+  write_csv(ports, file.path(d, "portwatch_ports.csv"))
+  message(sprintf("Human footprint years: %s; PortWatch ports: %d (%d with vessel counts)",
+                  paste(names(hfp_files), collapse = ", "), nrow(ports), sum(ports$vessel_count_total > 0, na.rm = TRUE)))
+})
+run_if_needed("pressure_downloads", step_pressure_downloads,
+  params = list(hfp_files = list(
+    `2000` = list(id = "30716462", md5 = "a582397d23abdf633b5cf810c393da66"),
+    `2014` = list(id = "30716549", md5 = "b99e6ff8ce8d9ef221d91411956d5505"),
+    `2024` = list(id = "59321030", md5 = "0d5b9c10bc4a3947a7eb1eaf22db6975"))),
+  outputs = c(file.path(data_root, "pressure/hfp/hfp2014.zip"),
+              file.path(data_root, "pressure/portwatch_ports.csv")))
+```
+
 ### 6d. Null-model test
 
 <!-- FILL IN: spatial randomization null-model test on the refitted,
