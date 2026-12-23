@@ -958,6 +958,102 @@ run_if_needed("worms_habitat", step_worms_habitat,
     "Magallana gigas" = "estuarine/marine oyster; does not live in fresh water")))
 ```
 
+### 3d. Full GBIF record set for the 409 species (2026-12-23)
+
+The pulls above are capped at 1,000-5,000 records per species, newest first. That is enough
+for the SDMs after thinning, but not for the retrospective validation, which needs to know
+where each species was recorded *before* 2015. GBIF holds 28.7 million records with
+coordinates for the 409 species (median 14,826 per species; brown trout 3.7 million). The
+full set comes from the GBIF Download API, which needs a GBIF account. The login is read from
+`GBIF_USER`, `GBIF_PWD` and `GBIF_EMAIL` in `~/.Renviron`, never stored in the project.
+
+Filter: the 409 species keys, coordinates present, no geospatial issue, occurrence status
+"present", and basis of record not `FOSSIL_SPECIMEN` or `LIVING_SPECIMEN`. Living specimens
+are animals and plants kept in zoos, aquaria and botanic gardens, which would otherwise count
+as non-native records. GBIF gives every download a DOI, which must be cited in the paper.
+
+The request is made once. Its key and DOI are saved in `data/derived/gbif_full_download.csv`,
+and a rerun reuses that download unless the species list or the filter changes, so a code edit
+never starts a second download.
+
+```{r}
+#| label: step-gbif-full-request
+step_gbif_full_request <- quote({
+  keys <- bind_rows(read_csv("data/derived/bulk_353_species_target_list.csv", show_col_types = FALSE),
+                    read_csv("data/derived/invert_ext_species_target_list.csv", show_col_types = FALSE)) |>
+    distinct(species_requested, .keep_all = TRUE) |>
+    semi_join(read_csv("data/derived/worms_habitat_check.csv", show_col_types = FALSE) |> filter(in_stacks),
+              by = "species_requested")
+  stopifnot(nrow(keys) == 409, !anyDuplicated(keys$usageKey))
+  id <- digest::digest(list(sort(keys$usageKey), gbif_exclude_basis), algo = "md5")
+  f <- "data/derived/gbif_full_download.csv"
+  old <- if (file.exists(f)) read_csv(f, show_col_types = FALSE, col_types = cols(.default = "c")) else NULL
+  if (!is.null(old) && old$request_id[nrow(old)] == id) {
+    message("Reusing GBIF download ", old$key[nrow(old)])
+  } else {
+    d <- rgbif::occ_download(
+      rgbif::pred_in("taxonKey", keys$usageKey),
+      rgbif::pred("hasCoordinate", TRUE),
+      rgbif::pred("hasGeospatialIssue", FALSE),
+      rgbif::pred("occurrenceStatus", "PRESENT"),
+      rgbif::pred_not(rgbif::pred_in("basisOfRecord", gbif_exclude_basis)),
+      format = "SIMPLE_CSV")
+    m <- rgbif::occ_download_meta(d)
+    row <- tibble(key = as.character(d), doi = m$doi %||% NA_character_, created = m$created,
+                  request_id = id, n_species = nrow(keys), excluded_basis = paste(gbif_exclude_basis, collapse = ";"))
+    write_csv(bind_rows(old, mutate(row, across(everything(), as.character))), f)
+    message("Requested GBIF download ", d, " (DOI ", row$doi, ")")
+  }
+})
+run_if_needed("gbif_full_request", step_gbif_full_request,
+  inputs = c("data/derived/bulk_353_species_target_list.csv", "data/derived/invert_ext_species_target_list.csv",
+             "data/derived/worms_habitat_check.csv"),
+  outputs = "data/derived/gbif_full_download.csv",
+  params = list(gbif_exclude_basis = c("FOSSIL_SPECIMEN", "LIVING_SPECIMEN")))
+```
+
+When GBIF has built the file (usually under an hour for this size), the next step fetches it to
+`gbif_full/` on the data drive and turns the tab-separated text into one Parquet file with the
+columns used downstream, which DuckDB and `arrow` read in seconds.
+
+```{r}
+#| label: step-gbif-full-fetch
+step_gbif_full_fetch <- quote({
+  dl <- read_csv("data/derived/gbif_full_download.csv", show_col_types = FALSE, col_types = cols(.default = "c"))
+  key <- dl$key[nrow(dl)]
+  d <- file.path(data_root, "gbif_full", key); dir.create(d, recursive = TRUE, showWarnings = FALSE)
+  m <- rgbif::occ_download_wait(key, status_ping = 60, quiet = TRUE)
+  stopifnot(m$status == "SUCCEEDED")
+  if (is.na(dl$doi[nrow(dl)])) {  # GBIF assigns the DOI when the file is built
+    dl$doi[nrow(dl)] <- m$doi
+    if (!"total_records" %in% names(dl)) dl$total_records <- NA_character_
+    dl$total_records[nrow(dl)] <- as.character(m$totalRecords)
+    write_csv(dl, "data/derived/gbif_full_download.csv")
+  }
+  z <- file.path(d, paste0(key, ".zip"))
+  if (!file.exists(z)) rgbif::occ_download_get(key, path = d, overwrite = FALSE)
+  csv <- file.path(d, paste0(key, ".csv"))
+  if (!file.exists(csv)) unzip(z, exdir = d)
+  pq <- file.path(d, "occurrences.parquet")
+  cols <- c("gbifID", "datasetKey", "occurrenceID", "species", "taxonKey", "speciesKey", "taxonRank",
+            "decimalLatitude", "decimalLongitude", "coordinateUncertaintyInMeters", "countryCode",
+            "eventDate", "year", "month", "basisOfRecord", "establishmentMeans", "institutionCode",
+            "issue")
+  sql <- c(sprintf(
+    "COPY (SELECT %s FROM read_csv('%s', delim = '\t', quote = '', header = true, all_varchar = true,
+                                   ignore_errors = true, max_line_size = 10000000))
+     TO '%s' (FORMAT parquet, COMPRESSION zstd);",
+    paste(sprintf('"%s"', cols), collapse = ", "), csv, pq),
+    sprintf("SELECT count(*) AS n, count(DISTINCT speciesKey) AS n_species FROM read_parquet('%s');", pq))
+  if (file.exists(pq)) sql <- sql[2]  # conversion already done; only print the counts
+  sql_file <- tempfile(fileext = ".sql"); writeLines(sql, sql_file)
+  stopifnot(system2("duckdb", c("-no-agent", "-f", sql_file)) == 0)
+})
+run_if_needed("gbif_full_fetch", step_gbif_full_fetch,
+  inputs = "data/derived/gbif_full_download.csv",
+  outputs = file.path(data_root, "gbif_full"))
+```
+
 ## 4. Predictor assembly (HydroATLAS + FutureStreams)
 
 <!-- Section 6, step 2 of the proposal.

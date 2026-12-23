@@ -1258,6 +1258,12 @@ occurrence count comfortably above the marginal-species threshold.
     - Pre-2015 GBIF records per km² for our groups: Netherlands ~36, Belgium ~25, France ~13, UK ~4, USA ~0.3. The Netherlands holds 8.7% of all pre-2015 effort.
   - **Still needed for the temporal test:** the full GBIF record set per species (our pull is capped at 5,000 per species, newest first, so pre-2015 records are under-counted). This needs the GBIF Download API and a GBIF account in the user's name, stored in `~/.Renviron` only. **Asked the user.** Recording effort per period can come from GBIF's public density-map service without an account.
 
+- **Full GBIF download requested, 2026-12-23** (user created a GBIF account; login in `~/.Renviron` as `GBIF_USER`/`GBIF_PWD`/`GBIF_EMAIL`, never in the project; `analysis.qmd` 3d, steps `gbif_full_request` and `gbif_full_fetch`).
+  - **Why:** the capped pull (≤5,000 per species, newest first) holds about 2% of GBIF's 28.7 million coordinate records for the 409 species (median 14,826 per species; *Salmo trutta* 3.7 million, *S. salar* 1.4 million, *Rutilus rutilus* 1.1 million). The temporal test needs the full pre-2015 record.
+  - **Filter:** the 409 species keys, coordinates, no geospatial issue, occurrence status present, basis of record not `FOSSIL_SPECIMEN` or `LIVING_SPECIMEN`. **New decision (mine):** living specimens are kept animals and plants in zoos, aquaria and botanic gardens, so they would count as false non-native records. The capped pull did not exclude them.
+  - GBIF download key `0015333-261214114630708`, requested 21:43 UTC. Key, DOI (assigned when built) and record count in `data/derived/gbif_full_download.csv`. **The DOI must be cited in the paper.** A rerun reuses the download unless the species list or filter changes.
+  - The fetch step waits for GBIF, then writes `gbif_full/<key>/occurrences.parquet` on Disk_OR (selected columns, via DuckDB).
+
 ---
 
 ## 11. Immediate next actions
