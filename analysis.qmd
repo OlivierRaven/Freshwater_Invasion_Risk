@@ -3637,6 +3637,46 @@ step_corridor_graph <- quote({
   pairs <- read_csv(file.path(od, "canal_pairs.csv"), col_types = cols(.default = "c"))
   parts <- read_csv(file.path(od, "canal_parts.csv"), col_types = cols(id = "c", main_bas = "c", .default = "d"))
   cross <- read_csv(file.path(od, "canal_crossings.csv"), col_types = cols(id = "c", a = "c", b = "c", .default = "d"))
+
+  # ---- canals checked by name (data/manual/canal_review.csv) ----
+  # OSM tags qanats (groundwater tunnels), canals opened before 1500, canals under construction or never
+  # connected, and derelict canals as waterway=canal. Pieces whose name matches a rule in a class of
+  # canal_drop_classes are removed before the networks are built.
+  creview <- read_csv("data/manual/canal_review.csv", col_types = cols(.default = "c"))
+  attrs$review_class <- NA_character_
+  for (k in seq_len(nrow(creview))) {
+    hit <- is.na(attrs$review_class) & grepl(creview$pattern[k], attrs$name, perl = TRUE, ignore.case = TRUE)
+    attrs$review_class[hit] <- creview$class[k]
+  }
+  # links each canal network makes, to report what the name check removes
+  net_links <- function(attrs, pairs, parts) {
+    g <- igraph::graph_from_data_frame(pairs, directed = FALSE, vertices = tibble(name = attrs$id))
+    memb <- unname(igraph::components(g)$membership[attrs$id])
+    np <- parts |> mutate(net = memb[match(id, attrs$id)]) |> group_by(net, main_bas) |>
+      summarise(km = sum(km), .groups = "drop") |> filter(km >= canal_min_km)
+    np <- np |> filter(net %in% (np |> count(net) |> filter(n >= 2))$net)
+    cls <- attrs |> mutate(net = memb) |> filter(!is.na(review_class)) |> distinct(net, review_class)
+    inner_join(np, np, by = "net", suffix = c("_a", "_b"), relationship = "many-to-many") |>
+      filter(as.numeric(main_bas_a) < as.numeric(main_bas_b)) |>
+      transmute(net, key = paste(main_bas_a, main_bas_b)) |> left_join(cls, by = "net", relationship = "many-to-many")
+  }
+  before <- net_links(attrs, pairs, parts)
+  dropped <- attrs |> filter(review_class %in% canal_drop_classes) |> dplyr::select(id, review_class) |>
+    left_join(parts |> group_by(id) |> summarise(km = sum(km)), by = "id")
+  drop_ids <- dropped$id
+  pairs <- pairs |> filter(!id1 %in% drop_ids, !id2 %in% drop_ids)
+  parts <- parts |> filter(!id %in% drop_ids)
+  cross <- cross |> filter(!id %in% drop_ids)
+  attrs <- attrs |> filter(!id %in% drop_ids)
+  after_keys <- unique(net_links(attrs, pairs, parts)$key)
+  lost <- before |> filter(!key %in% after_keys)
+  cat("Canal name check (data/manual/canal_review.csv); links lost = river-system pairs no longer joined by any\n",
+      "canal network, counted under each class whose pieces were in the network:\n")
+  print(dropped |> group_by(review_class) |> summarise(pieces = n(), km_in_basins = round(sum(km, na.rm = TRUE))) |>
+          left_join(lost |> filter(review_class %in% canal_drop_classes) |> group_by(review_class) |>
+                      summarise(links_lost = n_distinct(key)), by = "review_class"))
+  cat(sprintf("  river-system pairs joined by canals: before %d, after %d (lost %d)\n",
+              n_distinct(before$key), length(after_keys), n_distinct(lost$key)))
   g <- igraph::graph_from_data_frame(pairs, directed = FALSE, vertices = tibble(name = attrs$id))
   attrs$net <- unname(igraph::components(g)$membership[attrs$id])
   parts <- parts |> mutate(i = match(id, attrs$id), net = attrs$net[i], nav = attrs$nav[i] %in% TRUE, name = attrs$name[i])
@@ -3663,6 +3703,19 @@ step_corridor_graph <- quote({
                                    !is.na(name_a) ~ name_a, TRUE ~ name_b),
               type = if_else(nav, "navigation canal", "other canal"), net, main_bas_a, main_bas_b,
               lon_a = x_a, lat_a = y_a, lon_b = x_b, lat_b = y_b, cross_x, cross_y, km_a, km_b, key)
+  # link classes, for checking and sensitivity runs: "major" = both systems have at least major_min_cells
+  # domain cells; "small, coastal" = both smaller and their outlets within coastal_km of each other
+  # (mostly drainage and irrigation canals across deltas and coastal plains)
+  outl <- readRDS(file.path(data_root, "outputs", "domain", "river_system_outlets.rds"))
+  hvk <- \(x1, y1, x2, y2) 6371 * 2 * asin(sqrt(sin((y2 - y1) * pi / 360)^2 + cos(y1 * pi / 180) * cos(y2 * pi / 180) * sin((x2 - x1) * pi / 360)^2))
+  ia <- match(osm$main_bas_a, outl$main_bas); ib <- match(osm$main_bas_b, outl$main_bas)
+  ca <- coalesce(outl$cells[ia], 0L); cb <- coalesce(outl$cells[ib], 0L)
+  osm$link_class <- case_when(ca == 0 | cb == 0 ~ "outside domain",
+                              ca >= major_min_cells & cb >= major_min_cells ~ "major",
+                              pmax(ca, cb) >= major_min_cells ~ "one side small",
+                              hvk(outl$x[ia], outl$y[ia], outl$x[ib], outl$y[ib]) <= coastal_km ~ "small, coastal",
+                              TRUE ~ "small, inland")
+  cat("\nOSM canal links by class:\n"); print(count(osm, link_class, type))
 
   # ---- water transfers (Cao et al. 2026) ----
   gdb <- file.path(data_root, "water_transfers/MWTP_v1.0/Global Major Water Transfer Projects Dataset v1.0/MWTP.gdb")
@@ -3672,8 +3725,10 @@ step_corridor_graph <- quote({
               purpose = sub("^[0-9]+", "", Water_Transfer_Purpose),
               mapping = if_else(grepl("least-cost", Mapping_Method), "modelled", "traced"),
               km_reported = suppressWarnings(as.numeric(Water_Transfer_Distance))) |>
+    # "2017-not publicly confirmed" (start year, end not confirmed) means not known to operate; a confirmed
+    # end year after "not publicly confirmed-" does not count (e.g. Ouagadougou, 2024)
     mutate(built = !grepl("planning|proposed|cancelled|under construction|under commissioning|not yet operational",
-                          ct, ignore.case = TRUE),
+                          ct, ignore.case = TRUE) & !grepl("[-\u2013]\\s*not (publicly|fully)", ct, ignore.case = TRUE, perl = TRUE),
            opened = case_when(grepl("BC|BCE|Roman", ct) ~ 0, grepl("^16th century", ct) ~ 1500,
                               TRUE ~ as.numeric(str_extract(ct, "[0-9]{4}"))))
   # intakes that are not a river or lake (groundwater, springs, desalinated sea water) carry no river species
@@ -3717,7 +3772,11 @@ step_corridor_graph <- quote({
   # verdict "drop" removes a link (to_main_bas = one river system, or "all"), "fix_end" moves the
   # delivery end to the given point.
   review <- read_csv("data/manual/transfer_review.csv", col_types = cols(.default = "c", fix_lon = "d", fix_lat = "d"))
-  stopifnot(all(review$project_id %in% tr$project_id), all(review$verdict %in% c("drop", "fix_end")))
+  stopifnot(all(review$project_id %in% meta$project_id), all(review$verdict %in% c("drop", "fix_end")))
+  # rows for projects already left out above (unbuilt, non-river intake) have nothing left to change
+  gone <- setdiff(review$project_id, tr$project_id)
+  if (length(gone)) cat("Review rows for projects already left out:", paste(gone, collapse = ", "), "\n")
+  review <- review |> filter(project_id %in% tr$project_id)
   snap_sys <- function(lon, lat) {
     ok <- which(!is.na(rs$main_bas))
     ok[which.min((dom$x[ok] - lon)^2 + (dom$y[ok] - lat)^2)]
@@ -3798,7 +3857,7 @@ step_corridor_graph <- quote({
   all <- bind_rows(
     man |> transmute(source, corridor, type, opened, main_bas_a, main_bas_b, lon_a, lat_a, lon_b, lat_b, same_system),
     osm |> transmute(source, corridor, type, opened, main_bas_a, main_bas_b, lon_a, lat_a, lon_b, lat_b,
-                     cross_x, cross_y, km_a, km_b, same_system = FALSE),
+                     cross_x, cross_y, km_a, km_b, link_class, same_system = FALSE),
     tr |> transmute(source, corridor, type, structure, opened, main_bas_a, main_bas_b, lon_a, lat_a, lon_b, lat_b,
                     project_id, transfer_class, mapping, same_system = FALSE))
   write_csv(all, "data/derived/corridor_edges_all.csv")
@@ -3815,6 +3874,37 @@ step_corridor_graph <- quote({
   joined <- unique(c(used$main_bas_a, used$main_bas_b))
   cat("River systems in the domain joined to another by a corridor:", sum(dom_sys %in% joined), "of", length(dom_sys),
       sprintf("(%.1f%% of domain cells)\n", 100 * mean(rs$main_bas %in% joined)))
+
+  # ---- major pairs: two systems of at least major_min_cells cells joined directly or only through smaller ones ----
+  # These are the links that matter most for species spread; every one was checked by hand
+  # (data/manual/corridor_major_pairs_checked.csv). A pair that is not on that list is printed for checking.
+  ug <- igraph::graph_from_data_frame(used |> dplyr::select(main_bas_a, main_bas_b), directed = FALSE)
+  v <- igraph::V(ug)$name; big <- v[v %in% outl$main_bas[outl$cells >= major_min_cells]]
+  mp <- list()
+  for (b0 in big) {
+    seen <- b0; fr <- b0; reach <- character(0)
+    repeat {
+      nb <- setdiff(unique(unlist(lapply(fr, \(x) igraph::neighbors(ug, x)$name))), seen)
+      if (!length(nb)) break
+      seen <- c(seen, nb); reach <- c(reach, nb[nb %in% big]); fr <- nb[!nb %in% big]
+    }
+    if (length(reach)) mp[[b0]] <- tibble(main_bas_a = b0, main_bas_b = unique(reach))
+  }
+  sys_lab <- \(m) { i <- match(m, outl$main_bas); sprintf("%s [%d cells, %.1f %.1f]", nm(m), outl$cells[i], outl$x[i], outl$y[i]) }
+  mp <- bind_rows(mp) |> filter(as.numeric(main_bas_a) < as.numeric(main_bas_b)) |>
+    mutate(system_a = sys_lab(main_bas_a), system_b = sys_lab(main_bas_b), direct = pair_key(main_bas_a, main_bas_b) %in% pair_key(used$main_bas_a, used$main_bas_b))
+  chk <- read_csv("data/manual/corridor_major_pairs_checked.csv", col_types = cols(.default = "c"))
+  mp <- mp |> left_join(chk |> dplyr::select(main_bas_a, main_bas_b, check, note), by = c("main_bas_a", "main_bas_b"))
+  write_csv(mp, "data/derived/corridor_major_pairs.csv")
+  cat("\nMajor pairs (both systems >=", major_min_cells, "cells):", nrow(mp), "| checked:", sum(!is.na(mp$check)),
+      "| not yet checked:", sum(is.na(mp$check)), "\n")
+  print(count(mp, check))
+  if (any(is.na(mp$check))) { cat("Not yet checked:\n"); cat(paste(mp$system_a, "<->", mp$system_b)[is.na(mp$check)], sep = "\n") }
+  gone <- chk |> anti_join(mp, by = c("main_bas_a", "main_bas_b"))
+  cat("Checked pairs no longer joined:", nrow(gone), "\n"); print(count(gone, check))
+  if (any(gone$check != "dropped by rule")) cat(paste(gone$system_a, "<->", gone$system_b, ":", gone$check)[gone$check != "dropped by rule"], sep = "\n")
+  still <- mp |> filter(check == "dropped by rule")
+  if (nrow(still)) { cat("Pairs a rule was meant to remove but still joined (through other links):\n"); cat(paste(still$system_a, "<->", still$system_b, ":", still$note), sep = "\n") }
 
   # ---- maps ----
   tiles <- function(rows) tibble(x = floor(dom$x[rows] * 2) / 2 + 0.25, y = floor(dom$y[rows] * 2) / 2 + 0.25) |> distinct()
@@ -3850,10 +3940,13 @@ step_corridor_graph <- quote({
   draw(c(65, 125), c(5, 45), "outputs/figures/figS_corridors_asia.png", 11, 7.5)
 })
 run_if_needed("corridor_graph", step_corridor_graph,
-  params = list(canal_min_km = 1, nonriver_intake = "aquifer|groundwater|well ?field|\\bwells?\\b|spring|desalinat|borehole|fossil"),
-  inputs = c("data/derived/corridor_edges.csv", "data/manual/transfer_review.csv",
+  params = list(canal_min_km = 1, nonriver_intake = "aquifer|groundwater|well ?field|\\bwells?\\b|spring|desalinat|borehole|fossil",
+                canal_drop_classes = c("qanat", "before 1500", "not built", "not connected", "derelict"),
+                major_min_cells = 100, coastal_km = 50),
+  inputs = c("data/derived/corridor_edges.csv", "data/manual/transfer_review.csv", "data/manual/canal_review.csv",
+             "data/manual/corridor_major_pairs_checked.csv",
              file.path(data_root, "osm_canals", "derived", c("canal_parts.csv", "canal_pairs.csv", "transfer_points.csv"))),
-  outputs = c("data/derived/corridor_edges_all.csv", "data/derived/corridor_link_check.csv",
+  outputs = c("data/derived/corridor_edges_all.csv", "data/derived/corridor_link_check.csv", "data/derived/corridor_major_pairs.csv",
               "data/derived/transfer_links_review.csv", "data/derived/river_system_names.csv",
               file.path(data_root, "osm_canals", "derived", "canal_link_ways.csv"),
               paste0("outputs/figures/figS_corridors_", c("world", "europe", "north_america", "asia"), ".png")))
@@ -5181,6 +5274,75 @@ run_if_needed("species_map_geometry", step_species_map_geometry,
              file.path(data_root, "osm_canals", "derived", "canal_link_ways.csv")),
   outputs = file.path(data_root, "outputs", "interactive_geom",
                       c("loc_basins.csv", "subcatchments.fgb", "river_systems.fgb", "canal_lines.fgb", "transfer_routes.fgb")))
+```
+
+#### Sample check of the small canal links (2026-12-23)
+
+The 270 links between large river systems were checked one by one (step `corridor_graph`). The
+other OSM canal links are too many for that (about 5,700), so a seeded random sample of each
+class is drawn on its own small map: the domain cells of the two river systems, the canal network
+that joins them, and the divide crossing. Each panel is then judged by eye, and the verdicts go
+into the logbook.
+
+```{r}
+#| label: step-corridor-sample-check
+step_corridor_sample_check <- quote({
+  suppressPackageStartupMessages(library(tidyverse))
+  od <- file.path(data_root, "osm_canals", "derived")
+  dom <- readRDS(file.path(data_root, "outputs", "domain", "domain_predictors.rds"))
+  rs <- readRDS(file.path(data_root, "outputs", "domain", "domain_river_systems.rds"))
+  ed <- read_csv("data/derived/corridor_edges_all.csv", show_col_types = FALSE, guess_max = 1e5,
+                 col_types = cols(main_bas_a = "c", main_bas_b = "c")) |>
+    filter(source == "OSM canal", !is.na(cross_x), is.na(opened) | opened >= 1500)
+  # the canal network of a link, through its divide crossing
+  cross <- read_csv(file.path(od, "canal_crossings.csv"), col_types = cols(id = "c", a = "c", b = "c", .default = "d"))
+  ways <- read_csv(file.path(od, "canal_link_ways.csv"), col_types = cols(id = "c", net = "i", nav = "l"))
+  cross <- cross |> inner_join(ways |> dplyr::select(id, net), by = "id") |> distinct(x, y, net)
+  set.seed(sample_seed)
+  smp <- ed |> filter(link_class %in% sample_classes) |> group_by(link_class) |> slice_sample(n = sample_per_class) |>
+    ungroup() |> mutate(panel = row_number()) |>
+    left_join(cross, by = c(cross_x = "x", cross_y = "y"), relationship = "many-to-many") |> distinct(panel, .keep_all = TRUE)
+  stopifnot(!anyNA(smp$net))
+  lines <- sf::st_read(file.path(data_root, "outputs", "interactive_geom", "canal_lines.fgb"), quiet = TRUE)
+  nm <- read_csv("data/derived/river_system_names.csv", col_types = cols(main_bas = "c"), show_col_types = FALSE)
+  lab <- \(m) coalesce(nm$name[match(m, nm$main_bas)], paste0("system ", m))
+  write_csv(smp |> transmute(panel, link_class, type, corridor, system_a = lab(main_bas_a), system_b = lab(main_bas_b),
+                             main_bas_a, main_bas_b, km_a, km_b, cross_x, cross_y, net),
+            "data/derived/canal_link_sample.csv")
+  panels <- lapply(seq_len(nrow(smp)), function(k) {
+    s <- smp[k, ]; w <- sample_box_deg
+    xl <- s$cross_x + c(-w, w); yl <- s$cross_y + c(-w, w) / 1.4
+    near <- which(dom$x > xl[1] - 0.1 & dom$x < xl[2] + 0.1 & dom$y > yl[1] - 0.1 & dom$y < yl[2] + 0.1)
+    cells <- tibble(x = dom$x[near], y = dom$y[near],
+                    sys = case_when(rs$main_bas[near] == s$main_bas_a ~ "system a", rs$main_bas[near] == s$main_bas_b ~ "system b",
+                                    TRUE ~ "other"))
+    ln <- lines[lines$net == s$net, ]
+    ggplot() + geom_tile(data = cells, aes(x, y, fill = sys), width = 1 / 12, height = 1 / 12) +
+      scale_fill_manual(values = c(`system a` = "#9ecae1", `system b` = "#fdae6b", other = "grey90"), guide = "none") +
+      geom_sf(data = ln, aes(colour = nav), linewidth = 0.35) +
+      scale_colour_manual(values = c(`TRUE` = "#08306b", `FALSE` = "#238b45"), guide = "none") +
+      annotate("point", s$cross_x, s$cross_y, shape = 21, size = 2.5, colour = "red", stroke = 0.8) +
+      coord_sf(xlim = xl, ylim = yl, expand = FALSE) +
+      labs(title = sprintf("%d. %s | %s", s$panel, s$link_class, substr(coalesce(s$corridor, "unnamed"), 1, 40)),
+           subtitle = sprintf("%s (%.1f km) / %s (%.1f km)", substr(lab(s$main_bas_a), 1, 22), s$km_a,
+                              substr(lab(s$main_bas_b), 1, 22), s$km_b)) +
+      theme_void(base_size = 6.5) + theme(plot.title = element_text(face = "bold"), panel.border = element_rect(fill = NA, colour = "grey50"))
+  })
+  nc <- 4; nr <- ceiling(length(panels) / nc)
+  png("outputs/figures/figS_canal_link_sample.png", width = 16, height = 3.6 * nr, units = "in", res = 130)
+  grid::grid.newpage(); grid::pushViewport(grid::viewport(layout = grid::grid.layout(nr, nc)))
+  for (k in seq_along(panels))
+    print(panels[[k]], vp = grid::viewport(layout.pos.row = (k - 1) %/% nc + 1, layout.pos.col = (k - 1) %% nc + 1))
+  dev.off()
+  cat("Sampled links:", nrow(smp), "\n"); print(count(smp, link_class, type))
+})
+run_if_needed("corridor_sample_check", step_corridor_sample_check,
+  params = list(sample_seed = 23, sample_per_class = 8, sample_box_deg = 0.6,
+                sample_classes = c("one side small", "small, coastal", "small, inland")),
+  inputs = c("data/derived/corridor_edges_all.csv",
+             file.path(data_root, "osm_canals", "derived", "canal_link_ways.csv"),
+             file.path(data_root, "outputs", "interactive_geom", "canal_lines.fgb")),
+  outputs = c("data/derived/canal_link_sample.csv", "outputs/figures/figS_canal_link_sample.png"))
 ```
 
 ```{r}

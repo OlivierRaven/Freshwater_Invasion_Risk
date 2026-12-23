@@ -1139,6 +1139,38 @@ occurrence count comfortably above the marginal-species threshold.
   - The species map now colours plants by status; screenshots of water hyacinth and *E. nuttallii* look right.
   - **Next:** the 62 invertebrates with IUCN ranges, then rebuild the stacks.
 
+- **All canal links checked, 2026-12-23** (user, answering "all canals, or navigation + transfers + hand-coded only?": "yes check them all"). Read as: **keep all canal types in the main graph, but check every link**; navigation-only stays a possible sensitivity run. `analysis.qmd` 6g, step `corridor_graph`; new step `corridor_sample_check`.
+  - **Canals dropped by name** (`data/manual/canal_review.csv`, one rule per row with reason and source; param `canal_drop_classes`). Pieces are removed before the canal networks are built:
+
+    | Class | Examples | Pieces | km | River-system pairs lost |
+    |---|---|---|---|---|
+    | qanat | قنات, kariz, falaj, foggara (groundwater tunnels) | 55,480 | 56,929 | 7 |
+    | before 1500 | Lingqu (214 BC), Grand Canal (京杭大运河, 江南运河, 隋唐大运河) | 134 | 1,339 | 49 |
+    | not built | Central Yunnan diversion, PEIHAP tunnel, Majes II tunnels | 43 | 375 | 4 |
+    | not connected | McClusky Canal (Garrison Diversion) | 3 | 94 | 1 |
+    | derelict | Ob-Yenisei, Northern Catherine, Berezina, Oginski, Windawski, Savannah-Ogeechee, Schwarzenberg | 103 | 166 | 4 |
+
+    River-system pairs joined by canals: 4,706 → 4,641. The Taihu-plain canals are also ancient but cannot be removed by name (limitation). Most rows are "my own knowledge, to verify".
+  - **Transfers:** Cao et al. projects whose construction time ends "-not publicly confirmed" or "-not fully ..." now count as not built (21 projects, e.g. Central Yunnan, Beibu Gulf Guangxi/Guangdong, Yangtze-Hanjiang, Jonglei, Kaliwa). "not publicly confirmed-2024" (Ouagadougou) stays built. Built projects: 393 of 435. Majes-Siguas: the link to the Amazon is dropped (`transfer_review.csv`; phase II not built). Transfer links checked 289: kept 262, delivery end corrected 3, dropped 24 in 18 projects; 264 used.
+  - **Link classes** for OSM links (`link_class` in `corridor_edges_all.csv`; params `major_min_cells` = 100, `coastal_km` = 50):
+
+    | Class | Navigation | Other |
+    |---|---|---|
+    | major (both systems ≥100 cells) | 95 | 532 |
+    | one side small | 254 | 1,624 |
+    | small, coastal (outlets ≤50 km apart) | 204 | 2,307 |
+    | small, inland | 220 | 1,120 |
+    | outside domain | 94 | 549 |
+
+  - **Major pairs:** two systems of ≥100 cells joined directly or only through smaller systems; 270 after the rules. All were checked one by one on their path (`data/manual/corridor_major_pairs_checked.csv`, 283 pairs from the run before the rules). The step prints any pair not on the list, and checked pairs that are no longer joined. Output: `data/derived/corridor_major_pairs.csv`.
+    - 13 checked pairs are now gone, all through the rules above: Dnieper-Daugava (Berezina), Yangtze-Qiantang (Grand Canal), Danube-Elbe directly (Schwarzenberg; still joined through the Rhine), Ob-Yenisei, Niemen-Venta (Windawski), Pearl-Nanliu and Pearl-Jian (Beibu Gulf transfers), plus Central Yunnan (2), qanat, McClusky, Majes, PEIHAP.
+    - **Natural connections tagged as canals (kept, marked):** Masurian lakes, Helmand-Sistan, Gyaing/Salween estuary, Okavango-Zambezi (Selinda spillway), Sinos-Guaíba.
+    - **To verify (13, kept):** Central Utah Project to the Bear/Sevier systems (2); Little Zab-Urmia; Sittaung-Irrawaddy; Karkyra canal (Chu-Ili); Han-Taedong (North Korea); Peipsi-Neva ditch; Musi-Lampung; La Grande/Caniapiscau system assignment; Chókwè (Limpopo-Incomati); Toltén-Imperial; Soda Canal (Bear-Portneuf); Yangtze-Pearl, still joined through the Qianzhong main canal after Lingqu was dropped.
+  - **Result:** all 48 hand-coded links still found (42 by OSM canals, 16 by transfers, 3 only through other links). River systems joined: 2,568 of 16,891 (50.5% of domain cells; before 2,584, 52.9%). Invertebrate status barely moves (*D. villosus* 81% of record cells corridor-reachable).
+  - **Limitation for the retrospective validation:** OSM links have no opening year. Post-2015 links (e.g. Polavaram 2015, Chaoer 2018, Yaoundé 2024) would count as open before the 2015 cutoff. Years for links opened after about 2010 are needed before step 5a.
+  - Run times were 43 min (corridor graph) and 76 min (`invert_native`) against under a minute before: the Mac was swapping (8.3 of 9.2 GB swap in use with Positron, Word and a browser open), not a code problem.
+  - **Sample check of the small links** (step `corridor_sample_check`, seed 23, 8 links each from "one side small", "small, coastal", "small, inland"; `outputs/figures/figS_canal_link_sample.png`, `data/derived/canal_link_sample.csv`). All 24 are real canals crossing between neighbouring river systems; none of the errors found among the major pairs. Most are short irrigation and drainage canals on deltas and plains (Godavari delta, Pampas, Suriname coast, Kerala backwaters, Yellow River delta, Malaysian coast); a few are real transfers (Jiaodong water line, Kagawa Canal, California Aqueduct East Branch). Several are only 1-6 km long and lie under the crossing marker. So the small links are real water connections, but local: kept in the main graph; a run with major + navigation + transfer links only stays a candidate sensitivity run.
+
 ---
 
 ## 11. Immediate next actions

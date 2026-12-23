@@ -1,0 +1,271 @@
+main_bas_a,main_bas_b,system_a,system_b,direct,check,note
+2080023010,2080023600,"Rhine [2719 cells, 4.4 52.0]","Ems [227 cells, 7.5 53.4]",TRUE,ok,NA
+2080023010,2080023940,"Rhine [2719 cells, 4.4 52.0]","Weser [734 cells, 8.5 53.3]",TRUE,ok,NA
+2080023010,2080024170,"Rhine [2719 cells, 4.4 52.0]","Elbe [2149 cells, 10.1 53.5]",TRUE,ok,NA
+2080023010,2080023320,"Rhine [2719 cells, 4.4 52.0]","unnamed system 2080023320 [198 cells, 5.8 52.6]",TRUE,ok,NA
+2080022150,2080023010,"Seine [1151 cells, 0.9 49.5]","Rhine [2719 cells, 4.4 52.0]",TRUE,ok,NA
+2080022150,2080022770,"Seine [1151 cells, 0.9 49.5]","Schelde [345 cells, 4.4 51.2]",TRUE,ok,NA
+2080022150,2080022970,"Seine [1151 cells, 0.9 49.5]","Meuse [588 cells, 4.9 51.7]",TRUE,ok,NA
+2080022150,2080022380,"Seine [1151 cells, 0.9 49.5]","Somme [105 cells, 1.8 50.1]",TRUE,ok,NA
+2080021030,2080022150,"Loire [1752 cells, -1.9 47.3]","Seine [1151 cells, 0.9 49.5]",TRUE,ok,NA
+2080021030,2080021110,"Loire [1752 cells, -1.9 47.3]","Vilaine [166 cells, -2.3 47.6]",TRUE,ok,NA
+2080022770,2080023010,"Schelde [345 cells, 4.4 51.2]","Rhine [2719 cells, 4.4 52.0]",TRUE,ok,NA
+2080022770,2080022970,"Schelde [345 cells, 4.4 51.2]","Meuse [588 cells, 4.9 51.7]",TRUE,ok,NA
+2080022970,2080023010,"Meuse [588 cells, 4.9 51.7]","Rhine [2719 cells, 4.4 52.0]",TRUE,ok,NA
+2080023600,2080023940,"Ems [227 cells, 7.5 53.4]","Weser [734 cells, 8.5 53.3]",TRUE,ok,NA
+2080023600,2080024170,"Ems [227 cells, 7.5 53.4]","Elbe [2149 cells, 10.1 53.5]",TRUE,ok,NA
+2080023940,2080024170,"Weser [734 cells, 8.5 53.3]","Elbe [2149 cells, 10.1 53.5]",TRUE,ok,NA
+2080024170,2080026060,"Elbe [2149 cells, 10.1 53.5]","Odra [1662 cells, 14.6 53.5]",TRUE,ok,NA
+2080026060,2080026550,"Odra [1662 cells, 14.6 53.5]","Wisla [2484 cells, 18.9 54.0]",TRUE,ok,NA
+2080007930,2080026550,"Dnepr [4980 cells, 32.5 46.9]","Wisla [2484 cells, 18.9 54.0]",TRUE,ok,NA
+2080007930,2080026920,"Dnepr [4980 cells, 32.5 46.9]","Niemen [1058 cells, 21.4 55.4]",TRUE,ok,NA
+2080026550,2080026740,"Wisla [2484 cells, 18.9 54.0]","unnamed system 2080026740 [180 cells, 20.7 54.7]",TRUE,natural connection,Masurian lakes: connected lake chain with canals between natural lakes
+2080026550,2080026920,"Wisla [2484 cells, 18.9 54.0]","Niemen [1058 cells, 21.4 55.4]",TRUE,ok,NA
+2080068680,3080001840,"Volga [14938 cells, 47.4 45.9]","Ob [33077 cells, 70.1 66.8]",TRUE,ok,NA
+2080068680,2080068710,"Volga [14938 cells, 47.4 45.9]","unnamed system 2080068710 [293 cells, 47.2 45.8]",TRUE,ok,NA
+2080068680,2080085600,"Volga [14938 cells, 47.4 45.9]","unnamed system 2080085600 [626 cells, 50.6 48.2]",TRUE,ok,NA
+2080028310,2080068680,"Neva [4548 cells, 30.5 60.0]","Volga [14938 cells, 47.4 45.9]",TRUE,ok,NA
+2080028310,2080041180,"Neva [4548 cells, 30.5 60.0]","unnamed system 2080041180 [559 cells, 34.2 64.4]",TRUE,ok,NA
+2080053260,2080053790,"Trent UK [186 cells, -0.7 53.6]","Thames UK [240 cells, 0.2 51.5]",TRUE,ok,NA
+2080053260,2080053500,"Trent UK [186 cells, -0.7 53.6]","Ouse [112 cells, 0.1 52.6]",TRUE,ok,NA
+2080049660,2080053790,"Severn UK [175 cells, -2.3 51.9]","Thames UK [240 cells, 0.2 51.5]",TRUE,ok,NA
+2080049660,2080053260,"Severn UK [175 cells, -2.3 51.9]","Trent UK [186 cells, -0.7 53.6]",TRUE,ok,NA
+2080049660,2080053240,"Severn UK [175 cells, -2.3 51.9]","Derwent UK [142 cells, -1.1 53.7]",TRUE,ok,NA
+2080049660,2080053500,"Severn UK [175 cells, -2.3 51.9]","Ouse [112 cells, 0.1 52.6]",TRUE,ok,NA
+2080053240,2080053790,"Derwent UK [142 cells, -1.1 53.7]","Thames UK [240 cells, 0.2 51.5]",TRUE,ok,NA
+2080053240,2080053260,"Derwent UK [142 cells, -1.1 53.7]","Trent UK [186 cells, -0.7 53.6]",TRUE,ok,NA
+2080053240,2080053500,"Derwent UK [142 cells, -1.1 53.7]","Ouse [112 cells, 0.1 52.6]",TRUE,ok,NA
+7080039870,7080040360,"Hudson [517 cells, -73.9 41.0]","Delaware [438 cells, -75.6 39.9]",TRUE,ok,NA
+7080034520,7080039870,"Saint Laurent [16021 cells, -70.8 46.6]","Hudson [517 cells, -73.9 41.0]",TRUE,ok,NA
+7080034520,7080047060,"Saint Laurent [16021 cells, -70.8 46.6]","Mississippi [31580 cells, -89.5 29.4]",TRUE,ok,NA
+7080047060,7080048300,"Mississippi [31580 cells, -89.5 29.4]","Brazos [993 cells, -95.5 29.1]",TRUE,ok,NA
+7080047060,7080047480,"Mississippi [31580 cells, -89.5 29.4]","Red [158 cells, -91.1 29.9]",TRUE,ok,NA
+7080008710,7080047060,"Colorado USA [3104 cells, -115.0 32.0]","Mississippi [31580 cells, -89.5 29.4]",TRUE,ok,NA
+7080008710,7080013550,"Colorado USA [3104 cells, -115.0 32.0]","Sacramento [1708 cells, -121.9 38.0]",TRUE,ok,NA
+7080008710,7080049270,"Colorado USA [3104 cells, -115.0 32.0]","Grande USA [3272 cells, -97.9 26.0]",TRUE,ok,NA
+7080008710,7080073620,"Colorado USA [3104 cells, -115.0 32.0]","Bear river [881 cells, -112.7 41.5]",TRUE,verify,Central Utah Project: Strawberry/Diamond Fork water into Utah Lake (Bonneville basin); check the system assignment of the Sevier end
+7080008710,7080073650,"Colorado USA [3104 cells, -115.0 32.0]","Bear river [240 cells, -113.1 39.0]",TRUE,verify,Central Utah Project to the Sevier; check
+7080013550,7080014200,"Sacramento [1708 cells, -121.9 38.0]","Klamath [527 cells, -123.9 41.4]",TRUE,ok,NA
+4080009880,4080012990,"Yangtse [23159 cells, 120.2 32.0]","Zhujiang [5085 cells, 113.2 22.5]",TRUE,verify,"Lingqu (214 BC) dropped as before 1500; still joined through the Qianzhong main canal (Guizhou irrigation, Wujiang to a Pearl tributary); check"
+4080009880,4080010150,"Yangtse [23159 cells, 120.2 32.0]","unnamed system 4080010150 [352 cells, 121.6 31.2]",FALSE,ok,NA
+4080050220,4080050240,"Amu Darya [4556 cells, 59.9 44.5]","Syr Darya [3069 cells, 61.1 46.4]",TRUE,ok,NA
+1080014220,1080015850,"Great Fish River [190 cells, 27.0 -33.3]","Orange [2871 cells, 16.6 -28.5]",TRUE,ok,NA
+1080014220,1080014370,"Great Fish River [190 cells, 27.0 -33.3]","Sondagsrivier [102 cells, 25.7 -33.6]",TRUE,ok,NA
+1080013070,1080015850,"Tugela [193 cells, 31.2 -29.1]","Orange [2871 cells, 16.6 -28.5]",TRUE,ok,NA
+6080011780,6080016970,"Sao Francisco [5622 cells, -36.4 -10.4]","Parana [27355 cells, -58.9 -33.9]",TRUE,ok,NA
+5080071980,5080073410,"Snowy [116 cells, 148.6 -37.6]","Murray Darling [4520 cells, 139.4 -35.2]",TRUE,ok,NA
+4080033430,4080033640,"Ghaggar [1659 cells, 68.7 24.0]","Indus [7062 cells, 67.9 24.4]",TRUE,ok,NA
+4080025450,4080033430,"Ganges [18424 cells, 90.7 23.2]","Ghaggar [1659 cells, 68.7 24.0]",TRUE,ok,NA
+4080025450,4080026610,"Ganges [18424 cells, 90.7 23.2]","unnamed system 4080026610 [375 cells, 88.2 22.4]",TRUE,ok,NA
+4080025450,4080031610,"Ganges [18424 cells, 90.7 23.2]","Narmada [1123 cells, 73.0 21.6]",TRUE,ok,NA
+4080025450,4080033640,"Ganges [18424 cells, 90.7 23.2]","Indus [7062 cells, 67.9 24.4]",TRUE,ok,NA
+2080073570,2080085690,"Shatt al Arab [6298 cells, 48.4 30.2]","Zarrine [478 cells, 45.4 37.8]",TRUE,verify,unnamed canal between the Little Zab (Tigris) and the Lake Urmia basin; check
+2080073570,2080085730,"Shatt al Arab [6298 cells, 48.4 30.2]","Esfahan [185 cells, 52.9 32.0]",TRUE,ok,NA
+2080073280,2080073420,"Zohreh [171 cells, 49.8 30.3]","Shatt al Arab [140 cells, 48.9 30.6]",FALSE,ok,NA
+2080073420,2080073570,"Shatt al Arab [140 cells, 48.9 30.6]","Shatt al Arab [6298 cells, 48.4 30.2]",TRUE,ok,NA
+2080017150,2080020590,"Ebro [827 cells, 0.7 40.7]","Garonne [745 cells, -0.6 44.9]",TRUE,ok,NA
+4080009280,4080009880,"unnamed system 4080009280 [162 cells, 119.8 33.9]","Yangtse [23159 cells, 120.2 32.0]",TRUE,ok,NA
+2080016510,2080023010,"Rhone [1514 cells, 4.7 43.5]","Rhine [2719 cells, 4.4 52.0]",TRUE,ok,NA
+2080016510,2080022150,"Rhone [1514 cells, 4.7 43.5]","Seine [1151 cells, 0.9 49.5]",TRUE,ok,NA
+2080016510,2080021030,"Rhone [1514 cells, 4.7 43.5]","Loire [1752 cells, -1.9 47.3]",TRUE,ok,NA
+2080016510,2080022770,"Rhone [1514 cells, 4.7 43.5]","Schelde [345 cells, 4.4 51.2]",TRUE,ok,NA
+2080016510,2080022970,"Rhone [1514 cells, 4.7 43.5]","Meuse [588 cells, 4.9 51.7]",TRUE,ok,NA
+2080016510,2080022380,"Rhone [1514 cells, 4.7 43.5]","Somme [105 cells, 1.8 50.1]",TRUE,ok,NA
+2080016510,2080020590,"Rhone [1514 cells, 4.7 43.5]","Garonne [745 cells, -0.6 44.9]",FALSE,ok,NA
+4080010150,4080010370,"unnamed system 4080010150 [352 cells, 121.6 31.2]","Qiantang [575 cells, 120.4 30.3]",TRUE,ok,NA
+2080085530,2080085640,"Helmand [1268 cells, 61.7 31.5]","Sistan [305 cells, 61.4 31.5]",TRUE,natural connection,Helmand delta and the Sistan depression are joined naturally (Hamun lakes); canals there are irrigation
+2080085590,2080085740,"Namak [474 cells, 51.7 35.0]","unnamed system 2080085740 [134 cells, 53.1 34.8]",TRUE,ok,NA
+2080070510,2080085590,"Sefid [366 cells, 49.7 37.0]","Namak [474 cells, 51.7 35.0]",TRUE,ok,NA
+2080066030,4080050220,"Atrak [222 cells, 54.2 37.7]","Amu Darya [4556 cells, 59.9 44.5]",TRUE,ok,NA
+2080066030,2080066340,"Atrak [222 cells, 54.2 37.7]","unnamed system 2080066340 [104 cells, 53.9 39.9]",TRUE,ok,NA
+2080066030,2080085500,"Atrak [222 cells, 54.2 37.7]","Heraz [1302 cells, 55.5 39.3]",TRUE,ok,NA
+2080066340,4080050220,"unnamed system 2080066340 [104 cells, 53.9 39.9]","Amu Darya [4556 cells, 59.9 44.5]",TRUE,ok,NA
+2080066340,2080085500,"unnamed system 2080066340 [104 cells, 53.9 39.9]","Heraz [1302 cells, 55.5 39.3]",TRUE,ok,NA
+2080085500,4080050220,"Heraz [1302 cells, 55.5 39.3]","Amu Darya [4556 cells, 59.9 44.5]",TRUE,ok,NA
+4080027940,4080028200,"Krishna [1968 cells, 80.7 16.3]","Pennar [465 cells, 79.9 14.5]",TRUE,ok,NA
+4080027940,4080028550,"Krishna [1968 cells, 80.7 16.3]","unnamed system 4080028550 [212 cells, 80.0 12.5]",TRUE,ok,NA
+4080027780,4080027940,"Godavari [3505 cells, 82.0 16.7]","Krishna [1968 cells, 80.7 16.3]",TRUE,ok,NA
+4080027780,4080027870,"Godavari [3505 cells, 82.0 16.7]","unnamed system 4080027870 [112 cells, 81.5 16.5]",TRUE,ok,NA
+4080027780,4080028200,"Godavari [3505 cells, 82.0 16.7]","Pennar [465 cells, 79.9 14.5]",TRUE,ok,NA
+4080027780,4080028550,"Godavari [3505 cells, 82.0 16.7]","unnamed system 4080028550 [212 cells, 80.0 12.5]",FALSE,ok,NA
+4080027870,4080027940,"unnamed system 4080027870 [112 cells, 81.5 16.5]","Krishna [1968 cells, 80.7 16.3]",TRUE,ok,NA
+4080027870,4080028200,"unnamed system 4080027870 [112 cells, 81.5 16.5]","Pennar [465 cells, 79.9 14.5]",TRUE,ok,NA
+4080027870,4080028550,"unnamed system 4080027870 [112 cells, 81.5 16.5]","unnamed system 4080028550 [212 cells, 80.0 12.5]",FALSE,ok,NA
+4080028200,4080028550,"Pennar [465 cells, 79.9 14.5]","unnamed system 4080028550 [212 cells, 80.0 12.5]",TRUE,ok,NA
+4080027460,4080027480,"unnamed system 4080027460 [128 cells, 84.0 18.5]","unnamed system 4080027480 [111 cells, 83.7 18.5]",TRUE,ok,NA
+4080027100,4080027780,"Mahanadi [1694 cells, 86.6 20.3]","Godavari [3505 cells, 82.0 16.7]",TRUE,ok,NA
+4080027010,4080027100,"unnamed system 4080027010 [640 cells, 86.8 20.8]","Mahanadi [1694 cells, 86.6 20.3]",TRUE,ok,NA
+4080026820,4080027010,"Subarnarekha [241 cells, 87.3 21.9]","unnamed system 4080027010 [640 cells, 86.8 20.8]",FALSE,ok,NA
+4080026660,4080026820,"unnamed system 4080026660 [481 cells, 87.9 22.5]","Subarnarekha [241 cells, 87.3 21.9]",TRUE,ok,NA
+4080026610,4080026660,"unnamed system 4080026610 [375 cells, 88.2 22.4]","unnamed system 4080026660 [481 cells, 87.9 22.5]",TRUE,ok,NA
+4080023220,4080023810,"unnamed system 4080023220 [391 cells, 96.9 17.4]","Irrawaddy [4263 cells, 95.2 16.6]",TRUE,verify,unnamed canal between the Sittaung and the Irrawaddy; check
+4080023050,4080023060,"unnamed system 4080023050 [113 cells, 97.7 16.5]","Salween [3068 cells, 97.6 16.6]",TRUE,natural connection,Gyaing / Salween estuary: tidal channels near Mawlamyine
+7080005410,7080049990,"Balsas [1188 cells, -102.2 18.2]","Panuco [1157 cells, -97.9 21.9]",TRUE,ok,NA
+7080005410,7080050640,"Balsas [1188 cells, -102.2 18.2]","Papaloapan [468 cells, -95.5 18.5]",TRUE,ok,NA
+2080013010,2080016510,"Po [1096 cells, 12.3 45.0]","Rhone [1514 cells, 4.7 43.5]",TRUE,ok,NA
+2080022380,2080023010,"Somme [105 cells, 1.8 50.1]","Rhine [2719 cells, 4.4 52.0]",TRUE,ok,NA
+2080022380,2080022770,"Somme [105 cells, 1.8 50.1]","Schelde [345 cells, 4.4 51.2]",TRUE,ok,NA
+2080022380,2080022970,"Somme [105 cells, 1.8 50.1]","Meuse [588 cells, 4.9 51.7]",TRUE,ok,NA
+4080009170,4080009880,"Yi Shu He [668 cells, 119.5 34.3]","Yangtse [23159 cells, 120.2 32.0]",TRUE,ok,NA
+4080009170,4080009280,"Yi Shu He [668 cells, 119.5 34.3]","unnamed system 4080009280 [162 cells, 119.8 33.9]",FALSE,ok,NA
+4080007850,4080009880,"Huanghe [5955 cells, 117.9 37.3]","Yangtse [23159 cells, 120.2 32.0]",TRUE,ok,NA
+4080007850,4080009170,"Huanghe [5955 cells, 117.9 37.3]","Yi Shu He [668 cells, 119.5 34.3]",TRUE,ok,NA
+4080007850,4080050320,"Huanghe [5955 cells, 117.9 37.3]","Ruoshui [338 cells, 100.7 42.4]",TRUE,ok,NA
+4080007080,4080007410,"unnamed system 4080007080 [375 cells, 118.9 39.6]","Hai He [1677 cells, 117.4 39.0]",TRUE,ok,NA
+3080001840,4080050290,"Ob [33077 cells, 70.1 66.8]","Wuerhe He [459 cells, 86.0 45.8]",TRUE,ok,NA
+3080001840,4080050310,"Ob [33077 cells, 70.1 66.8]","unnamed system 4080050310 [266 cells, 67.1 45.3]",TRUE,ok,NA
+4080050230,4080050570,"Balkhash [2500 cells, 74.7 46.2]","Issyk Kul [303 cells, 77.5 42.5]",TRUE,verify,Karkyra canal (Kazakhstan-Kyrgyzstan border): check whether it crosses the Ili-Chu divide
+7080007000,7080007380,"Culiacan [123 cells, -107.6 24.7]","El Fuerte [248 cells, -108.9 26.1]",FALSE,ok,NA
+7080006390,7080049990,"Lerma de Santiago [1191 cells, -104.9 21.7]","Panuco [1157 cells, -97.9 21.9]",TRUE,ok,NA
+7080006390,7080006420,"Lerma de Santiago [1191 cells, -104.9 21.7]","San Pedro Mezquital [171 cells, -105.2 21.9]",TRUE,ok,NA
+2080012980,2080013010,"Adige [204 cells, 12.1 45.1]","Po [1096 cells, 12.3 45.0]",TRUE,ok,NA
+4080005090,4080005410,"Han Korea [120 cells, 126.7 37.9]","Taedong [285 cells, 125.6 38.6]",TRUE,verify,unnamed canal between the Han and the Taedong (North Korea); check
+2080023320,2080023600,"unnamed system 2080023320 [198 cells, 5.8 52.6]","Ems [227 cells, 7.5 53.4]",TRUE,ok,NA
+2080008490,2080023010,"Danube [9349 cells, 29.4 45.4]","Rhine [2719 cells, 4.4 52.0]",TRUE,ok,NA
+2080008490,2080013010,"Danube [9349 cells, 29.4 45.4]","Po [1096 cells, 12.3 45.0]",TRUE,ok,NA
+4080043170,4080043230,"Shimano [158 cells, 138.8 37.5]","Agano [114 cells, 139.3 37.8]",FALSE,ok,NA
+4080050290,4080050340,"Wuerhe He [459 cells, 86.0 45.8]","Ebinur Hu [296 cells, 83.1 45.1]",TRUE,ok,NA
+7080039160,7080039620,"Merrimack [204 cells, -71.1 42.7]","Connecticut [432 cells, -72.6 41.6]",TRUE,ok,NA
+7080048300,7080048410,"Brazos [993 cells, -95.5 29.1]","Colorado Texas [675 cells, -96.2 29.3]",TRUE,ok,NA
+7080048300,7080048620,"Brazos [993 cells, -95.5 29.1]","Guadalupe [334 cells, -96.8 28.5]",TRUE,ok,NA
+7080048300,7080048860,"Brazos [993 cells, -95.5 29.1]","Nueces [290 cells, -97.7 28.0]",FALSE,ok,NA
+7080048300,7080049270,"Brazos [993 cells, -95.5 29.1]","Grande USA [3272 cells, -97.9 26.0]",FALSE,ok,NA
+7080048410,7080048620,"Colorado Texas [675 cells, -96.2 29.3]","Guadalupe [334 cells, -96.8 28.5]",TRUE,ok,NA
+7080048410,7080048860,"Colorado Texas [675 cells, -96.2 29.3]","Nueces [290 cells, -97.7 28.0]",TRUE,ok,NA
+7080048410,7080049270,"Colorado Texas [675 cells, -96.2 29.3]","Grande USA [3272 cells, -97.9 26.0]",FALSE,ok,NA
+7080048620,7080048860,"Guadalupe [334 cells, -96.8 28.5]","Nueces [290 cells, -97.7 28.0]",TRUE,ok,NA
+7080048620,7080049270,"Guadalupe [334 cells, -96.8 28.5]","Grande USA [3272 cells, -97.9 26.0]",FALSE,ok,NA
+2080053500,2080053790,"Ouse [112 cells, 0.1 52.6]","Thames UK [240 cells, 0.2 51.5]",TRUE,ok,NA
+4080006520,4080006570,"Daliao He [334 cells, 122.3 40.8]","Liao He [1131 cells, 121.9 41.0]",TRUE,ok,NA
+2080031960,2080033320,"unnamed system 2080031960 [268 cells, 15.9 58.7]","Gota alv [937 cells, 12.2 58.0]",TRUE,ok,NA
+2080026740,2080026920,"unnamed system 2080026740 [180 cells, 20.7 54.7]","Niemen [1058 cells, 21.4 55.4]",FALSE,ok,NA
+2080026920,2080027290,"Niemen [1058 cells, 21.4 55.4]","unnamed system 2080027290 [171 cells, 23.6 56.9]",TRUE,ok,NA
+2080027290,2080027320,"unnamed system 2080027290 [171 cells, 23.6 56.9]","unnamed system 2080027320 [1053 cells, 24.7 56.9]",TRUE,ok,NA
+2080027320,2080027350,"unnamed system 2080027320 [1053 cells, 24.7 56.9]","Koiva [123 cells, 24.6 57.1]",TRUE,ok,NA
+2080008350,2080008490,"Dnestr [840 cells, 30.3 46.3]","Danube [9349 cells, 29.4 45.4]",FALSE,ok,NA
+2080028110,2080028310,"Peipsi Pskov [716 cells, 28.3 59.3]","Neva [4548 cells, 30.5 60.0]",TRUE,verify,"Sushchevskaya kanava, small ditch between the Peipsi and the Volkhov/Neva headwaters; check"
+2080007120,2080007930,"unnamed system 2080007120 [223 cells, 34.7 46.1]","Dnepr [4980 cells, 32.5 46.9]",TRUE,ok,NA
+2080003550,2080003680,"Sakarya [476 cells, 30.4 41.0]","Yenice [159 cells, 32.1 41.4]",TRUE,ok,NA
+2080006590,2080007930,"Don Russia [5322 cells, 39.5 47.1]","Dnepr [4980 cells, 32.5 46.9]",TRUE,ok,NA
+2080006590,2080068680,"Don Russia [5322 cells, 39.5 47.1]","Volga [14938 cells, 47.4 45.9]",TRUE,ok,NA
+2080006590,2080068970,"Don Russia [5322 cells, 39.5 47.1]","unnamed system 2080068970 [335 cells, 46.6 44.3]",TRUE,ok,NA
+2080006590,2080068710,"Don Russia [5322 cells, 39.5 47.1]","unnamed system 2080068710 [293 cells, 47.2 45.8]",TRUE,ok,NA
+2080006590,2080006680,"Don Russia [5322 cells, 39.5 47.1]","unnamed system 2080006680 [108 cells, 38.7 47.3]",TRUE,ok,NA
+2080006110,2080006590,"Kuban [769 cells, 37.6 45.1]","Don Russia [5322 cells, 39.5 47.1]",TRUE,ok,NA
+2080006110,2080068970,"Kuban [769 cells, 37.6 45.1]","unnamed system 2080068970 [335 cells, 46.6 44.3]",TRUE,ok,NA
+2080006110,2080068710,"Kuban [769 cells, 37.6 45.1]","unnamed system 2080068710 [293 cells, 47.2 45.8]",TRUE,ok,NA
+1080014370,1080015850,"Sondagsrivier [102 cells, 25.7 -33.6]","Orange [2871 cells, 16.6 -28.5]",TRUE,ok,NA
+2080006380,2080006590,"unnamed system 2080006380 [208 cells, 38.3 46.2]","Don Russia [5322 cells, 39.5 47.1]",TRUE,ok,NA
+2080041840,2080068680,"Dvina [3432 cells, 40.7 64.4]","Volga [14938 cells, 47.4 45.9]",TRUE,ok,NA
+5080005140,5080005500,"Musi [645 cells, 104.9 -2.8]","unnamed system 5080005500 [116 cells, 105.8 -4.3]",TRUE,verify,unnamed canal between the Musi and a Lampung system (Sumatra); check
+5080073130,5080073410,"Glenelg [122 cells, 141.1 -38.0]","Murray Darling [4520 cells, 139.4 -35.2]",TRUE,ok,NA
+7080048860,7080049270,"Nueces [290 cells, -97.7 28.0]","Grande USA [3272 cells, -97.9 26.0]",FALSE,ok,NA
+2080068970,2080069150,"unnamed system 2080068970 [335 cells, 46.6 44.3]","Terek [483 cells, 46.7 43.6]",TRUE,ok,NA
+2080068710,2080068970,"unnamed system 2080068710 [293 cells, 47.2 45.8]","unnamed system 2080068970 [335 cells, 46.6 44.3]",TRUE,ok,NA
+2080068710,2080069150,"unnamed system 2080068710 [293 cells, 47.2 45.8]","Terek [483 cells, 46.7 43.6]",FALSE,ok,NA
+5080016040,5080016080,"unnamed system 5080016040 [223 cells, 113.3 -2.9]","unnamed system 5080016080 [172 cells, 113.0 -2.8]",TRUE,ok,NA
+5080015820,5080015870,"Barito [705 cells, 114.3 -3.2]","unnamed system 5080015870 [187 cells, 114.1 -3.2]",TRUE,ok,NA
+5080015780,5080015820,"unnamed system 5080015780 [150 cells, 114.5 -3.3]","Barito [705 cells, 114.3 -3.2]",TRUE,ok,NA
+2080069150,2080069200,"Terek [483 cells, 46.7 43.6]","Terek [213 cells, 47.3 43.3]",TRUE,ok,NA
+2080067740,2080085600,"Ural [1455 cells, 51.9 47.1]","unnamed system 2080085600 [626 cells, 50.6 48.2]",TRUE,ok,NA
+1080018120,1080040240,"Rio Cunene [632 cells, 12.1 -17.2]","Etosha Pan [520 cells, 16.2 -18.7]",TRUE,ok,NA
+1080011660,1080040200,"Zambezi [10674 cells, 36.2 -18.6]","Okavango [1645 cells, 25.8 -21.1]",TRUE,natural connection,Okavango-Linyanti/Zambezi: natural overflow through the Selinda spillway in wet years
+2080085610,4080050220,"unnamed system 2080085610 [281 cells, 57.6 41.9]","Amu Darya [4556 cells, 59.9 44.5]",TRUE,ok,NA
+2080067650,2080067740,"Ural [360 cells, 52.5 47.1]","Ural [1455 cells, 51.9 47.1]",TRUE,ok,NA
+4080016830,4080017020,"unnamed system 4080016830 [174 cells, 106.7 10.5]","Mekong [9032 cells, 106.1 9.8]",TRUE,ok,NA
+7080025090,7080028670,"Eastmain [863 cells, -77.9 52.2]","Caniapiscau [2712 cells, -68.8 58.0]",TRUE,ok,NA
+7080025090,7080025560,"Eastmain [863 cells, -77.9 52.2]","La Grande [1890 cells, -78.7 53.7]",TRUE,ok,NA
+7080024890,7080025090,"Rupert [786 cells, -78.6 51.5]","Eastmain [863 cells, -77.9 52.2]",TRUE,ok,NA
+7080043860,7080044770,"Saint Johns [265 cells, -81.6 30.3]","Caloosahatchee [180 cells, -81.8 26.7]",TRUE,ok,NA
+7080043860,7080045480,"Saint Johns [265 cells, -81.6 30.3]","Suwannee [248 cells, -82.9 29.6]",TRUE,ok,NA
+7080047770,7080047800,"Mermentau [101 cells, -92.9 29.9]","Calcasieu [123 cells, -93.3 30.0]",TRUE,ok,NA
+7080047850,7080048300,"Neches [553 cells, -93.9 29.7]","Brazos [993 cells, -95.5 29.1]",FALSE,ok,NA
+7080047850,7080048410,"Neches [553 cells, -93.9 29.7]","Colorado Texas [675 cells, -96.2 29.3]",FALSE,ok,NA
+7080047850,7080048620,"Neches [553 cells, -93.9 29.7]","Guadalupe [334 cells, -96.8 28.5]",FALSE,ok,NA
+7080047850,7080047970,"Neches [553 cells, -93.9 29.7]","Trinity [553 cells, -94.6 30.0]",FALSE,ok,NA
+7080047850,7080048860,"Neches [553 cells, -93.9 29.7]","Nueces [290 cells, -97.7 28.0]",FALSE,ok,NA
+7080047850,7080049270,"Neches [553 cells, -93.9 29.7]","Grande USA [3272 cells, -97.9 26.0]",FALSE,ok,NA
+7080047800,7080047850,"Calcasieu [123 cells, -93.3 30.0]","Neches [553 cells, -93.9 29.7]",TRUE,ok,NA
+7080047970,7080048300,"Trinity [553 cells, -94.6 30.0]","Brazos [993 cells, -95.5 29.1]",FALSE,ok,NA
+7080047970,7080048410,"Trinity [553 cells, -94.6 30.0]","Colorado Texas [675 cells, -96.2 29.3]",FALSE,ok,NA
+7080047970,7080048620,"Trinity [553 cells, -94.6 30.0]","Guadalupe [334 cells, -96.8 28.5]",FALSE,ok,NA
+7080047970,7080048860,"Trinity [553 cells, -94.6 30.0]","Nueces [290 cells, -97.7 28.0]",FALSE,ok,NA
+7080047970,7080049270,"Trinity [553 cells, -94.6 30.0]","Grande USA [3272 cells, -97.9 26.0]",FALSE,ok,NA
+4080016810,4080016830,"Dong Nai [354 cells, 106.7 10.7]","unnamed system 4080016830 [174 cells, 106.7 10.5]",TRUE,ok,NA
+7080034100,7080034330,"unnamed system 7080034100 [336 cells, -68.9 49.1]","Saguenay [1532 cells, -69.9 48.2]",TRUE,ok,NA
+7080025860,7080028670,"Riviere a la Baleine [837 cells, -77.4 55.3]","Caniapiscau [2712 cells, -68.8 58.0]",TRUE,verify,La Grande / Caniapiscau diversion (James Bay project) is real; check that the Riviere a la Baleine system assignment is right
+6080040510,6080040580,"Laguna Las Tunas Grandes [228 cells, -62.6 -36.1]","Carlos Tejedor [168 cells, -62.3 -35.8]",TRUE,ok,NA
+6080040510,6080040640,"Laguna Las Tunas Grandes [228 cells, -62.6 -36.1]","unnamed system 6080040640 [126 cells, -61.1 -35.6]",TRUE,ok,NA
+6080040580,6080040640,"Carlos Tejedor [168 cells, -62.3 -35.8]","unnamed system 6080040640 [126 cells, -61.1 -35.6]",TRUE,ok,NA
+6080017380,6080040640,"Salado [791 cells, -57.7 -35.9]","unnamed system 6080040640 [126 cells, -61.1 -35.6]",TRUE,ok,NA
+6080017380,6080017530,"Salado [791 cells, -57.7 -35.9]","unnamed system 6080017530 [177 cells, -57.2 -36.6]",TRUE,ok,NA
+6080017380,6080040510,"Salado [791 cells, -57.7 -35.9]","Laguna Las Tunas Grandes [228 cells, -62.6 -36.1]",FALSE,ok,NA
+6080017380,6080040580,"Salado [791 cells, -57.7 -35.9]","Carlos Tejedor [168 cells, -62.3 -35.8]",FALSE,ok,NA
+1080012680,1080012810,"Incomati [391 cells, 32.7 -25.6]","Pongola [248 cells, 32.6 -26.6]",FALSE,ok,NA
+1080012590,1080012680,"Limpopo [1920 cells, 33.5 -25.0]","Incomati [391 cells, 32.7 -25.6]",TRUE,verify,"Chokwe irrigation scheme, Limpopo to the Incomati side; check"
+6080016970,6080017380,"Parana [27355 cells, -58.9 -33.9]","Salado [791 cells, -57.7 -35.9]",TRUE,ok,NA
+6080016970,6080040480,"Parana [27355 cells, -58.9 -33.9]","Mar Chiquita [988 cells, -62.3 -31.1]",TRUE,ok,NA
+6080016970,6080040580,"Parana [27355 cells, -58.9 -33.9]","Carlos Tejedor [168 cells, -62.3 -35.8]",FALSE,ok,NA
+7080047480,7080047770,"Red [158 cells, -91.1 29.9]","Mermentau [101 cells, -92.9 29.9]",FALSE,ok,NA
+7080047480,7080047800,"Red [158 cells, -91.1 29.9]","Calcasieu [123 cells, -93.3 30.0]",FALSE,ok,NA
+7080046900,7080047060,"unnamed system 7080046900 [168 cells, -89.7 30.2]","Mississippi [31580 cells, -89.5 29.4]",TRUE,ok,NA
+6080026450,6080026510,"Tolten [131 cells, -73.1 -39.0]","Imperial [155 cells, -73.2 -38.7]",TRUE,verify,unnamed canal between the Tolten and the Imperial (Chile); check
+5080017030,5080017060,"Kapuas [979 cells, 109.5 -0.3]","Mandor [108 cells, 109.4 -0.1]",TRUE,ok,NA
+6080015530,6080015560,"Sinos [117 cells, -51.2 -30.0]","Guaiba [959 cells, -51.3 -30.0]",TRUE,natural connection,Sinos flows into the Guaiba; the systems are split only by the HydroBASINS outlet
+6080026750,6080026840,"Biobio [343 cells, -72.9 -37.1]","Itata [167 cells, -72.7 -36.4]",TRUE,ok,NA
+6080027220,6080027290,"Rapel [176 cells, -71.7 -34.1]","Maipo [154 cells, -71.4 -33.8]",TRUE,ok,NA
+6080013750,6080016970,"Paraiba do Sul [697 cells, -41.2 -21.7]","Parana [27355 cells, -58.9 -33.9]",TRUE,ok,NA
+5080004000,5080004220,"Siak [134 cells, 102.1 1.0]","Kampar [237 cells, 102.2 0.2]",TRUE,ok,NA
+5080085290,5080085810,"Wanganui [109 cells, 175.1 -39.7]","Waikato [204 cells, 175.0 -37.2]",TRUE,ok,NA
+6080010510,6080011780,"Jaguaribe [436 cells, -37.8 -4.6]","Sao Francisco [5622 cells, -36.4 -10.4]",TRUE,ok,NA
+6080010510,6080010670,"Jaguaribe [436 cells, -37.8 -4.6]","Piranhas [291 cells, -36.7 -5.2]",TRUE,ok,NA
+6080005180,6080005230,"Corantijn [746 cells, -57.3 5.2]","Nickerie [109 cells, -56.8 5.9]",TRUE,ok,NA
+6080005230,6080005320,"Nickerie [109 cells, -56.8 5.9]","Coppename [230 cells, -55.7 5.5]",FALSE,ok,NA
+6080005350,6080005390,"Saramacca [108 cells, -55.6 5.9]","Surinam [196 cells, -55.1 5.7]",TRUE,ok,NA
+6080005320,6080005350,"Coppename [230 cells, -55.7 5.5]","Saramacca [108 cells, -55.6 5.9]",TRUE,ok,NA
+6080011240,6080011780,"Paraiba [137 cells, -35.1 -7.1]","Sao Francisco [5622 cells, -36.4 -10.4]",TRUE,ok,NA
+6080007000,6080033220,"Amazon [66748 cells, -51.1 -0.8]","Esmeraldas [249 cells, -79.6 0.6]",TRUE,ok,NA
+4080015000,4080015100,"Song Hong [1674 cells, 106.3 20.4]","Song Ma [337 cells, 105.8 19.8]",FALSE,ok,NA
+2080018460,2080018840,"Guadiana [487 cells, -7.5 37.3]","Tagus [630 cells, -9.0 39.1]",TRUE,ok,NA
+2080018840,2080019150,"Tagus [630 cells, -9.0 39.1]","Douro [932 cells, -8.4 41.1]",TRUE,ok,NA
+1080029350,1080029430,"Tensift [128 cells, -9.2 31.9]","Oum er Rbia [258 cells, -8.2 33.2]",TRUE,ok,NA
+4080014930,4080015000,"Song Hong [173 cells, 106.4 20.9]","Song Hong [1674 cells, 106.3 20.4]",TRUE,ok,NA
+1080023840,1080023890,"Tano [147 cells, -3.3 5.2]","Comoe [641 cells, -3.7 5.2]",FALSE,ok,NA
+2080017480,2080018460,"Jucar [161 cells, -0.3 39.2]","Guadiana [487 cells, -7.5 37.3]",TRUE,ok,NA
+2080017480,2080018840,"Jucar [161 cells, -0.3 39.2]","Tagus [630 cells, -9.0 39.1]",TRUE,ok,NA
+2080017480,2080017690,"Jucar [161 cells, -0.3 39.2]","Segura [123 cells, -1.2 38.6]",TRUE,ok,NA
+2080017690,2080018840,"Segura [123 cells, -1.2 38.6]","Tagus [630 cells, -9.0 39.1]",TRUE,ok,NA
+7080046590,7080047060,"Alabama [1276 cells, -88.1 30.9]","Mississippi [31580 cells, -89.5 29.4]",TRUE,ok,NA
+7080043500,7080043550,"Savannah [278 cells, -81.3 32.5]","Ogeechee [143 cells, -81.3 31.9]",FALSE,ok,NA
+4080012770,4080012990,"Zhujiang [420 cells, 113.6 23.2]","Zhujiang [5085 cells, 113.2 22.5]",FALSE,ok,NA
+4080028670,4080028760,"unnamed system 4080028670 [153 cells, 79.5 11.9]","Cauvery [738 cells, 79.5 11.2]",FALSE,ok,NA
+4080018330,4080018360,"Tha Chin [120 cells, 100.2 13.6]","Mae Khlong [333 cells, 99.9 13.5]",TRUE,ok,NA
+4080018280,4080018330,"Chao Phraya [1312 cells, 100.5 13.9]","Tha Chin [120 cells, 100.2 13.6]",TRUE,ok,NA
+4080018230,4080018280,"Bangpakong [256 cells, 101.0 13.4]","Chao Phraya [1312 cells, 100.5 13.9]",TRUE,ok,NA
+4080007410,4080009880,"Hai He [1677 cells, 117.4 39.0]","Yangtse [23159 cells, 120.2 32.0]",TRUE,ok,NA
+4080007410,4080007850,"Hai He [1677 cells, 117.4 39.0]","Huanghe [5955 cells, 117.9 37.3]",TRUE,ok,NA
+7080014930,7080016260,"Columbia [7129 cells, -123.2 46.2]","Fraser [3279 cells, -122.9 49.2]",TRUE,ok,NA
+7080014930,7080073620,"Columbia [7129 cells, -123.2 46.2]","Bear river [881 cells, -112.7 41.5]",TRUE,verify,"Soda Canal, Bear River to the Portneuf (Snake): check"
+4080031610,4080033430,"Narmada [1123 cells, 73.0 21.6]","Ghaggar [1659 cells, 68.7 24.0]",TRUE,ok,NA
+4080031610,4080031730,"Narmada [1123 cells, 73.0 21.6]","unnamed system 4080031730 [319 cells, 73.0 22.3]",TRUE,ok,NA
+4080031610,4080031820,"Narmada [1123 cells, 73.0 21.6]","unnamed system 4080031820 [310 cells, 72.4 22.5]",TRUE,ok,NA
+4080031610,4080032880,"Narmada [1123 cells, 73.0 21.6]","unnamed system 4080032880 [279 cells, 70.6 23.2]",TRUE,ok,NA
+4080031730,4080033430,"unnamed system 4080031730 [319 cells, 73.0 22.3]","Ghaggar [1659 cells, 68.7 24.0]",TRUE,ok,NA
+4080031730,4080031820,"unnamed system 4080031730 [319 cells, 73.0 22.3]","unnamed system 4080031820 [310 cells, 72.4 22.5]",TRUE,ok,NA
+4080031730,4080032880,"unnamed system 4080031730 [319 cells, 73.0 22.3]","unnamed system 4080032880 [279 cells, 70.6 23.2]",TRUE,ok,NA
+4080031820,4080033430,"unnamed system 4080031820 [310 cells, 72.4 22.5]","Ghaggar [1659 cells, 68.7 24.0]",TRUE,ok,NA
+4080031820,4080032880,"unnamed system 4080031820 [310 cells, 72.4 22.5]","unnamed system 4080032880 [279 cells, 70.6 23.2]",TRUE,ok,NA
+4080032880,4080033430,"unnamed system 4080032880 [279 cells, 70.6 23.2]","Ghaggar [1659 cells, 68.7 24.0]",TRUE,ok,NA
+4080031520,4080031610,"unnamed system 4080031520 [677 cells, 73.4 21.3]","Narmada [1123 cells, 73.0 21.6]",TRUE,ok,NA
+5080073410,5080087590,"Murray Darling [4520 cells, 139.4 -35.2]","Lake Eyre Basin [2645 cells, 137.4 -28.5]",TRUE,ok,NA
+7080024290,7080034520,"Albany [2019 cells, -81.7 52.3]","Saint Laurent [16021 cells, -70.8 46.6]",TRUE,ok,NA
+7080024830,7080034520,"unnamed system 7080024830 [1162 cells, -78.8 51.1]","Saint Laurent [16021 cells, -70.8 46.6]",TRUE,ok,NA
+4080000880,4080006570,"Amur [17857 cells, 140.6 53.2]","Liao He [1131 cells, 121.9 41.0]",TRUE,ok,NA
+6080010670,6080011780,"Piranhas [291 cells, -36.7 -5.2]","Sao Francisco [5622 cells, -36.4 -10.4]",TRUE,ok,NA
+7080025560,7080028670,"La Grande [1890 cells, -78.7 53.7]","Caniapiscau [2712 cells, -68.8 58.0]",TRUE,ok,NA
+1080021440,1080021500,"Nyong [266 cells, 10.2 3.5]","Sanaga [1448 cells, 9.9 3.6]",TRUE,ok,NA
+5080078180,5080078720,"Tamar [123 cells, 147.4 -41.4]","Derwent Tas [120 cells, 147.0 -42.8]",TRUE,ok,NA
+7080030940,7080031710,"unnamed system 7080030940 [198 cells, -61.2 54.7]","Churchill Atlantic [1824 cells, -60.2 53.3]",TRUE,ok,NA
+7080031660,7080031710,"unnamed system 7080031660 [288 cells, -60.6 53.6]","Churchill Atlantic [1824 cells, -60.2 53.3]",TRUE,ok,NA
+7080022240,7080024290,"Nelson [11363 cells, -93.1 56.9]","Albany [2019 cells, -81.7 52.3]",TRUE,ok,NA
+4080005710,4080006520,"Yalu [912 cells, 124.4 40.2]","Daliao He [334 cells, 122.3 40.8]",TRUE,ok,NA

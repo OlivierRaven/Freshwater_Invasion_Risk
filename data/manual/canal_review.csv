@@ -1,0 +1,15 @@
+pattern,class,reason,source_check
+قنات|کاریز|كهريز|كاريز|\bqanat|\bkariz|\bkarez|\bkahriz|\bfalaj|foggara,qanat,"Qanats (kariz, falaj, foggara) are underground tunnels that bring groundwater to the surface, mostly built before 1500; OSM tags many as waterway=canal. They do not join river systems",my own knowledge; 55356 OSM pieces carry these names
+灵渠,before 1500,"Lingqu canal (Yangtze-Pearl), built 214 BC; corridors opened before the 1500 baseline count as native (CLAUDE.md 3c)",my own knowledge
+京杭大运河|江南运河|里运河|隋唐大运河|^大运河$,before 1500,"Grand Canal (Beijing-Hangzhou, Sui-Tang), main sections 486 BC to 1293; consistent with the hand-coded Grand Canal rows, which are left out for the same reason. Its modern use for the South-to-North eastern route (2013) is in the transfer data",my own knowledge
+McClusky,not connected,"Garrison Diversion: the McClusky Canal was built but never connected to the Sheyenne (Hudson Bay drainage), largely because of the risk of carrying species across; same reason as the dropped Garrison transfer",my own knowledge; to verify
+滇中引水,not built,"Central Yunnan Water Diversion: under construction (Cao et al. 2026: 2017 to not publicly confirmed)",Cao et al. 2026 Construction_Time
+PEIHAP,not built,"Alto Piura trans-Andean tunnel (Huancabamba to Piura): under construction",my own knowledge; to verify
+Tunel Pucara|Tunel Transandina,not built,"Majes-Siguas phase II (Angostura dam on the Apurimac and tunnel to the Colca) not built; phase I moves Colca water within the Pacific drainage",my own knowledge; to verify
+Обь-Енисейск,derelict,"Ob-Yenisei canal (1891), abandoned in 1921; locks ruined",my own knowledge
+Северный Екатерининск,derelict,"Northern Catherine canal (Kama-Vychegda, 1822), abandoned in 1838",my own knowledge
+Бярэзінскі|Березинск,derelict,"Berezina waterway (Dnieper-Daugava, 1805), not in use since the late 19th century",my own knowledge; to verify
+Агінскі|Огинск,derelict,"Oginski canal (Dnieper-Niemen, 1784), not navigable since World War I; the Vileyka-Minsk transfer (1976) still joins the two basins",my own knowledge; to verify
+Dubysos-Ventos|Windaw|Vindav,derelict,"Windawski (Dubysa-Venta) canal, begun 1825 and never completed",my own knowledge
+Savannah and Ogeechee,derelict,"Savannah and Ogeechee canal (1830s), closed 1890s; now a historic property",OSM name says Historical Property
+Schwemmkanal|Schwarzenbersk,derelict,"Schwarzenberg timber-floating canal (Vltava-Danube, 1793-1822), out of use since 1961; partly water-filled as a monument",my own knowledge; to verify
