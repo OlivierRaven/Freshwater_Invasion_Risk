@@ -70,6 +70,7 @@ if (typeof DATA === "undefined") {
 const GROUP_COL = DATA.group_colours;
 const STATUS = DATA.status_levels;          // flag 2.. = STATUS[flag - 2]; "no information" = no source covers the place
 const STATUS_COL = DATA.status_colours;
+const NOSTATUS_COL = "#4f6d8a"; // species without status: neutral slate, not a status or group colour
 const fmt = n => n.toLocaleString("en-US");
 
 const map = L.map("map", { preferCanvas: true, minZoom: 2, worldCopyJump: true }).setView([30, 10], 2);
@@ -271,7 +272,7 @@ function showOverview() {
 }
 
 // species with status: catchments without a status are grey (never the group colour, which could read as a status)
-function colourOf(s, c) { return c ? STATUS_COL[c - 1] : (s.st ? "#9a9a9a" : GROUP_COL[s.g]); }
+function colourOf(s, c) { return c ? STATUS_COL[c - 1] : (s.st ? "#9a9a9a" : NOSTATUS_COL); }
 function statusText(s, c) { return s.st ? (c ? "Status (most records): " + STATUS[c - 1] : "No status: records outside the river/lake domain, with no domain cell of the same river system nearby") : ""; }
 
 function showSpecies(name) {
@@ -303,7 +304,7 @@ function showSpecies(name) {
     const x = p[i] / 1000, y = p[i + 1] / 1000, n = p[i + 2], yr = p[i + 3], f = p[i + 4];
     let col, what, edge = "#fff";
     if (f === 0) { col = "#9a9a9a"; what = "outside the river/lake domain (not used in the models)"; }
-    else if (f === 1) { col = GROUP_COL[s.g]; what = "in the river/lake domain"; inDom += n; }
+    else if (f === 1) { col = NOSTATUS_COL; what = "in the river/lake domain; native/non-native status not built yet"; inDom += n; }
     else if (f >= 8) { col = STATUS_COL[f - 8]; edge = "#333"; what = "status: " + STATUS[f - 8] +
       "<br><span style='color:#666'>outside the river/lake domain (not used in the models); status of the nearest domain cell in the same river system</span>"; }
     else { col = STATUS_COL[f - 2]; what = "status: " + STATUS[f - 2]; inDom += n; }
@@ -319,8 +320,9 @@ function showSpecies(name) {
   const leg = s.st
     ? legendRows(STATUS.map((t, i) => [STATUS_COL[i], t]).concat([["#9a9a9a", "outside the river/lake domain, no status"]])) +
       "<div style='font-size:11px;color:#555;margin-top:2px'>Dark outline: record outside the river/lake domain, coloured by the nearest domain cell in the same river system.</div>"
-    : legendRows([[GROUP_COL[s.g], "in the river/lake domain"], ["#9a9a9a", "outside the domain (not used in models)"]]);
-  const bc = s.st ? "#777" : GROUP_COL[s.g];
+    : legendRows([[NOSTATUS_COL, "in the river/lake domain"], ["#9a9a9a", "outside the domain (not used in models)"]]) +
+      "<div style='font-size:11px;color:#a33;margin-top:2px'><b>Native/non-native status not built yet for this species.</b> The colours say nothing about where it is native.</div>";
+  const bc = s.st ? "#777" : NOSTATUS_COL;
   const basinLeg = "<div style='margin-top:6px'><b>Catchments</b></div>" +
     `<div class="legend-row"><i class="sq" style="background:${bc};opacity:0.25"></i>Whole river system with a record</div>` +
     `<div class="legend-row"><i class="sq" style="background:${bc};opacity:0.6"></i>Sub-catchment with a record (HydroBASINS level 8)</div>` +
