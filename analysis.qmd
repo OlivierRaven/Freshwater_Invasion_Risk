@@ -2105,7 +2105,8 @@ max_tss <- function(p_pres, p_bg) {
   c(threshold = t[i], tss = sens[i] + spec[i] - 1)
 }
 
-fit_one_sdm_v2 <- function(species_name, inp, s = sdm_v2_settings) {
+# out_dir / paths: v2 by default; the pre-2015 fit (5e) reuses the function with its own
+fit_one_sdm_v2 <- function(species_name, inp, s = sdm_v2_settings, out_dir = sdm_v2_dir, paths = sdm_v2_paths) {
   clean_name <- gsub("[^A-Za-z0-9]+", "_", species_name)  # hyphens etc. break biomod2's formulas
   pres_rows <- unique(inp$occ$row[inp$occ$species_requested == species_name])  # thinned: one per cell
   if (length(pres_rows) < 20) stop("fewer than 20 presence cells in the domain")
@@ -2121,7 +2122,7 @@ fit_one_sdm_v2 <- function(species_name, inp, s = sdm_v2_settings) {
     resp.var = c(rep(1, length(pres_rows)), rep(NA, length(bg_idx))),
     resp.xy = as.matrix(inp$dom[rows, c("x", "y")]),
     expl.var = as.data.frame(inp$dom[rows, sdm_v2_vars]),
-    resp.name = clean_name, dir.name = sdm_v2_dir, PA.nb.rep = 0)
+    resp.name = clean_name, dir.name = out_dir, PA.nb.rep = 0)
 
   bm_models <- BIOMOD_Modeling(
     bm.format = bm_data, models = c("GLM", "RF"),
@@ -2138,17 +2139,17 @@ fit_one_sdm_v2 <- function(species_name, inp, s = sdm_v2_settings) {
   # unweighted mean of the run-level maps (as in the first batch), one value per domain row
   pr <- get_predictions(bm_proj)
   pred <- as.integer(round(tapply(pr$pred, factor(pr$points, levels = seq_len(nrow(inp$dom))), mean)))
-  saveRDS(pred, file.path(sdm_v2_dir, paste0(clean_name, "_pred_current.rds")))
+  saveRDS(pred, file.path(out_dir, paste0(clean_name, "_pred_current.rds")))
 
   thr <- max_tss(pred[pres_rows], pred[rows[bg_idx]])
   write_csv(tibble(species = species_name, threshold = thr[["threshold"]], tss = thr[["tss"]],
                    n_presence_cells = length(pres_rows),
                    prevalence = mean(pred >= thr[["threshold"]])),
-            sdm_v2_paths$thresholds, append = file.exists(sdm_v2_paths$thresholds))
+            paths$thresholds, append = file.exists(paths$thresholds))
   write_csv(get_evaluations(bm_models) |> mutate(species = species_name),
-            sdm_v2_paths$evaluation, append = file.exists(sdm_v2_paths$evaluation))
+            paths$evaluation, append = file.exists(paths$evaluation))
   write_csv(get_variables_importance(bm_models) |> mutate(species = species_name),
-            sdm_v2_paths$importance, append = file.exists(sdm_v2_paths$importance))
+            paths$importance, append = file.exists(paths$importance))
 
   rm(bm_data, bm_models, bm_proj, pr); invisible(gc(verbose = FALSE))
   length(pres_rows)
@@ -2469,6 +2470,99 @@ run_if_needed("model_choice", step_model_choice,
 ```{r}
 #| label: show-model-choice
 knitr::kable(read_csv("data/derived/model_choice_summary.csv", show_col_types = FALSE), digits = 3)
+```
+
+### 5e. Fourth fit: pre-2015 records only, for the retrospective validation (2026-12-25)
+
+The v2 models were trained on the capped GBIF pull, which is newest-first and mostly post-2015,
+so they have already "seen" the arrivals the validation must predict. This fit uses only what
+was known before the cutoff:
+
+- presences: full GBIF download (3d-3e), records before 2015 (uncertainty ≤ 10 km, no fossils or
+  living specimens, unconfirmed eDNA-only records removed), thinned to one per domain cell;
+- target-group background: the same pre-2015 records of the other study species, one per
+  species and cell (so heavily recorded species such as brown trout do not dominate);
+- predictors, algorithms, random background, threshold rule: as v2 (5b). The DynQual baseline
+  (1985-2014) already ends before the cutoff.
+
+All 409 species in the stacks; species with fewer than 20 pre-2015 presence cells in the domain
+fail and are left out of the validation. Run with `scripts/run_sdm_batch_v2_driver.sh v4`.
+
+```{r}
+#| label: step-sdm-v4-inputs
+step_sdm_v4_inputs <- quote({
+  suppressPackageStartupMessages({ library(tidyverse); library(terra); library(data.table) })
+  od <- file.path(data_root, "outputs", "records_full")
+  tmpc <- tempfile(fileext = ".csv")
+  stopifnot(system2("duckdb", c("-no-agent", "-c", shQuote(sprintf(
+    "COPY (SELECT species, x, y FROM read_parquet('%s') WHERE n_pre > 0) TO '%s' (HEADER);",
+    file.path(od, "species_locations.parquet"), tmpc)))) == 0)
+  loc <- fread(tmpc)
+  unc <- fread(file.path(od, "unconfirmed_locations.csv"))
+  loc <- loc[!unc, on = .(species, x, y)]
+  dom <- readRDS(file.path(data_root, "outputs", "domain", "domain_predictors.rds"))
+  template <- rast(file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif"))[[1]]
+  loc[, row := match(cellFromXY(template, cbind(x / 1000, y / 1000)), dom$cell)]
+  sp409 <- read_csv("data/derived/worms_habitat_check.csv", show_col_types = FALSE) |> filter(in_stacks) |> pull(species_requested)
+  pres <- unique(loc[!is.na(row) & species %in% sp409, .(species, row)])
+  dir.create(file.path(data_root, "outputs", "sdm_v4_pre2015"), showWarnings = FALSE)
+  saveRDS(pres, file.path(data_root, "outputs", "sdm_v4_pre2015", "pre2015_presence_rows.rds"))
+  v2 <- read_csv("data/derived/sdm_v2_thresholds.csv", show_col_types = FALSE) |> dplyr::select(species, v2_cells = n_presence_cells)
+  cmp <- pres[, .(pre2015_cells = .N), by = species] |> as_tibble() |> right_join(tibble(species = sp409), by = "species") |>
+    mutate(pre2015_cells = coalesce(pre2015_cells, 0L)) |> left_join(v2, by = "species") |> arrange(pre2015_cells)
+  write_csv(cmp, "data/derived/sdm_v4_presence_cells.csv")
+  cat("Pre-2015 presence cells per species: median", median(cmp$pre2015_cells), "(v2 capped pull:", median(cmp$v2_cells, na.rm = TRUE),
+      ") | species with fewer than 20:", sum(cmp$pre2015_cells < 20), "\n")
+  print(head(cmp, 12))
+})
+run_if_needed("sdm_v4_inputs", step_sdm_v4_inputs,
+  inputs = c("data/derived/worms_habitat_check.csv", "data/derived/sdm_v2_thresholds.csv",
+             file.path(data_root, "outputs", "records_full", c("species_locations.parquet", "unconfirmed_locations.csv"))),
+  outputs = c(file.path(data_root, "outputs", "sdm_v4_pre2015", "pre2015_presence_rows.rds"), "data/derived/sdm_v4_presence_cells.csv"))
+```
+
+```{r}
+#| label: sdm-v4-functions
+sdm_v4_dir <- file.path(data_root, "outputs", "sdm_v4_pre2015")
+sdm_v4_paths <- list(
+  results = "data/derived/sdm_v4_results.csv",
+  evaluation = "data/derived/sdm_v4_evaluation.csv",
+  importance = "data/derived/sdm_v4_variable_importance.csv",
+  thresholds = "data/derived/sdm_v4_thresholds.csv")
+sdm_v4_species <- read_csv("data/derived/worms_habitat_check.csv", show_col_types = FALSE) |>
+  filter(in_stacks) |> pull(species_requested)
+load_sdm_v4_inputs <- function() {
+  pres <- readRDS(file.path(sdm_v4_dir, "pre2015_presence_rows.rds"))
+  list(dom = readRDS(file.path(data_root, "outputs", "domain", "domain_predictors.rds")),
+       occ = tibble(species_requested = pres$species, row = pres$row, tg = TRUE))
+}
+```
+
+```{r}
+#| label: sdm-v4-batch
+#| eval: false
+# Run by scripts/run_sdm_batch_v2.R with SDM_RUN=v4, one species per R process.
+dir.create(sdm_v4_dir, showWarnings = FALSE, recursive = TRUE)
+prev <- if (file.exists(sdm_v4_paths$results)) read_csv(sdm_v4_paths$results, show_col_types = FALSE) else
+  tibble(species = character(), status = character())
+skip <- c(prev$species[prev$status == "success"],
+          prev |> filter(status == "failed") |> count(species) |> filter(n >= 2) |> pull(species))
+species_to_run <- head(setdiff(sdm_v4_species, skip), as.integer(Sys.getenv("SDM_BATCH_LIMIT", "1")))
+if (!length(species_to_run)) { message("=== SDM v4: no species left ==="); quit(status = 3) }
+
+inp <- load_sdm_v4_inputs()
+for (sp in species_to_run) {
+  t0 <- Sys.time()
+  res <- tryCatch(list(status = "success", error = NA_character_,
+                       n = fit_one_sdm_v2(sp, inp, out_dir = sdm_v4_dir, paths = sdm_v4_paths)),
+                  error = function(e) list(status = "failed", error = conditionMessage(e), n = NA_integer_))
+  mins <- round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 2)
+  write_csv(tibble(species = sp, status = res$status, n_presence_cells = res$n, runtime_min = mins,
+                   error = res$error, completed_at = as.character(Sys.time())),
+            sdm_v4_paths$results, append = file.exists(sdm_v4_paths$results))
+  message(sprintf("%s: %s (%.1f min)%s", sp, res$status, mins,
+                  if (is.na(res$error)) "" else paste(" --", res$error)))
+}
 ```
 
 ## 6. Compounding-risk metric
@@ -5937,6 +6031,58 @@ run_if_needed("meltdown_data", step_meltdown_data,
               "data/derived/meltdown_rows_summary.csv"))
 ```
 
+#### Habitat per sub-catchment (2026-12-25)
+
+Covariates for the pair test (part 3), to check whether documented partners co-occur only
+because they share a habitat the other covariates miss (dreissenids, gammarids and gobies all
+favour large, slow, navigable waters with hard substrate). Per level-8 sub-catchment:
+
+- `lake_share`: share of its domain cells touching a lake ≥ 1 km² (LakeATLAS, as in 4c);
+- `l_upland`: log of the largest upstream area (river size); `slope`: mean slope;
+- `l_locks`, `l_dams`: log(1 + number) of navigation locks and of other dams in Global Dam
+  Watch with a construction year before 2015 or none (Lehner et al. 2024);
+- `l_nav`: log(1 + km) of OSM navigation-tagged canal, `l_canal`: the same for all canals.
+
+No global substrate layer exists at this scale; slope and river size stand in for it. Points
+(dams, canal pieces) are placed in a sub-catchment through their 5-arcmin domain cell; points
+outside the domain are not counted.
+
+```{r}
+#| label: step-habitat-subcatchment
+step_habitat_subcatchment <- quote({
+  suppressPackageStartupMessages({ library(tidyverse); library(terra); library(sf); library(data.table) })
+  dd <- file.path(data_root, "outputs", "domain")
+  dom <- readRDS(file.path(dd, "domain_predictors.rds"))
+  rs <- readRDS(file.path(dd, "domain_river_systems.rds"))
+  template <- rast(file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif"))[[1]]
+  lake <- values(rast(file.path(dd, "lakes_ge1km2_5arcmin.tif")), mat = FALSE)[dom$cell]
+  dom_row <- rep(NA_integer_, ncell(template)); dom_row[dom$cell] <- seq_len(nrow(dom))
+  h_of <- function(lon, lat) rs$hybas_id[dom_row[cellFromXY(template, cbind(lon, lat))]]
+  hab <- data.table(h = rs$hybas_id, lake = !is.na(lake) & lake > 0, up = dom$UPLAND_SKM, slope = dom$slp_dg_cav)[!is.na(h)]
+  hab <- hab[, .(lake_share = mean(lake), l_upland = log1p(max(up, na.rm = TRUE)), slope = mean(slope, na.rm = TRUE)), by = h]
+  gdw <- st_read(file.path(data_root, "barriers", "gdw", "GDW_v1_0_shp", "GDW_v1_0_shp", "GDW_barriers_v1_0.shp"), quiet = TRUE) |>
+    st_drop_geometry() |> filter(is.na(YEAR_DAM) | YEAR_DAM <= 0 | YEAR_DAM < record_cutoff) |>
+    transmute(lock = DAM_TYPE == "Lock", h = h_of(LONG_DAM, LAT_DAM)) |> filter(!is.na(h))
+  bar <- as.data.table(gdw)[, .(n_locks = sum(lock), n_dams = sum(!lock)), by = h]
+  cp <- fread(file.path(data_root, "osm_canals", "derived", "canal_parts.csv"))
+  nav_ids <- fread(file.path(data_root, "osm_canals", "derived", "canal_attrs.csv"), select = c("id", "nav"))[nav == TRUE, id]
+  cp[, h := h_of(x, y)]
+  can <- cp[!is.na(h), .(canal_km = sum(km), nav_km = sum(km[id %in% nav_ids])), by = h]
+  hab <- merge(merge(hab, bar, by = "h", all.x = TRUE), can, by = "h", all.x = TRUE)
+  for (v in c("n_locks", "n_dams", "canal_km", "nav_km")) set(hab, which(is.na(hab[[v]])), v, 0)
+  hab[, `:=`(l_locks = log1p(n_locks), l_dams = log1p(n_dams), l_nav = log1p(nav_km), l_canal = log1p(canal_km))]
+  hab[, h := as.character(h)]
+  saveRDS(hab, file.path(data_root, "outputs", "meltdown", "subcatchment_habitat.rds"))
+  cat("Sub-catchments:", nrow(hab), "| with a lake cell:", sum(hab$lake_share > 0), "| with a lock:", sum(hab$n_locks > 0),
+      "| with a dam:", sum(hab$n_dams > 0), "| with navigation canal:", sum(hab$nav_km > 0), "| with any canal:", sum(hab$canal_km > 0), "\n")
+})
+run_if_needed("habitat_subcatchment", step_habitat_subcatchment,
+  params = list(record_cutoff = 2015L),
+  inputs = c(file.path(data_root, "outputs", "domain", c("domain_predictors.rds", "domain_river_systems.rds", "lakes_ge1km2_5arcmin.tif")),
+             file.path(data_root, "osm_canals", "derived", c("canal_parts.csv", "canal_attrs.csv"))),
+  outputs = file.path(data_root, "outputs", "meltdown", "subcatchment_habitat.rds"))
+```
+
 #### Meltdown test, part 1: co-occurrence beyond effort and pressure (2026-12-23)
 
 For each species, a logistic regression predicts whether it is recorded (any year) in each
@@ -6093,7 +6239,8 @@ predictor of a partner's arrival than other species that are just as widespread.
   as facilitated by them: if a helper only marks places that gain every species, such as big
   navigable waters, it predicts these as well); and the **reverse** direction (beneficiary as
   "helper" of its helper). Facilitation by habitat or food is one-way; co-arrival along a shared
-  route is symmetric.
+  route is symmetric. **Habitat controls** (6m: lake share, river size, slope, locks, dams,
+  navigation canals) are added in three more variants (all pairs, placebo beneficiaries, reverse).
 
 ```{r}
 #| label: step-meltdown-pairs
@@ -6109,6 +6256,11 @@ step_meltdown_pairs <- quote({
   d <- md[!rec_pre & !species %in% exclude_species & !is.na(dist_pre_km)]
   d[, `:=`(y = as.integer(rec_post), l_eff_pre = log1p(eff_pre), l_eff_post = log1p(eff_post), l_dist = log1p(dist_pre_km),
            l_port = log1p(port), l_sys = log1p(sysport), hfp = fifelse(is.na(hfp2014), 0, hfp2014))]
+  # habitat per sub-catchment (6m) for the habitat-control variants
+  hab <- readRDS(file.path(data_root, "outputs", "meltdown", "subcatchment_habitat.rds"))
+  d[, h := as.character(h)]
+  d <- merge(d, hab[, .(h, lake_share, l_upland, slope, l_locks, l_dams, l_nav)], by = "h", all.x = TRUE)
+  for (v in c("lake_share", "l_upland", "slope", "l_locks", "l_dams", "l_nav")) set(d, which(is.na(d[[v]])), v, 0)
   H <- max(c(md$hid, rec$hid))
   pre <- rec[n_pre > 0]
   pre_nn <- split(pre[status %in% 4:5, hid], pre[status %in% 4:5, species])
@@ -6117,6 +6269,7 @@ step_meltdown_pairs <- quote({
   ind <- function(h) { v <- logical(H); v[h] <- TRUE; v }
   sp_pre <- names(pre_any)
   ctrl <- "maxp + suit_share + l_eff_pre + l_eff_post + hfp + l_port + l_sys + l_dist + same_sys_pre + corr_pre + l_onn + l_onat"
+  ctrl_hab <- paste(ctrl, "+ lake_share + l_upland + slope + l_locks + l_dams + l_nav")
 
   # rows of one beneficiary with a given set of helpers
   rows_for <- function(b, helpers) {
@@ -6130,8 +6283,8 @@ step_meltdown_pairs <- quote({
     db[, `:=`(x = x, l_onn = log1p(pmax(prior_nn - s_nn, 0)), l_onat = log1p(pmax(prior_nat - s_nat, 0)))]
     db
   }
-  fit_beta <- function(dat) {
-    m <- tryCatch(feglm(as.formula(paste("y ~ x +", ctrl, "| species")), data = dat, family = binomial(),
+  fit_beta <- function(dat, cc = ctrl) {
+    m <- tryCatch(feglm(as.formula(paste("y ~ x +", cc, "| species")), data = dat, family = binomial(),
                         cluster = ~m, notes = FALSE, warn = FALSE), error = function(e) NULL)
     if (is.null(m) || !"xTRUE" %in% names(coef(m))) return(c(beta = NA, se = NA))
     c(beta = coef(m)[["xTRUE"]], se = se(m)[["xTRUE"]])
@@ -6151,12 +6304,12 @@ step_meltdown_pairs <- quote({
     keep
   }
 
-  run_variant <- function(pr, label, same_origin = FALSE) {
+  run_variant <- function(pr, label, same_origin = FALSE, cc = ctrl) {
     ben <- split(pr$helper, pr$beneficiary)
     real <- rbindlist(imap(ben, \(h, b) rows_for(b, h)), use.names = TRUE)
     if (!nrow(real)) return(NULL)
     ben <- ben[names(ben) %in% unique(real$species)]
-    obs <- fit_beta(real)
+    obs <- fit_beta(real, cc)
     cand <- imap(ben, \(h, b) map(set_names(h), \(a) cands(a, b, h, same_origin)))
     set.seed(perm_seed)
     perm <- map_dbl(seq_len(n_perm), function(r) {
@@ -6165,12 +6318,12 @@ step_meltdown_pairs <- quote({
         hs <- hs[!is.na(hs)]
         if (!length(hs)) NULL else rows_for(b, hs)
       }), use.names = TRUE)
-      fit_beta(dat)[["beta"]]
+      fit_beta(dat, cc)[["beta"]]
     })
     # per beneficiary (description only)
     per_b <- imap_dfr(ben, function(h, b) {
       db <- real[species == b]
-      m <- tryCatch(feglm(as.formula(paste("y ~ x +", ctrl)), data = db, family = binomial(), cluster = ~m,
+      m <- tryCatch(feglm(as.formula(paste("y ~ x +", cc)), data = db, family = binomial(), cluster = ~m,
                           notes = FALSE, warn = FALSE), error = function(e) NULL)
       ok <- !is.null(m) && "xTRUE" %in% names(coef(m))
       tibble(variant = label, beneficiary = b, helpers = paste(h, collapse = "; "), rows = nrow(db), events = sum(db$y),
@@ -6191,11 +6344,11 @@ step_meltdown_pairs <- quote({
   # placebo beneficiaries: keep the real helpers, replace each beneficiary by a species with a similar number
   # of new arrivals that is not documented as facilitated by any of these helpers. If the helper only marks
   # places that gain every species (big navigable waters), it predicts these as well as its real partners
-  run_placebo_beneficiaries <- function(pr, label) {
+  run_placebo_beneficiaries <- function(pr, label, cc = ctrl) {
     ben <- split(pr$helper, pr$beneficiary)
     real <- rbindlist(imap(ben, \(h, b) rows_for(b, h)), use.names = TRUE)
     ben <- ben[names(ben) %in% unique(real$species)]
-    obs <- fit_beta(real)
+    obs <- fit_beta(real, cc)
     ev <- d[, .(ev = sum(y)), by = species][ev > 0]
     cand <- imap(ben, function(h, b) {
       pool <- ev[!species %in% c(b, h, pairs$beneficiary[pairs$helper %in% h])]
@@ -6209,7 +6362,7 @@ step_meltdown_pairs <- quote({
       bs <- vapply(cand, \(cc) sample(cc, 1), character(1))
       dat <- rbindlist(map2(unname(bs), unname(ben), \(b2, h) rows_for(b2, h)), use.names = TRUE)
       dat <- unique(dat, by = c("species", "hid"))   # the same placebo can be drawn for two beneficiaries
-      fit_beta(dat)[["beta"]]
+      fit_beta(dat, cc)[["beta"]]
     })
     list(summary = tibble(variant = label, beneficiaries = length(ben), pairs = nrow(pr), rows = nrow(real),
                           events = sum(real$y), share_helper = mean(real$x), beta = obs[["beta"]], se = obs[["se"]],
@@ -6226,7 +6379,10 @@ step_meltdown_pairs <- quote({
               run_variant(filter(pairs, evidence == "named"), "named pairs only"),
               run_variant(pairs, "all pairs, placebo of same origin", same_origin = TRUE),
               run_placebo_beneficiaries(pairs, "all pairs, placebo beneficiaries"),
-              run_variant(rev_pairs, "reverse direction"))
+              run_variant(rev_pairs, "reverse direction"),
+              run_variant(pairs, "all pairs, habitat controls", cc = ctrl_hab),
+              run_placebo_beneficiaries(pairs, "all pairs, placebo beneficiaries, habitat controls", cc = ctrl_hab),
+              run_variant(rev_pairs, "reverse direction, habitat controls", cc = ctrl_hab))
   res <- compact(res)
   summ <- map_dfr(res, "summary"); per_b <- map_dfr(res, "per_b")
   write_csv(summ |> mutate(across(where(is.double), ~ signif(.x, 4))), "data/derived/meltdown_pairs_results.csv")
@@ -6239,9 +6395,93 @@ step_meltdown_pairs <- quote({
 run_if_needed("meltdown_pairs", step_meltdown_pairs,
   params = list(exclude_species = "Cyprinus rubrofuscus", match_factor = 2, min_candidates = 10L, n_perm = 199L, perm_seed = 11L),
   inputs = c("data/manual/facilitation_pairs.csv", "data/derived/meltdown_species_origin.csv",
-             file.path(data_root, "outputs", "meltdown", c("meltdown_rows.rds", "records_confirmed.rds"))),
+             file.path(data_root, "outputs", "meltdown", c("meltdown_rows.rds", "records_confirmed.rds", "subcatchment_habitat.rds"))),
   outputs = c("data/derived/meltdown_pairs_results.csv", "data/derived/meltdown_pairs_by_beneficiary.csv",
               "data/derived/meltdown_pairs_placebo_betas.csv"))
+```
+
+#### Meltdown test, part 3b: who came first? (2026-12-25)
+
+One-way facilitation predicts an order: where both partners are non-native, the helper should
+usually be recorded first. Co-arrival along a shared route predicts no particular order. For each
+documented pair, the sub-catchments where both are non-native (status 4-5), both have a dated
+confirmed first record and the first years differ (ties dropped) are counted as "helper first" or
+"beneficiary first". Raw shares are not comparable with 50% (an older invader is first almost
+everywhere), so the pooled share "helper first" is compared with **placebo helpers**: species
+non-native and dated in a similar number of the beneficiary's sub-catchments (within
+`match_factor`, at least `min_candidates` nearest), not documented helpers of it. p = share of
+`n_perm` placebo shares at or above the real one. Windows: all years; both first recorded from
+1990; both from 2015 (the recent arrivals).
+
+```{r}
+#| label: step-meltdown-pairs-timing
+step_meltdown_pairs_timing <- quote({
+  suppressPackageStartupMessages({ library(tidyverse); library(data.table) })
+  rec <- readRDS(file.path(data_root, "outputs", "meltdown", "records_confirmed.rds"))
+  rs <- readRDS(file.path(data_root, "outputs", "domain", "domain_river_systems.rds"))
+  hinfo_h <- sort(unique(na.omit(rs$hybas_id)))        # the same sub-catchment index as meltdown_data
+  tmpc <- tempfile(fileext = ".csv")
+  stopifnot(system2("duckdb", c("-no-agent", "-c", shQuote(sprintf(
+    "COPY (SELECT species, CAST(h AS VARCHAR) AS h, first_year FROM read_parquet('%s') WHERE first_year IS NOT NULL) TO '%s' (HEADER);",
+    file.path(data_root, "outputs", "records_full", "species_subcatchment.parquet"), tmpc)))) == 0)
+  fy <- fread(tmpc, colClasses = list(character = c("species", "h")))
+  fy[, hid := match(h, hinfo_h)]
+  # confirmed records only, non-native there (status 4-5)
+  nn <- merge(rec[status %in% 4:5, .(species, hid)], fy[!is.na(hid), .(species, hid, fy = first_year)], by = c("species", "hid"))
+  by_sp <- split(nn[, .(hid, fy)], nn$species)
+  pairs <- read_csv("data/manual/facilitation_pairs.csv", show_col_types = FALSE)
+  origin <- read_csv("data/derived/meltdown_species_origin.csv", show_col_types = FALSE)
+  order_counts <- function(a, b, from) {
+    A <- by_sp[[a]]; B <- by_sp[[b]]
+    if (is.null(A) || is.null(B)) return(c(a_first = 0L, b_first = 0L))
+    m <- merge(A, B, by = "hid", suffixes = c("_a", "_b"))[fy_a != fy_b & pmin(fy_a, fy_b) >= from]
+    c(a_first = sum(m$fy_a < m$fy_b), b_first = sum(m$fy_b < m$fy_a))
+  }
+  n_shared <- function(a, b) { A <- by_sp[[a]]; B <- by_sp[[b]]; if (is.null(A) || is.null(B)) 0L else length(intersect(A$hid, B$hid)) }
+  cands <- function(a, b, helpers_b, same_origin) {
+    pool <- setdiff(names(by_sp), c(b, helpers_b))
+    if (same_origin) pool <- intersect(pool, origin$species[origin$origin %in% origin$origin[origin$species == a]])
+    na <- n_shared(a, b); if (na == 0) return(character(0))
+    ns <- vapply(pool, n_shared, integer(1), b = b); ns <- ns[ns > 0]
+    lr <- abs(log(ns / na))
+    keep <- names(lr)[lr <= log(match_factor)]
+    if (length(keep) < min_candidates) keep <- names(sort(lr))[seq_len(min(min_candidates, length(lr)))]
+    keep
+  }
+  out <- list(); per_pair <- list()
+  for (same_origin in c(FALSE, TRUE)) {
+    cand <- pmap(pairs[, c("helper", "beneficiary")], \(helper, beneficiary)
+                 cands(helper, beneficiary, pairs$helper[pairs$beneficiary == beneficiary], same_origin))
+    for (from in windows) {
+      real <- t(mapply(order_counts, pairs$helper, pairs$beneficiary, MoreArgs = list(from = from)))
+      share <- sum(real[, "a_first"]) / sum(real)
+      set.seed(perm_seed)
+      perm <- replicate(n_perm, {
+        pc <- t(mapply(\(cc, b) if (length(cc)) order_counts(sample(cc, 1), b, from) else c(a_first = 0L, b_first = 0L),
+                       cand, pairs$beneficiary))
+        sum(pc[, "a_first"]) / max(1, sum(pc))
+      })
+      lab <- paste0(if (same_origin) "placebo of same origin" else "placebo any origin", ", first records from ", from)
+      out[[lab]] <- tibble(variant = lab, pairs_with_data = sum(rowSums(real) > 0), comparisons = sum(real),
+                           helper_first = sum(real[, "a_first"]), share_helper_first = share,
+                           placebo_mean = mean(perm), placebo_q95 = quantile(perm, 0.95),
+                           p_perm = (1 + sum(perm >= share)) / (1 + n_perm))
+      if (!same_origin) per_pair[[as.character(from)]] <- tibble(from = from, helper = pairs$helper, beneficiary = pairs$beneficiary,
+                                                                 helper_first = real[, "a_first"], beneficiary_first = real[, "b_first"])
+    }
+  }
+  res <- bind_rows(out); pp <- bind_rows(per_pair)
+  write_csv(res |> mutate(across(where(is.double), ~ signif(.x, 4))), "data/derived/meltdown_pairs_timing.csv")
+  write_csv(pp, "data/derived/meltdown_pairs_timing_by_pair.csv")
+  print(res, width = Inf)
+  print(pp |> filter(from == min(windows), helper_first + beneficiary_first > 0), n = Inf)
+})
+run_if_needed("meltdown_pairs_timing", step_meltdown_pairs_timing,
+  params = list(windows = c(1500L, 1990L, 2015L), match_factor = 2, min_candidates = 10L, n_perm = 999L, perm_seed = 13L),
+  inputs = c("data/manual/facilitation_pairs.csv", "data/derived/meltdown_species_origin.csv",
+             file.path(data_root, "outputs", "meltdown", "records_confirmed.rds"),
+             file.path(data_root, "outputs", "records_full", "species_subcatchment.parquet")),
+  outputs = c("data/derived/meltdown_pairs_timing.csv", "data/derived/meltdown_pairs_timing_by_pair.csv"))
 ```
 
 ### 6d. Null-model test
@@ -6565,15 +6805,206 @@ run_if_needed("effort_correction", step_effort_correction,
 knitr::kable(read_csv("data/derived/temporal_depth_effort_summary.csv", show_col_types = FALSE))
 ```
 
-### 7c. Validation test
+### 7c. Retrospective validation: did the pre-2015 predictions come true? (2026-12-25)
 
-<!-- FILL IN: cross-reference high-overlap cells against documented
-     multi-species co-occurrence to flag "primed but not yet hit" zones, and the 2015
-     retrospective test. Section 6, steps 5 and 5a -->
+The question: if the models had been fitted in 2015, would the places they flagged as
+"primed" (suitable, non-native, not yet recorded) be the places where the species were first
+recorded from 2015 on? The v2 fits cannot answer this, because they were trained on the capped
+pull, which is mostly post-2015 records: they have already seen the arrivals. The v4 fit (5e) uses
+only records from before 2015 for presences and background.
+
+Rows: per species, every level-8 sub-catchment where its most common status is non-native
+(codes 4-5) and that has no confirmed record of it before 2015. Outcome: a confirmed record from
+2015 on (unconfirmed eDNA-only records removed, 6m). Per species:
+
+- **AUC** of the v4 suitability (highest cell value in the sub-catchment) for the new arrivals,
+  over all rows, and over rows with post-2015 recording of the species' group (where an arrival
+  could have been seen);
+- **primed** = v4 suitability at or above the v4 max-TSS threshold: share of rows primed,
+  **sensitivity** (share of new arrivals that fell in primed sub-catchments), **lift**
+  (sensitivity / primed share), and the share of primed sub-catchments **not yet** reached;
+- a **null model** without suitability (distance to the species' nearest pre-2015 record, same
+  river system, corridor link, recording effort before and after, human footprint 2014, port
+  pressure) against the same model **plus v4 suitability**, both scored out of sample (two folds of
+  whole river systems), to see whether suitability adds anything to "near and well recorded";
+- the same numbers for the v2 fit, for comparison only (it is circular).
+
+Per sub-catchment, over all species: the number of species primed there in 2015 against the
+number of new non-native arrivals from 2015 on (Spearman, and a Poisson model with recording effort
+and pressure as covariates).
+
+*Cyprinus rubrofuscus* is left out (taxonomic-split artefact), as are species whose v4 fit failed
+and species with no pre-2015 record.
 
 ```{r}
-#| label: validation
-#| eval: false
+#| label: step-validation-v4
+step_validation_v4 <- quote({
+  suppressPackageStartupMessages({ library(tidyverse); library(data.table) })
+  dd <- file.path(data_root, "outputs", "domain")
+  dom <- readRDS(file.path(dd, "domain_predictors.rds"))
+  rs <- readRDS(file.path(dd, "domain_river_systems.rds"))
+  pr <- readRDS(file.path(dd, "domain_pressure.rds"))
+  hid <- match(rs$hybas_id, sort(unique(na.omit(rs$hybas_id)))); ok <- !is.na(hid)
+  H <- max(hid, na.rm = TRUE)
+  hinfo <- data.table(hid, m = rs$main_bas, x = dom$x, y = dom$y, hfp = pr$hfp2014, port = pr$port_kernel,
+                      sysport = pr$sys_port_vessels)[ok][, .(m = m[1], x = mean(x), y = mean(y), hfp = mean(hfp, na.rm = TRUE),
+                                                             port = mean(port), sysport = sysport[1]), by = hid][order(hid)]
+  hinfo[!is.finite(hfp), hfp := 0]
+  stopifnot(nrow(hinfo) == H)
+  rm(dom, pr)
+  sp_tab <- read_csv("data/derived/meltdown_species_origin.csv", show_col_types = FALSE)
+  v4_ok <- read_csv("data/derived/sdm_v4_results.csv", show_col_types = FALSE) |> filter(status == "success") |> pull(species)
+  thr4 <- read_csv("data/derived/sdm_v4_thresholds.csv", show_col_types = FALSE) |> distinct(species, .keep_all = TRUE)
+  thr2 <- read_csv("data/derived/sdm_v2_thresholds.csv", show_col_types = FALSE) |> distinct(species, .keep_all = TRUE)
+  st <- list()
+  for (f in c("invert_status_cells.rds", "fish_status_cells.rds", "plant_status_cells.rds", "invert_iucn_status_cells.rds"))
+    st <- c(st, readRDS(file.path(dd, f))$status)
+  rec <- readRDS(file.path(data_root, "outputs", "meltdown", "records_confirmed.rds"))
+  # recording effort per group and sub-catchment: observation records (no machine observations) of the
+  # study species, unconfirmed eDNA records removed (as in step meltdown_data)
+  tmpc <- tempfile(fileext = ".csv")
+  stopifnot(system2("duckdb", c("-no-agent", "-c", shQuote(sprintf(
+    "COPY (SELECT species, CAST(h AS VARCHAR) AS h, n_pre_obs, n_post_obs FROM read_parquet('%s')) TO '%s' (HEADER);",
+    file.path(data_root, "outputs", "records_full", "species_subcatchment.parquet"), tmpc)))) == 0)
+  ob <- fread(tmpc, colClasses = list(character = c("species", "h"))); unlink(tmpc)
+  unc <- fread(file.path(data_root, "outputs", "records_full", "unconfirmed_subcatchment.csv"),
+               colClasses = list(character = c("species", "h")))
+  ob <- merge(ob, unc[, .(species, h, n_unc_pre_obs, n_unc_post_obs)], by = c("species", "h"), all.x = TRUE)
+  ob[, `:=`(n_pre_obs = n_pre_obs - coalesce(n_unc_pre_obs, 0L), n_post_obs = n_post_obs - coalesce(n_unc_post_obs, 0L))]
+  ob[, hid := match(h, sort(unique(na.omit(rs$hybas_id))))]
+  ob <- ob[!is.na(hid) & species %in% sp_tab$species]
+  ob[, group := sp_tab$group[match(species, sp_tab$species)]]
+  eff <- ob[, .(pre = sum(n_pre_obs), post = sum(n_post_obs)), by = .(hid, group)]
+  rm(rs)
+  # corridor links open before the cutoff
+  ce <- read_csv("data/derived/corridor_edges_all.csv", show_col_types = FALSE, guess_max = 1e5,
+                 col_types = cols(main_bas_a = "c", main_bas_b = "c")) |>
+    filter(!same_system, source %in% corridor_sources, is.na(opened) | (opened >= 1500 & opened < record_cutoff)) |>
+    distinct(main_bas_a, main_bas_b)
+  ce <- bind_rows(ce, transmute(ce, main_bas_a = main_bas_b, main_bas_b = main_bas_a))
+  xyz <- function(lon, lat) { lo <- lon * pi / 180; la <- lat * pi / 180; cbind(cos(la) * cos(lo), cos(la) * sin(lo), sin(la)) }
+  km <- function(chord) 2 * 6371 * asin(pmin(chord / 2, 1))
+  HX <- xyz(hinfo$x, hinfo$y)
+  auc <- function(s, y) {
+    n1 <- sum(y); n0 <- length(y) - n1
+    if (n1 == 0 || n0 == 0) return(NA_real_)
+    (sum(rank(s)[y == 1]) - n1 * (n1 + 1) / 2) / (n1 * n0)
+  }
+  # out-of-sample predictions: two folds of whole river systems
+  cv_pred <- function(X, y, fold) {
+    p <- rep(NA_real_, length(y))
+    for (k in 1:2) {
+      tr <- fold != k
+      if (sum(y[tr]) < 2) return(rep(NA_real_, length(y)))
+      fit <- suppressWarnings(glm.fit(X[tr, , drop = FALSE], y[tr], family = binomial()))
+      b <- fit$coefficients; b[is.na(b)] <- 0
+      p[!tr] <- drop(X[!tr, , drop = FALSE] %*% b)
+    }
+    p
+  }
+  sp_list <- sp_tab$species[!sp_tab$species %in% exclude_species & sp_tab$species %in% v4_ok]
+  cat("Species with a v4 fit:", length(v4_ok), "| tested:", length(sp_list), "\n")
+  acc <- data.table(hid = seq_len(H), rows = 0, new = 0, primed4 = 0, primed2 = 0, new_primed4 = 0)
+  out <- vector("list", length(sp_list))
+  for (i in seq_along(sp_list)) {
+    sp <- sp_list[i]; g <- sp_tab$group[sp_tab$species == sp]
+    code <- as.integer(st[[sp]])
+    tab <- matrix(tabulate(hid[ok] + H * (code[ok] - 1L), nbins = H * 6L), nrow = H)
+    sh <- max.col(tab, ties.method = "first"); sh[rowSums(tab) == 0] <- NA
+    cl <- gsub("[^A-Za-z0-9]+", "_", sp)
+    p4 <- readRDS(file.path(data_root, "outputs", "sdm_v4_pre2015", paste0(cl, "_pred_current.rds")))
+    p2 <- readRDS(file.path(data_root, "outputs", "sdm_v2_dynqual", paste0(cl, "_pred_current.rds")))
+    p4[is.na(p4)] <- 0; p2[is.na(p2)] <- 0
+    d <- data.table(hid = hid[ok], p4 = p4[ok], p2 = p2[ok])[, .(p4 = max(p4), p2 = max(p2)), by = hid]
+    d <- d[sh[hid] %in% 4:5]
+    r <- rec[species == sp]
+    pre_h <- r[n_pre > 0, hid]
+    if (!nrow(d) || !length(pre_h)) next
+    own <- r[match(d$hid, r$hid)]
+    d[, `:=`(pre = coalesce(own$n_pre, 0L) > 0, y = as.integer(coalesce(own$n_post, 0L) > 0))]
+    d <- d[!(pre)]
+    ownob <- ob[species == sp][match(d$hid, hid)]
+    e <- eff[group == g][match(d$hid, hid)]
+    d[, `:=`(eff_pre = coalesce(e$pre, 0L) - coalesce(ownob$n_pre_obs, 0L), eff_post = coalesce(e$post, 0L) - coalesce(ownob$n_post_obs, 0L))]
+    nn <- RANN::nn2(HX[pre_h, , drop = FALSE], HX[d$hid, , drop = FALSE], k = 1)
+    sys_pre <- unique(hinfo$m[pre_h])
+    d[, `:=`(dist = km(nn$nn.dists[, 1]), same_sys = hinfo$m[hid] %in% sys_pre,
+             corr = hinfo$m[hid] %in% ce$main_bas_b[ce$main_bas_a %in% sys_pre])]
+    t4 <- thr4$threshold[thr4$species == sp]; t2 <- thr2$threshold[thr2$species == sp]
+    d[, `:=`(primed4 = p4 >= t4, primed2 = p2 >= t2)]
+    acc[d$hid, `:=`(rows = rows + 1, new = new + d$y, primed4 = primed4 + d$primed4, primed2 = primed2 + d$primed2,
+                    new_primed4 = new_primed4 + d$y * d$primed4)]
+    seen <- d$eff_post > 0
+    res <- tibble(species = sp, group = g, rows = nrow(d), new = sum(d$y), rows_seen = sum(seen), new_seen = sum(d$y[seen]),
+                  auc_v4 = auc(d$p4, d$y), auc_v4_seen = auc(d$p4[seen], d$y[seen]), auc_v2 = auc(d$p2, d$y),
+                  auc_dist = auc(-d$dist, d$y),
+                  primed_share_v4 = mean(d$primed4), sens_v4 = if (sum(d$y)) mean(d$primed4[d$y == 1]) else NA_real_,
+                  not_yet_v4 = if (sum(d$primed4)) 1 - mean(d$y[d$primed4]) else NA_real_,
+                  primed_share_v2 = mean(d$primed2), sens_v2 = if (sum(d$y)) mean(d$primed2[d$y == 1]) else NA_real_,
+                  auc_null_cv = NA_real_, auc_full_cv = NA_real_)
+    if (sum(d$y) >= min_new) {
+      set.seed(cv_seed + i)
+      ms <- unique(hinfo$m[d$hid]); fm <- setNames(sample(rep(1:2, length.out = length(ms))), ms)
+      fold <- fm[hinfo$m[d$hid]]
+      X0 <- cbind(1, log1p(d$dist), d$same_sys, d$corr, log1p(d$eff_pre), log1p(d$eff_post), hinfo$hfp[d$hid],
+                  log1p(hinfo$port[d$hid]), log1p(hinfo$sysport[d$hid]))
+      X1 <- cbind(X0, d$p4 / 1000)
+      res$auc_null_cv <- auc(cv_pred(X0, d$y, fold), d$y)
+      res$auc_full_cv <- auc(cv_pred(X1, d$y, fold), d$y)
+    }
+    out[[i]] <- res
+  }
+  vs <- bind_rows(out) |> mutate(lift_v4 = sens_v4 / primed_share_v4, lift_v2 = sens_v2 / primed_share_v2)
+  write_csv(vs, "data/derived/validation_v4_species.csv")
+  m_ <- \(v) median(v, na.rm = TRUE)
+  summ <- vs |> filter(new >= min_new) |> group_by(group = "all") |> bind_rows(vs |> filter(new >= min_new) |> group_by(group)) |>
+    summarise(species = n(), new = sum(new), auc_v4 = m_(auc_v4), auc_v4_seen = m_(auc_v4_seen), auc_v2 = m_(auc_v2),
+              auc_dist = m_(auc_dist), auc_null_cv = m_(auc_null_cv), auc_full_cv = m_(auc_full_cv),
+              gain_cv = m_(auc_full_cv - auc_null_cv), gain_better = sum(auc_full_cv > auc_null_cv, na.rm = TRUE),
+              gain_p = tryCatch(wilcox.test(auc_full_cv, auc_null_cv, paired = TRUE)$p.value, error = \(e) NA_real_),
+              primed_share_v4 = m_(primed_share_v4), sens_v4 = m_(sens_v4), lift_v4 = m_(lift_v4), not_yet_v4 = m_(not_yet_v4),
+              primed_share_v2 = m_(primed_share_v2), sens_v2 = m_(sens_v2), lift_v2 = m_(lift_v2), .groups = "drop")
+  pooled <- vs |> summarise(species = n(), rows = sum(rows), new = sum(new),
+                            primed_share_v4 = sum(primed_share_v4 * rows) / sum(rows),
+                            sens_v4 = sum(sens_v4 * new, na.rm = TRUE) / sum(new),
+                            primed_share_v2 = sum(primed_share_v2 * rows) / sum(rows),
+                            sens_v2 = sum(sens_v2 * new, na.rm = TRUE) / sum(new))
+  write_csv(summ, "data/derived/validation_v4_summary.csv"); write_csv(pooled, "data/derived/validation_v4_pooled.csv")
+
+  # per sub-catchment: species primed in 2015 against new non-native arrivals from 2015 on
+  e_all <- eff[, .(pre = sum(pre), post = sum(post)), by = hid]
+  sc <- acc[rows > 0][, `:=`(eff_pre = coalesce(e_all$pre[match(hid, e_all$hid)], 0L),
+                             eff_post = coalesce(e_all$post[match(hid, e_all$hid)], 0L),
+                             hfp = hinfo$hfp[hid], port = hinfo$port[hid], sysport = hinfo$sysport[hid])]
+  rho4 <- cor(sc$primed4, sc$new, method = "spearman"); rho2 <- cor(sc$primed2, sc$new, method = "spearman")
+  pm <- glm(new ~ log1p(primed4) + log1p(eff_pre) + log1p(eff_post) + hfp + log1p(port) + log1p(sysport) + offset(log(rows)),
+            family = quasipoisson(), data = sc)
+  cf <- summary(pm)$coefficients["log1p(primed4)", ]
+  bins <- sc |> mutate(primed = cut(primed4, c(-Inf, 0, 2, 5, 10, 20, Inf), labels = c("0", "1-2", "3-5", "6-10", "11-20", ">20"))) |>
+    group_by(primed) |>
+    summarise(subcatchments = n(), mean_new = mean(new), share_any_new = mean(new > 0), mean_eff_post = mean(eff_post),
+              share_seen = mean(eff_post > 0), .groups = "drop")
+  write_csv(bins, "data/derived/validation_v4_subcatchment_bins.csv")
+  write_csv(tibble(spearman_v4 = rho4, spearman_v2 = rho2, poisson_beta = cf[1], poisson_se = cf[2], poisson_p = cf[4],
+                   subcatchments = nrow(sc)), "data/derived/validation_v4_subcatchment.csv")
+  cat("Medians over species with >=", min_new, "new arrivals:\n"); print(as.data.frame(summ), digits = 3)
+  cat("\nPooled:\n"); print(as.data.frame(pooled), digits = 3)
+  cat(sprintf("\nSub-catchments: %d | Spearman primed (v4) vs new arrivals %.3f (v2 %.3f) | Poisson beta %.3f (SE %.3f, p %.2g)\n",
+              nrow(sc), rho4, rho2, cf[1], cf[2], cf[4]))
+  print(as.data.frame(bins), digits = 3)
+})
+run_if_needed("validation_v4", step_validation_v4,
+  params = list(record_cutoff = 2015L, corridor_sources = c("hand-coded", "OSM canal"),
+                exclude_species = "Cyprinus rubrofuscus", min_new = 10, cv_seed = 2015),
+  inputs = c("data/derived/meltdown_species_origin.csv", "data/derived/sdm_v4_results.csv",
+             "data/derived/sdm_v4_thresholds.csv", "data/derived/sdm_v2_thresholds.csv", "data/derived/corridor_edges_all.csv",
+             file.path(data_root, "outputs", "meltdown", "records_confirmed.rds"),
+             file.path(data_root, "outputs", "records_full", c("species_subcatchment.parquet", "unconfirmed_subcatchment.csv")),
+             file.path(data_root, "outputs", "domain", c("domain_pressure.rds", "fish_status_cells.rds", "plant_status_cells.rds",
+                                                          "invert_status_cells.rds", "invert_iucn_status_cells.rds"))),
+  outputs = c("data/derived/validation_v4_species.csv", "data/derived/validation_v4_summary.csv",
+              "data/derived/validation_v4_pooled.csv", "data/derived/validation_v4_subcatchment.csv",
+              "data/derived/validation_v4_subcatchment_bins.csv"))
 ```
 
 ## 8. Biodiversity-value cross-reference
@@ -6707,7 +7138,11 @@ show_figure("outputs/figures/fig3_records_by_group.png")
 ### Interactive species map (2026-12-22)
 
 An HTML version of figure 1, in the style of the river prawn map: search for a species to see
-its records (one point per ~100 m location, with the number of records and the latest year),
+its records (one point per ~100 m location, with the number of records and the first and last year;
+since 2026-12-25 from the full GBIF download, Section 3e, with each species' data in its own file
+`species_map_data/s<n>.js` that the page loads when the species is picked; species with more than
+30,000 places are thinned to one point per grid cell and status, the finest of 0.01-0.2° that fits,
+while catchments use every record),
 or look at the overview (number of study species recorded per 1° cell). Layers: light grey (default),
 terrain or satellite background; the Esri waterway overlay (all rivers, more detail when zoomed in);
 the corridors (OSM navigation-canal divide crossings; other OSM canals as a separate layer, off by
@@ -6719,7 +7154,8 @@ the data. It needs an internet connection for the map tiles and the Leaflet libr
 data go into the page (IUCN terms: no redistribution).
 
 Geometry for the page (DuckDB): the HydroBASINS level-8 sub-catchment and the river system of
-every record location; outlines of the sub-catchments with records (simplified to 0.01°) and of
+every record location of the capped pull (used by other steps); outlines of the sub-catchments with
+records in the full download (simplified to 0.01°) and of
 their river systems (merged, simplified to 0.02°); the real lines of the OSM canals in the linking
 networks (navigation-tagged pieces and the rest separately); the routes of the water transfers.
 
@@ -6743,6 +7179,8 @@ step_species_map_geometry <- quote({
   canal <- file.path(data_root, "osm_canals/overture_2026-11-18.0/overture_water_canal.parquet")
   gdb <- file.path(data_root, "water_transfers/MWTP_v1.0/Global Major Water Transfer Projects Dataset v1.0/MWTP.gdb")
   fgb <- function(f) sprintf("'%s' (FORMAT GDAL, DRIVER 'FlatGeobuf')", file.path(gd, f))
+  # outlines for every sub-catchment and river system with a record in the full GBIF download (Section 3e)
+  full <- file.path(data_root, "outputs", "records_full", "species_locations.parquet")
   sql <- c(
     "LOAD spatial;", "SET geometry_always_xy = true;", "SET memory_limit = '3GB';", "SET preserve_insertion_order = false;",
     sprintf("SET temp_directory = '%s';", tmp),
@@ -6752,10 +7190,11 @@ step_species_map_geometry <- quote({
        FROM read_csv('%s');", file.path(gd, "locs.csv")),
     "CREATE TABLE lb AS SELECT loc.x, loc.y, min(hb.h) AS h, min(hb.m) AS m FROM loc JOIN hb ON ST_Intersects(hb.geom, loc.geom) GROUP BY ALL;",
     sprintf("COPY lb TO '%s' (HEADER);", file.path(gd, "loc_basins.csv")),
-    sprintf("COPY (SELECT h, ST_SimplifyPreserveTopology(geom, %s) AS geom FROM hb WHERE h IN (SELECT DISTINCT h FROM lb)) TO %s;",
-            simplify_sub, fgb("subcatchments.fgb")),
+    sprintf("COPY (SELECT h, ST_SimplifyPreserveTopology(geom, %s) AS geom FROM hb WHERE h IN (SELECT DISTINCT h FROM read_parquet('%s') WHERE h IS NOT NULL)) TO %s;",
+            simplify_sub, full, fgb("subcatchments.fgb")),
     sprintf("COPY (SELECT m, ST_SimplifyPreserveTopology(ST_Union_Agg(geom), %s) AS geom FROM hb
-       WHERE m IN (SELECT DISTINCT m FROM lb) GROUP BY m) TO %s;", simplify_sys, fgb("river_systems.fgb")),
+       WHERE m IN (SELECT DISTINCT m FROM read_parquet('%s') WHERE m IS NOT NULL) GROUP BY m) TO %s;",
+            simplify_sys, full, fgb("river_systems.fgb")),
     sprintf("CREATE TABLE w AS SELECT * FROM read_csv('%s', types = {'id': 'VARCHAR'});",
             file.path(data_root, "osm_canals", "derived", "canal_link_ways.csv")),
     sprintf("COPY (SELECT w.net, w.nav, ST_Collect(list(ST_SimplifyPreserveTopology(c.geometry, %s))) AS geom
@@ -6768,13 +7207,15 @@ step_species_map_geometry <- quote({
   stopifnot(system2("duckdb", c("-no-agent", "-bail", "-f", sql_file)) == 0)
   unlink(tmp, recursive = TRUE)
   lb <- read_csv(file.path(gd, "loc_basins.csv"), show_col_types = FALSE)
-  cat("Record locations:", nrow(locs), "| in a level-8 sub-catchment:", nrow(lb), "| sub-catchments:", n_distinct(lb$h),
-      "| river systems:", n_distinct(lb$m), "\n")
+  cat("Capped-pull record locations:", nrow(locs), "| in a level-8 sub-catchment:", nrow(lb),
+      "| sub-catchment outlines (full records):", nrow(sf::st_read(file.path(gd, "subcatchments.fgb"), quiet = TRUE)),
+      "| river systems:", nrow(sf::st_read(file.path(gd, "river_systems.fgb"), quiet = TRUE)), "\n")
 })
 run_if_needed("species_map_geometry", step_species_map_geometry,
   params = list(simplify_sub = 0.01, simplify_sys = 0.02, simplify_canal = 0.0005),
   inputs = c("data/derived/worms_habitat_check.csv",
              "data/derived/bulk_353_gbif_occurrences_clean.csv", "data/derived/invert_ext_gbif_occurrences_clean.csv",
+             file.path(data_root, "outputs", "records_full", "species_locations.parquet"),
              file.path(data_root, "osm_canals", "derived", "canal_link_ways.csv")),
   outputs = file.path(data_root, "outputs", "interactive_geom",
                       c("loc_basins.csv", "subcatchments.fgb", "river_systems.fgb", "canal_lines.fgb", "transfer_routes.fgb")))
@@ -6862,28 +7303,31 @@ step_species_map <- quote({
   sp <- read_csv("data/derived/worms_habitat_check.csv", show_col_types = FALSE) |> filter(in_stacks) |>
     transmute(species_requested, g = match(grp_lab[taxon_group], names(grp_col))) |>
     left_join(keys, by = "species_requested")
-  occ <- bind_rows(
-    read_csv("data/derived/bulk_353_gbif_occurrences_clean.csv", show_col_types = FALSE,
-             col_select = c(species_requested, decimalLatitude, decimalLongitude, year)),
-    read_csv("data/derived/invert_ext_gbif_occurrences_clean.csv", show_col_types = FALSE,
-             col_select = c(species_requested, decimalLatitude, decimalLongitude, year))) |>
+  # records: the full GBIF download (Section 3e; coordinate uncertainty <= 10 km, no fossils or living
+  # specimens), one row per species and ~100 m location with record count, first and last year,
+  # level-8 sub-catchment (h) and river system (m)
+  csvf <- file.path(tempdir(), "map_locations.csv")
+  stopifnot(system2("duckdb", c("-no-agent", "-c", shQuote(sprintf(
+    "COPY (SELECT species AS species_requested, x, y, n::INTEGER AS n, first_year AS fy, last_year AS ly, h, m
+       FROM read_parquet('%s')) TO '%s' (HEADER);",
+    file.path(data_root, "outputs", "records_full", "species_locations.parquet"), csvf)))) == 0)
+  occ <- read_csv(csvf, col_types = cols(species_requested = "c", x = "i", y = "i", n = "i", fy = "i", ly = "i",
+                                         h = "d", m = "d")) |>
     filter(species_requested %in% sp$species_requested)
+  unlink(csvf)
   template <- rast(file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif"))[[1]]
   dom <- readRDS(file.path(data_root, "outputs", "domain", "domain_predictors.rds"))
-  occ$row <- match(cellFromXY(template, cbind(occ$decimalLongitude, occ$decimalLatitude)), dom$cell)
-  # flag: 0 outside the domain without status, 1 in the domain without status, 2-7 status category
-  # (invertebrates: 6h, five categories; fish: 6i, the same five plus "no information"),
+  xy <- cbind(occ$x / 1000, occ$y / 1000)
+  occ$row <- match(cellFromXY(template, xy), dom$cell)
+  # flag: 0 outside the domain without status, 1 in the domain without status, 2-7 status category,
   # 8-13 outside the domain with the status of the nearest domain cell (up to 3 cells, about 25 km)
-  # in the same river system
+  # in the same river system, 14 unconfirmed eDNA-only record (6m)
   rs_mb <- readRDS(file.path(data_root, "outputs", "domain", "domain_river_systems.rds"))$main_bas
-  lbm <- read_csv(file.path(data_root, "outputs", "interactive_geom", "loc_basins.csv"),
-                  col_types = cols(x = "i", y = "i", .default = "d")) |>
-    transmute(x, y, m = sprintf("%.0f", m)) |> distinct(x, y, .keep_all = TRUE)
   out <- which(is.na(occ$row))
-  m_out <- lbm$m[match(paste(as.integer(round(occ$decimalLongitude[out] * 1000)), as.integer(round(occ$decimalLatitude[out] * 1000))),
-                       paste(lbm$x, lbm$y))]
+  m_out <- ifelse(is.na(occ$m[out]), NA_character_, sprintf("%.0f", occ$m[out]))
   dom_row <- rep(NA_integer_, ncell(template)); dom_row[dom$cell] <- seq_len(nrow(dom))
-  rc <- rowColFromCell(template, cellFromXY(template, cbind(occ$decimalLongitude[out], occ$decimalLatitude[out])))
+  rc <- rowColFromCell(template, cellFromXY(template, xy[out, , drop = FALSE]))
+  rm(xy)
   off <- expand.grid(dr = -3:3, dc = -3:3); off <- off[order(off$dr^2 + off$dc^2), ][-1, ]
   near <- rep(NA_integer_, length(out))
   for (k in seq_len(nrow(off))) {
@@ -6896,8 +7340,9 @@ step_species_map <- quote({
     near[todo[hit]] <- cand[hit]
   }
   occ$row_near <- NA_integer_; occ$row_near[out] <- near
-  cat("Records outside the domain:", length(out), "| given the status of a nearby domain cell in the same river system:",
-      sum(!is.na(near)), "\n")
+  rm(rc, dom_row, m_out, near)
+  cat("Locations:", nrow(occ), "| records:", sum(occ$n), "| locations outside the domain:", length(out),
+      "| given the status of a nearby domain cell in the same river system:", sum(!is.na(occ$row_near)), "\n")
   st_inv <- readRDS(file.path(data_root, "outputs", "domain", "invert_status_cells.rds"))
   st_fish <- readRDS(file.path(data_root, "outputs", "domain", "fish_status_cells.rds"))
   st_plant <- readRDS(file.path(data_root, "outputs", "domain", "plant_status_cells.rds"))
@@ -6905,44 +7350,30 @@ step_species_map <- quote({
   stopifnot(identical(st_fish$levels[1:5], st_inv$levels), identical(st_plant$levels, st_fish$levels),
             identical(st_iucn$levels, st_fish$levels))
   st <- list(levels = st_fish$levels, status = c(st_inv$status, st_fish$status, st_plant$status, st_iucn$status))
+  rm(st_inv, st_fish, st_plant, st_iucn)
   stopifnot(!anyDuplicated(names(st$status)))
   cat("Species with a status:", length(st$status), "of", nrow(sp), "\n")
+  idx <- split(seq_len(nrow(occ)), occ$species_requested)
   occ$flag <- ifelse(is.na(occ$row), 0L, 1L)
   for (s in names(st$status)) {
-    i <- which(occ$species_requested == s & !is.na(occ$row))
-    occ$flag[i] <- 1L + as.integer(st$status[[s]][occ$row[i]])
-    j <- which(occ$species_requested == s & !is.na(occ$row_near))
-    occ$flag[j] <- 7L + as.integer(st$status[[s]][occ$row_near[j]])
+    i <- idx[[s]]; if (is.null(i)) next
+    a <- i[!is.na(occ$row[i])]; occ$flag[a] <- 1L + as.integer(st$status[[s]][occ$row[a]])
+    b <- i[!is.na(occ$row_near[i])]; occ$flag[b] <- 7L + as.integer(st$status[[s]][occ$row_near[b]])
   }
-  loc <- occ |>
-    mutate(x = as.integer(round(decimalLongitude * 1000)), y = as.integer(round(decimalLatitude * 1000)),
-           key = if_else(flag %in% 1:7, flag + 100L, flag)) |>   # a record in the domain wins over one outside
-    group_by(species_requested, x, y) |>
-    summarise(n = n(), yr = suppressWarnings(max(year, na.rm = TRUE)), key = max(key), .groups = "drop") |>
-    mutate(yr = as.integer(replace(yr, !is.finite(yr), 0)), flag = if_else(key >= 100L, key - 100L, key)) |>
-    dplyr::select(-key)
-  # flag 14: unconfirmed eDNA-only records (6m): eDNA is the only evidence in the country and no source
-  # lists the species there. They are taken from the full GBIF download, so some are not in the capped pull
+  st_names <- names(st$status); st$status <- NULL; occ$row_near <- NULL; rm(idx)
   unc <- read_csv(file.path(data_root, "outputs", "records_full", "unconfirmed_locations.csv"), show_col_types = FALSE,
                   col_types = cols(species = "c", x = "i", y = "i", n = "i", first_year = "i", last_year = "i", .default = "c")) |>
     filter(species %in% sp$species_requested)
-  hit <- paste(loc$species_requested, loc$x, loc$y) %in% paste(unc$species, unc$x, unc$y)
-  loc$flag[hit] <- 14L
-  extra <- unc |> filter(!paste(species, x, y) %in% paste(loc$species_requested, loc$x, loc$y)) |>
-    transmute(species_requested = species, x, y, n, yr = coalesce(last_year, 0L), flag = 14L)
-  loc <- bind_rows(loc, extra) |> arrange(species_requested)
-  cat("Unconfirmed eDNA-only locations:", nrow(unc), "(", sum(hit), "in the capped pull,", nrow(extra), "added )\n")
+  hit <- paste(occ$species_requested, occ$x, occ$y) %in% paste(unc$species, unc$x, unc$y)
+  occ$flag[hit] <- 14L
+  cat("Unconfirmed eDNA-only locations:", nrow(unc), "| found among the locations:", sum(hit), "\n")
+  stopifnot(sum(hit) == nrow(unc))
   species <- sp |> arrange(species_requested) |>
-    left_join(occ |> count(species_requested, name = "r"), by = "species_requested") |>
-    mutate(st = species_requested %in% names(st$status))
-  pts <- split(loc, loc$species_requested)
-  species_json <- lapply(seq_len(nrow(species)), \(i) {
-    d <- pts[[species$species_requested[i]]]
-    list(n = species$species_requested[i], g = species$g[i] - 1L, k = species$usageKey[i], r = species$r[i],
-         st = species$st[i], p = as.integer(t(as.matrix(d[, c("x", "y", "n", "yr", "flag")]))))
-  })
-  grid <- occ |> group_by(lon = floor(decimalLongitude), lat = floor(decimalLatitude)) |>
-    summarise(s = n_distinct(species_requested), r = n(), .groups = "drop")
+    left_join(occ |> group_by(species_requested) |> summarise(r = sum(n), np = n(), .groups = "drop"),
+              by = "species_requested") |>
+    mutate(st = species_requested %in% st_names, f = row_number() - 1L)
+  grid <- occ |> group_by(lon = floor(x / 1000), lat = floor(y / 1000)) |>
+    summarise(s = n_distinct(species_requested), r = sum(n), .groups = "drop")
 
   # river systems and sub-catchments with records (step species_map_geometry)
   gd <- file.path(data_root, "outputs", "interactive_geom")
@@ -6972,28 +7403,65 @@ step_species_map <- quote({
     out[as.integer(names(feat))] <- lapply(feat, unname)
     out
   }
-  lb <- read_csv(file.path(gd, "loc_basins.csv"), col_types = cols(x = "i", y = "i", .default = "d")) |>
-    mutate(h = id_chr(h), m = id_chr(m))
   sub <- sf::st_read(file.path(gd, "subcatchments.fgb"), quiet = TRUE) |> mutate(h = id_chr(h))
   sys <- sf::st_read(file.path(gd, "river_systems.fgb"), quiet = TRUE) |> mutate(m = id_chr(m))
-  sub_sys <- lb |> distinct(h, m) |> distinct(h, .keep_all = TRUE)
+  sub_sys <- occ |> filter(!is.na(h)) |> distinct(h, m) |> distinct(h, .keep_all = TRUE) |>
+    transmute(h = id_chr(h), m = id_chr(m))
   ce <- read_csv("data/derived/corridor_edges_all.csv", show_col_types = FALSE, guess_max = 1e5,
                  col_types = cols(main_bas_a = "c", main_bas_b = "c", project_id = "c")) |>
     mutate(main_bas_a = id_chr(main_bas_a), main_bas_b = id_chr(main_bas_b))
   used <- ce |> filter(!same_system, is.na(opened) | opened >= 1500, source %in% corridor_sources)
   links <- bind_rows(used |> transmute(m = main_bas_a, o = main_bas_b), used |> transmute(m = main_bas_b, o = main_bas_a)) |>
     distinct() |> count(m, name = "k")
-  # per species: [sub-catchment index, colour code, records, ...]; code 0 = group colour, 1-5 = status category
-  lp <- loc |> inner_join(lb, by = c("x", "y")) |>
-    mutate(code = case_when(flag == 14L ~ 0L, flag %in% 2:7 ~ flag - 1L, flag >= 8 ~ flag - 7L, TRUE ~ 0L))
-  agg <- function(key, ids) lp |> mutate(i = match(.data[[key]], ids) - 1L) |>
-    group_by(species_requested, i) |>
+
+  # per species, one file species_map_data/s<f>.js, loaded by the page when the species is picked:
+  #  b, y: [sub-catchment or river-system index, colour code, records, ...] over ALL locations;
+  #        colour code 0 = no status, 1-6 = status category of most records (unconfirmed records left out)
+  #  p: points [x, y, records, first year, last year, flag, ...]; species with more than map_max_points
+  #     places are thinned to one point per grid cell and flag (grid 0.01-0.2 degrees, the finest that fits),
+  #     drawn at the place with most records, records summed; unconfirmed records are never thinned
+  #  t: thinning grid in degrees (0 = not thinned)
+  occ <- occ |> mutate(code = case_when(flag == 14L ~ 0L, flag %in% 2:7 ~ flag - 1L, flag >= 8 ~ flag - 7L, TRUE ~ 0L),
+                       hi = match(id_chr(h), sub$h) - 1L, mi = match(id_chr(m), sys$m) - 1L)
+  stopifnot(all(is.na(occ$h) | !is.na(occ$hi)), all(is.na(occ$m) | !is.na(occ$mi)))
+  occ$h <- NULL; occ$m <- NULL; occ$row <- NULL
+  dd <- "outputs/interactive/species_map_data"
+  unlink(dd, recursive = TRUE); dir.create(dd, recursive = TRUE)
+  agg <- function(d, key) d |> filter(!is.na(.data[[key]])) |> group_by(i = .data[[key]]) |>
     summarise(c = { k <- code[code > 0]; if (length(k)) as.integer(names(which.max(table(k)))) else 0L },
-              n = sum(n), .groups = "drop") |>
-    split(~species_requested) |> lapply(\(d) as.integer(t(as.matrix(d[, c("i", "c", "n")]))))
-  b_sub <- agg("h", sub$h); b_sys <- agg("m", sys$m)
-  species_json <- lapply(species_json, \(s) {
-    s$b <- b_sub[[s$n]] %||% integer(0); s$y <- b_sys[[s$n]] %||% integer(0); s })
+              n = sum(n), .groups = "drop") |> (\(z) as.integer(t(as.matrix(z[, c("i", "c", "n")]))))()
+  by_sp <- split(occ, occ$species_requested); rm(occ); gc(verbose = FALSE)
+  thin <- vector("list", nrow(species))
+  for (q in seq_len(nrow(species))) {
+    d <- by_sp[[species$species_requested[q]]]
+    pd <- d |> mutate(fy = coalesce(fy, 0L), ly = coalesce(ly, 0L))
+    tg <- 0
+    if (nrow(pd) > map_max_points) {
+      u <- pd |> filter(flag == 14L); pd <- pd |> filter(flag != 14L)
+      for (tg in thin_grids) {
+        k <- round(tg * 1000)
+        pd$key <- (pd$x %/% k) * 1e6 + (pd$y %/% k)
+        if (nrow(distinct(pd, key, flag)) <= map_max_points - nrow(u)) break
+      }
+      pd <- pd |> group_by(key, flag) |>
+        summarise(x = x[which.max(n)], y = y[which.max(n)], fy = suppressWarnings(min(fy[fy > 0])),
+                  ly = max(ly), n = sum(n), .groups = "drop") |>
+        mutate(fy = as.integer(if_else(is.finite(fy), fy, 0))) |> bind_rows(u)
+    }
+    thin[[q]] <- tibble(species_requested = species$species_requested[q], places = nrow(d), points = nrow(pd), grid = tg)
+    obj <- list(p = as.integer(t(as.matrix(pd[, c("x", "y", "n", "fy", "ly", "flag")]))),
+                b = agg(d, "hi"), y = agg(d, "mi"), t = tg)
+    writeLines(paste0("SPDATA(", species$f[q], ",", jsonlite::toJSON(obj, auto_unbox = TRUE, digits = NA), ");"),
+               file.path(dd, paste0("s", species$f[q], ".js")))
+    by_sp[[species$species_requested[q]]] <- NA
+  }
+  thin <- bind_rows(thin)
+  write_csv(thin, "data/derived/species_map_thinning.csv")
+  cat("Species thinned:", sum(thin$grid > 0), "| points drawn:", sum(thin$points), "of", sum(thin$places), "places\n")
+  print(count(thin, grid))
+  species_json <- lapply(seq_len(nrow(species)), \(i)
+    list(n = species$species_requested[i], g = species$g[i] - 1L, k = species$usageKey[i], r = species$r[i],
+         np = species$np[i], st = species$st[i], f = species$f[i]))
   cat("Sub-catchments:", nrow(sub), "| river systems:", nrow(sys), "\n")
 
   # corridors: real canal lines of the linking networks, transfer routes, hand-coded links (schematic)
@@ -7031,12 +7499,13 @@ step_species_map <- quote({
     groups = names(grp_col), group_colours = unname(grp_col),
     status_levels = st$levels, status_colours = c("#1b7837", "#e69f00", "#a6dba0", "#9970ab", "#d7301f", "#c9b27c"),
     corridor_colours = list(nav = "#08306b", other = "#8c6d31", transfer = "#ec7014", hand = "#d7301f"),
-    n_records = nrow(occ), species = species_json,
+    n_records = sum(species$r), species = species_json,
     grid = unname(as.list(as.data.frame(t(as.matrix(grid))))),
     sub = enc_geom(sf::st_geometry(sub)), sub_id = sub$h, sub_sys = match(sub_sys$m[match(sub$h, sub_sys$h)], sys$m) - 1L,
     sys = enc_geom(sf::st_geometry(sys)), sys_id = sys$m, sys_links = coalesce(links$k[match(sys$m, links$m)], 0L),
     canals = canals_l, transfers = tr_l, hand = hand_l, dams = dams_l,
-    note = paste0("Built ", Sys.Date(), " from analysis.qmd (step species_map). Records: GBIF (cleaned, Sections 3a-3b). ",
+    note = paste0("Built ", Sys.Date(), " from analysis.qmd (step species_map). Records: GBIF full download, ",
+                  "doi:10.15468/dl.b4xaxy (Section 3e: coordinate uncertainty up to 10 km, no fossils or living specimens). ",
                   "Canals: OpenStreetMap contributors (ODbL) via Overture Maps. Water transfers: hand-coded, with a source each (data/manual/corridors.csv). ",
                   "Dams: Global Dam Watch v1.0 (Lehner et al. 2024). Catchments: HydroBASINS level 8 (Lehner &amp; Grill 2013). ",
                   "Status: Tedesco et al. 2017 + IUCN (fish, Section 6i), WCVP (plants, Section 6j), literature-coded regions (invertebrates, Section 6h), IUCN (invertebrates, Section 6k). ",
@@ -7046,22 +7515,23 @@ step_species_map <- quote({
   html[html == "/*DATA*/"] <- js
   dir.create("outputs/interactive", showWarnings = FALSE)
   writeLines(html, "outputs/interactive/species_map.html")
-  cat("Species:", nrow(species), "| locations:", nrow(loc), "| canal networks:", length(canals_l), "| transfers:", length(tr_l),
+  cat("Species:", nrow(species), "| points drawn:", sum(thin$points), "| canal networks:", length(canals_l), "| transfers:", length(tr_l),
       "| hand-coded:", length(hand_l), "| dams:", length(dams_l),
       sprintf("| page: %.1f MB\n", file.size("outputs/interactive/species_map.html") / 1e6))
 })
 run_if_needed("species_map", step_species_map,
   inputs = c("templates/species_map.html", "data/derived/worms_habitat_check.csv",
-             "data/derived/bulk_353_gbif_occurrences_clean.csv", "data/derived/invert_ext_gbif_occurrences_clean.csv",
+             file.path(data_root, "outputs", "records_full", "species_locations.parquet"),
              "data/derived/corridor_edges_all.csv", "data/manual/corridors.csv", "data/derived/river_system_names.csv",
              file.path(data_root, "outputs", "domain", "invert_status_cells.rds"),
              "data/derived/fish_status_check.csv", "data/derived/plant_status_check.csv",
              "data/derived/invert_iucn_status_check.csv",
              file.path(data_root, "outputs", "records_full", "unconfirmed_locations.csv"),
              file.path(data_root, "outputs", "interactive_geom",
-                       c("loc_basins.csv", "subcatchments.fgb", "river_systems.fgb", "canal_lines.fgb"))),
-  outputs = "outputs/interactive/species_map.html",
-  params = list(corridor_sources = c("hand-coded", "OSM canal")))
+                       c("subcatchments.fgb", "river_systems.fgb", "canal_lines.fgb"))),
+  outputs = c("outputs/interactive/species_map.html", "data/derived/species_map_thinning.csv"),
+  params = list(corridor_sources = c("hand-coded", "OSM canal"), map_max_points = 30000,
+                thin_grids = c(0.01, 0.02, 0.05, 0.1, 0.2)))
 ```
 
 ### Result figures

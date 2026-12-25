@@ -56,5 +56,6 @@ data/derived/invert_ext_gbif_occurrences_clean.csv
 # IUCN range data: Red List terms forbid redistribution (and 255 MB)
 data/derived/iucn_ranges_our_species.csv
 
-# interactive species map (12.5 MB), rebuilt by step species_map in analysis.qmd
+# interactive species map and its per-species data files, rebuilt by step species_map in analysis.qmd
 outputs/interactive/*.html
+outputs/interactive/species_map_data/

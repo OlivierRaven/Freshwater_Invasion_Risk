@@ -10,10 +10,11 @@ chunk <- function(label) {
   if (length(s) != 1) stop("chunk not found once: ", label)
   lines[(s + 1):(min(ends[ends > s]) - 1)]
 }
-# SDM_RUN=v2 (default, Section 5b) or v3 (Section 5c, which builds on the v2 helpers)
+# SDM_RUN=v2 (default, Section 5b), v3 (Section 5c) or v4 (Section 5e, pre-2015 records); v3/v4 build on the v2 helpers
 run <- Sys.getenv("SDM_RUN", "v2")
 fun_chunks <- switch(run, v2 = c("setup", "sdm-v2-functions"),
                      v3 = c("setup", "sdm-v2-functions", "sdm-v3-functions"),
+                     v4 = c("setup", "sdm-v2-functions", "sdm-v4-functions"),
                      stop("unknown SDM_RUN: ", run))
 suppressMessages(for (l in fun_chunks) eval(parse(text = chunk(l)), globalenv()))
 eval(parse(text = chunk(paste0("sdm-", run, "-batch"))), globalenv())

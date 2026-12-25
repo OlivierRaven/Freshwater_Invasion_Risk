@@ -1348,6 +1348,42 @@ occurrence count comfortably above the marginal-species threshold.
     - So the data show **specific, symmetric co-arrival** of documented partners. They do not yet show one-way facilitation.
   - **Possible next steps (not built):** a timing test inside sub-catchments where both arrived after 2015 (does the helper's first record come first?); habitat covariates for dreissenid pairs (substrate, lake vs river, navigation); pairs documented by experiment only vs by field co-occurrence.
 
+- **Follow-ups started 2026-12-25** (user: "do all three you list" + can pre-2015 data predict later spread, and did the predictions come true?). **In progress; v4 fit and validation still running.**
+  - **Retrospective validation needs a new fit.** The v2 SDMs were trained on the capped pull, which is newest-first and mostly post-2015, so they have already seen the arrivals to be predicted; testing them on post-2015 data would be circular.
+  - **v4 fit, pre-2015 records only** (`analysis.qmd` 5e; step `sdm_v4_inputs`, chunks `sdm-v4-functions`, `sdm-v4-batch`; driver `scripts/run_sdm_batch_v2_driver.sh v4`, log `outputs/sdm_v4_driver.log`; outputs `outputs/sdm_v4_pre2015/` on Disk_OR, `data/derived/sdm_v4_*.csv`). Same design as v2, but presences = full-download records before 2015 (unconfirmed eDNA removed), one per domain cell; target-group background = pre-2015 records of the other study species, one per species and cell. `fit_one_sdm_v2()` now takes `out_dir` and `paths` (v2 defaults unchanged). Pre-2015 presence cells per species: median 1,626 (v2: 442). 5 species have fewer than 20 and will fail: *Procambarus virginalis* 2, *Theodoxus major* 3, *Borysthenia naticina* 10, *Potamon ibericum* 12, *Sinanodonta lauta* 14. Batch started 2026-12-25; expected to take a day or more.
+  - **Habitat controls** (step `habitat_subcatchment`, 6m): per sub-catchment lake share, largest upstream area, mean slope, locks and other dams built before 2015 (Global Dam Watch), OSM navigation and all canal km. No global substrate layer; slope and river size stand in. Added to the pair test as three more variants (all pairs, placebo beneficiaries, reverse).
+  - **Timing test** (step `meltdown_pairs_timing`, part 3b): where both partners are non-native with dated first records, share "helper first" against matched placebo helpers (999 permutations), for all years, first records from 1990, and from 2015; placebos of any origin and of the helper's origin.
+  - **Habitat result** (habitat step 0.7 min; 145,006 sub-catchments: 46,232 with a lake cell, 584 with a lock, 2,866 with a dam built before 2015, 1,640 with a navigation canal, 23,959 with any canal). Pair step 27.8 min (swap pressure from the v4 batch). With habitat controls:
+
+    | Variant | β (SE) | Odds ratio | Placebo mean (95th pct) | p |
+    |---|---|---|---|---|
+    | All pairs | 0.32 (0.075), was 0.37 | 1.37 | −0.01 (0.25) | 0.020 |
+    | Placebo beneficiaries | 0.32 | 1.37 | −0.03 (0.27) | 0.025 |
+    | Reverse direction | 0.52 (0.11), was 0.54 | 1.69 | 0.18 (0.44) | 0.030 |
+
+    Without habitat controls the rerun gives the same as before, except placebo beneficiaries p = 0.010 (was 0.035; placebo mean −0.04, 95th pct 0.27). **Reading:** lakes, river size, slope, locks, dams and canals explain about a sixth of the pair signal; the rest stays specific, and it stays symmetric.
+  - **Timing result** (2.0 min; `data/derived/meltdown_pairs_timing{,_by_pair}.csv`). Sub-catchments where both partners are non-native and have dated first records, ties dropped:
+
+    | First records from | Pairs | Comparisons | Helper first | Placebo helpers, mean (95th pct) | p |
+    |---|---|---|---|---|---|
+    | 1500 | 29 | 6,784 | 0.437 | 0.530 (0.606) | 0.97 |
+    | 1990 | 29 | 4,041 | 0.568 | 0.526 (0.597) | 0.18 |
+    | 2015 | 28 | 446 | 0.478 | 0.467 (0.514) | 0.39 |
+
+    Same-origin placebos give the same picture (p 0.91, 0.73, 0.40). Per pair the order follows invasion history. *D. polymorpha* (in western Europe since the 19th century) is recorded first before the Ponto-Caspian amphipods and gobies: e.g. 124:13 for *D. haemobaphes*, 140:19 for *C. ischnus*, 426:125 for round goby. It comes after the plants and fish that were already there: carp 324:1,198, *M. spicatum* 226:380, smelt 48:305. **Reading: documented helpers do not arrive before their partners more often than matched placebo species.** So timing gives no support for one-way facilitation either; the pair signal is best described as specific, symmetric co-arrival (shared routes or habitat, or mutual effects).
+  - **Species map on the full GBIF records: code done** (steps `species_map_geometry`, `species_map`; `templates/species_map.html`).
+    - Records come from `species_locations.parquet` (3e): 6.04M species × location rows with first and last year.
+    - Sub-catchment and river-system outlines now cover every sub-catchment with a full-download record (the capped-pull point join stays, because other steps read `loc_basins.csv`).
+    - Each species' points and catchments go in their own file, `outputs/interactive/species_map_data/s<n>.js`, loaded by a script tag when the species is picked (works on file://). The folder is gitignored like the page.
+    - Thinning: species with more than 30,000 places are drawn as one point per grid cell and status, at the finest grid of 0.01/0.02/0.05/0.1/0.2° that fits (53 species have more than 30,000 places; 3 still exceed 30,000 at 0.1°). The point sits at the place with most records; records are summed. Catchments use every record. Unconfirmed eDNA records are never thinned. Per-species grids: `data/derived/species_map_thinning.csv`. Popups show the first and last year.
+  - **Retrospective validation step written** (`analysis.qmd` 7c, step `validation_v4`), to run when the v4 batch is done.
+    - Rows: per species, the non-native sub-catchments (status 4-5) without a confirmed pre-2015 record. Outcome: a confirmed record from 2015 on.
+    - Per species: AUC of v4 suitability, over all rows and over rows with post-2015 recording of the group; primed share, sensitivity, lift and "not yet" share at the v4 max-TSS threshold. Also a null model (distance to nearest pre-2015 record, same system, corridor, effort before and after, footprint, ports) against null + v4 suitability, both scored out of sample on two folds of whole river systems. v2 numbers alongside, for comparison only.
+    - Per sub-catchment: species primed in 2015 against new non-native arrivals (Spearman; quasi-Poisson with effort and pressure, offset = eligible species).
+    - Species with fewer than 10 new arrivals are left out of the medians.
+  - **v4 batch speed:** the first species (*Abramis brama*, 7,802 presence cells) took 8.1 min, against a v2 median of 2.2 min, so the full run will take more than a day.
+  - **README rewritten (2026-12-25).** The old one described the 11-species FutureStreams plan and a `research_proposal.md` that no longer exists. Main is 34 commits ahead of GitHub (last push 2026-11-02). The user asked whether the species map could be linked from GitHub. Options and open points given: GitHub Pages from an orphan `gh-pages` branch, overwritten on each rebuild so `main` stays small; it fits within the Pages limits (1 GB site, 100 MB per file). Before it goes public: unpublished core results, the IUCN-derived labels (consider asking IUCN or Kusabs), attribution. **Waiting for the user** on pushing and on publishing the map.
+
 ---
 
 ## 11. Immediate next actions

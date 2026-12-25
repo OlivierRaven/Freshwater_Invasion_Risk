@@ -1,0 +1,7 @@
+variant,pairs_with_data,comparisons,helper_first,share_helper_first,placebo_mean,placebo_q95,p_perm
+"placebo any origin, first records from 1500",29,6784,2963,0.4368,0.5297,0.6056,0.965
+"placebo any origin, first records from 1990",29,4041,2296,0.5682,0.5256,0.5968,0.184
+"placebo any origin, first records from 2015",28,446,213,0.4776,0.4666,0.5144,0.391
+"placebo of same origin, first records from 1500",29,6784,2963,0.4368,0.5197,0.6171,0.906
+"placebo of same origin, first records from 1990",29,4041,2296,0.5682,0.5946,0.672,0.729
+"placebo of same origin, first records from 2015",28,446,213,0.4776,0.4678,0.5334,0.404
