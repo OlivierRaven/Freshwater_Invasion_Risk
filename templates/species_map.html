@@ -70,6 +70,7 @@ if (typeof DATA === "undefined") {
 const GROUP_COL = DATA.group_colours;
 const STATUS = DATA.status_levels;          // flag 2.. = STATUS[flag - 2]; "no information" = no source covers the place
 const STATUS_COL = DATA.status_colours;
+const UNC_COL = "#c51b7d";     // unconfirmed eDNA-only records (hollow magenta ring)
 const NOSTATUS_COL = "#4f6d8a"; // species without status: neutral slate, not a status or group colour
 const fmt = n => n.toLocaleString("en-US");
 
@@ -313,17 +314,21 @@ function showSpecies(name) {
                  (s.st ? "<br>" + statusText(s, c) : "")).addTo(subLayer);
   }
   const p = s.p, pts = [];
-  let inDom = 0;
+  let inDom = 0, nUnc = 0;
   for (let i = 0; i < p.length; i += 5) {
     const x = p[i] / 1000, y = p[i + 1] / 1000, n = p[i + 2], yr = p[i + 3], f = p[i + 4];
     let col, what, edge = "#fff";
-    if (f === 0) { col = "#9a9a9a"; what = "outside the river/lake domain (not used in the models)"; }
+    let wt = 0.8;
+    if (f === 14) { col = "#ffffff"; edge = UNC_COL; wt = 2; nUnc += n;
+      what = "<b>unconfirmed</b>: eDNA detection only; no other record of the species in this country and no source lists it here." +
+             "<br><span style='color:#666'>Not counted as present or invaded.</span>"; }
+    else if (f === 0) { col = "#9a9a9a"; what = "outside the river/lake domain (not used in the models)"; }
     else if (f === 1) { col = NOSTATUS_COL; what = "in the river/lake domain; native/non-native status not built yet"; inDom += n; }
     else if (f >= 8) { col = STATUS_COL[f - 8]; edge = "#333"; what = "status: " + STATUS[f - 8] +
       "<br><span style='color:#666'>outside the river/lake domain (not used in the models); status of the nearest domain cell in the same river system</span>"; }
     else { col = STATUS_COL[f - 2]; what = "status: " + STATUS[f - 2]; inDom += n; }
     pts.push([y, x]);
-    L.circleMarker([y, x], { radius: n > 9 ? 5.5 : n > 1 ? 4.2 : 3.3, weight: 0.8, color: edge, fillColor: col, fillOpacity: 0.95 })
+    L.circleMarker([y, x], { radius: n > 9 ? 5.5 : n > 1 ? 4.2 : 3.3, weight: wt, color: edge, fillColor: col, fillOpacity: 0.95 })
       .bindPopup(`<i><b>${s.n}</b></i><br>${n} record${n > 1 ? "s" : ""} here` + (yr ? `, latest ${yr}` : "") +
                  `<br>${what}<br><a href="https://www.gbif.org/occurrence/search?taxon_key=${s.k}&geometry=POLYGON((${x-0.01} ${y-0.01},${x+0.01} ${y-0.01},${x+0.01} ${y+0.01},${x-0.01} ${y+0.01},${x-0.01} ${y-0.01}))" target="_blank">GBIF records near here</a>`)
       .addTo(recLayer);
@@ -336,6 +341,7 @@ function showSpecies(name) {
       "<div style='font-size:11px;color:#555;margin-top:2px'>Dark outline: record outside the river/lake domain, coloured by the nearest domain cell in the same river system.</div>"
     : legendRows([[NOSTATUS_COL, "in the river/lake domain"], ["#9a9a9a", "outside the domain (not used in models)"]]) +
       "<div style='font-size:11px;color:#a33;margin-top:2px'><b>Native/non-native status not built yet for this species.</b> The colours say nothing about where it is native.</div>";
+  const uncLeg = nUnc ? `<div class="legend-row"><i style="background:#fff;border:2px solid ${UNC_COL}"></i>unconfirmed: eDNA only, no source lists it in this country (${fmt(nUnc)} record${nUnc > 1 ? "s" : ""})</div>` : "";
   const bc = s.st ? "#777" : NOSTATUS_COL;
   const basinLeg = "<div style='margin-top:6px'><b>Catchments</b></div>" +
     `<div class="legend-row"><i class="sq" style="background:${bc};opacity:0.25"></i>Whole river system with a record</div>` +
@@ -346,7 +352,7 @@ function showSpecies(name) {
     `in ${fmt(s.b.length / 3)} sub-catchments and ${fmt(s.y.length / 3)} river systems; ` +
     `${Math.round(100 * inDom / s.r)}% of records in the river/lake domain` +
     (s.st ? "" : "<br><span style='color:#777'>Native/non-native status per place not built yet for this species.</span>") +
-    "<div style='margin-top:6px'><b>Records</b></div>" + leg + basinLeg + corridorLegend;
+    "<div style='margin-top:6px'><b>Records</b></div>" + leg + uncLeg + basinLeg + corridorLegend;
 }
 
 search.addEventListener("change", () => showSpecies(search.value));

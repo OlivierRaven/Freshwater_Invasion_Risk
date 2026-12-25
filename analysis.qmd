@@ -4500,7 +4500,7 @@ step_fish_status <- quote({
     outlets$main_bas[outlets$x >= v[1] & outlets$x <= v[2] & outlets$y >= v[3] & outlets$y <= v[4]]
   }
 
-  status <- list()
+  status <- list(); listed <- list()
   check <- map_dfr(fish, function(sp) {
     tn <- ted_name$matched_as[ted_name$species_requested == sp]
     t <- ted |> filter(name == tn)
@@ -4562,6 +4562,7 @@ step_fish_status <- quote({
       code[setdiff(near, near_nat)[is.na(rs$main_bas[setdiff(near, near_nat)])]] <- 2L
     }
     status[[sp]] <<- as.raw(code)
+    listed[[sp]] <<- which(t_exo | i_int | m_exo)   # cells where a source lists the species as introduced (6n, eDNA rule)
 
     nn <- rr[code[rr] %in% 4:5]
     backed <- backed_cell(nn)
@@ -4585,6 +4586,7 @@ step_fish_status <- quote({
                            flag_small_native = nonnative_record_cells >= flag_min_cells & nonnative_unbacked >= flag_share)
   saveRDS(list(levels = status_levels, status = status),
           file.path(data_root, "outputs", "domain", "fish_status_cells.rds"))
+  saveRDS(listed, file.path(data_root, "outputs", "domain", "fish_listed_cells.rds"))
   write_csv(check, "data/derived/fish_status_check.csv")
 
   # ---- known cases ----
@@ -4680,7 +4682,8 @@ run_if_needed("fish_status", step_fish_status,
   inputs = c("data/derived/worms_habitat_check.csv", "data/derived/native_range_match.csv",
              "data/derived/iucn_ranges_our_species.csv", "data/derived/sinas_country_status.csv",
              "data/derived/corridor_edges_all.csv", "data/manual/fish_native_corrections.csv"),
-  outputs = c("data/derived/fish_status_check.csv", "data/derived/fish_status_known_cases.csv"),
+  outputs = c("data/derived/fish_status_check.csv", "data/derived/fish_status_known_cases.csv",
+              file.path(data_root, "outputs", "domain", "fish_listed_cells.rds")),
   params = list(ted_snap_share = 0.5, corridor_min_year = 1500,
                 corridor_sources = c("hand-coded", "OSM canal"),
                 flag_min_cells = 20, flag_share = 0.3, near_native_km = 200))
@@ -4783,7 +4786,7 @@ step_plant_status <- quote({
   status_levels <- c("native", "uncertain", "native river system", "non-native, corridor-reachable",
                      "non-native, other", "no information")
 
-  status <- list()
+  status <- list(); listed <- list()
   check <- map_dfr(plants, function(sp) {
     id <- wid$wcvp_id[wid$species_requested == sp]
     d <- wdist |> filter(plant_name_id %in% id)
@@ -4842,6 +4845,7 @@ step_plant_status <- quote({
       code[rs$hybas_id %in% sub_unlisted & code %in% 5:6] <- 2L
     }
     status[[sp]] <<- as.raw(code)
+    listed[[sp]] <<- which(w_int | i_int | m_exo)   # cells where a source lists the species as introduced (6n, eDNA rule)
 
     nn <- rr[code[rr] == 5L]
     backed <- backed_cell(nn)
@@ -4864,6 +4868,7 @@ step_plant_status <- quote({
                            flag_small_native = nonnative_record_cells >= flag_min_cells & nonnative_unbacked >= flag_share)
   saveRDS(list(levels = status_levels, status = status),
           file.path(data_root, "outputs", "domain", "plant_status_cells.rds"))
+  saveRDS(listed, file.path(data_root, "outputs", "domain", "plant_listed_cells.rds"))
   write_csv(check, "data/derived/plant_status_check.csv")
 
   # ---- known cases ----
@@ -4939,7 +4944,8 @@ run_if_needed("plant_status", step_plant_status,
   inputs = c("data/derived/worms_habitat_check.csv", "data/derived/native_range_match.csv",
              "data/derived/iucn_ranges_our_species.csv", "data/derived/sinas_country_status.csv",
              "data/manual/plant_native_corrections.csv"),
-  outputs = c("data/derived/plant_status_check.csv", "data/derived/plant_status_known_cases.csv"),
+  outputs = c("data/derived/plant_status_check.csv", "data/derived/plant_status_known_cases.csv",
+              file.path(data_root, "outputs", "domain", "plant_listed_cells.rds")),
   params = list(flag_min_cells = 20, flag_share = 0.3, near_native_km = 200))
 ```
 
@@ -5083,7 +5089,7 @@ step_invert_iucn_status <- quote({
   occ$row <- match(cellFromXY(template, cbind(occ$decimalLongitude, occ$decimalLatitude)), dom$cell)
   occ <- occ |> filter(!is.na(row)) |> distinct(species_requested, row)
 
-  status <- list()
+  status <- list(); listed <- list()
   check <- map_dfr(inv, function(sp) {
     r <- iucn |> filter(species_requested == sp)
     ic <- r$status[match(rs$hybas_id, r$hybas_id)]
@@ -5148,6 +5154,7 @@ step_invert_iucn_status <- quote({
       code[setdiff(near, near_nat)[is.na(rs$main_bas[setdiff(near, near_nat)])]] <- 2L
     }
     status[[sp]] <<- as.raw(code)
+    listed[[sp]] <<- which(i_int | m_exo)   # cells where a source lists the species as introduced (6n, eDNA rule)
 
     nn <- rr[code[rr] %in% 4:5]
     backed <- backed_cell(nn)
@@ -5171,6 +5178,7 @@ step_invert_iucn_status <- quote({
                            flag_small_native = nonnative_record_cells >= flag_min_cells & nonnative_unbacked >= flag_share)
   saveRDS(list(levels = status_levels, status = status),
           file.path(data_root, "outputs", "domain", "invert_iucn_status_cells.rds"))
+  saveRDS(listed, file.path(data_root, "outputs", "domain", "invert_iucn_listed_cells.rds"))
   write_csv(check, "data/derived/invert_iucn_status_check.csv")
 
   # ---- known cases ----
@@ -5268,7 +5276,8 @@ run_if_needed("invert_iucn_status", step_invert_iucn_status,
   inputs = c("data/derived/iucn_coverage.csv", "data/derived/iucn_ranges_our_species.csv",
              "data/manual/invert_native_regions.csv", "data/manual/invert_iucn_corrections.csv",
              "data/derived/sinas_country_status.csv", "data/derived/corridor_edges_all.csv"),
-  outputs = c("data/derived/invert_iucn_status_check.csv", "data/derived/invert_iucn_status_known_cases.csv"),
+  outputs = c("data/derived/invert_iucn_status_check.csv", "data/derived/invert_iucn_status_known_cases.csv",
+              file.path(data_root, "outputs", "domain", "invert_iucn_listed_cells.rds")),
   params = list(snap_share = 0.5, corridor_min_year = 1500,
                 corridor_sources = c("hand-coded", "OSM canal"),
                 flag_min_cells = 20, flag_share = 0.3, near_native_km = 200))
@@ -5586,6 +5595,155 @@ run_if_needed("pressure_covariates", step_pressure_covariates,
   outputs = file.path(data_root, "outputs", "domain", "domain_pressure.rds"))
 ```
 
+#### Unconfirmed eDNA-only records (2026-12-25)
+
+A single eDNA detection can come from DNA carried in by water, birds, bait, sewage or fish
+markets, or from a mis-assigned sequence. The only New Zealand record of largemouth bass, for
+example, is one 2023 eDNA sample from the Waikato; as far as I know bass is not in New Zealand,
+and no source lists it there. **Rule (user, 2026-12-25):** records of a species in a country are
+**unconfirmed** when
+
+- every GBIF record of the species in that country comes from an eDNA dataset, and
+- no source lists the species there: no native, uncertain or native-river-system cell (status
+  codes 1-3), no cell that a source calls introduced (Tedesco exotic, WCVP or IUCN introduced,
+  a hand correction; saved by the status steps as `*_listed_cells.rds`), and no SInAS alien
+  listing for the country.
+
+Unconfirmed records are left out of the meltdown table (presence, "invaded" counts and
+recording effort) and are shown separately on the species map. Inference rules (e.g. "on a
+continent without native range") do not count as a listing, so they cannot confirm an eDNA-only
+record. The rule does not limit the number of detections: a country with many eDNA detections
+but no other evidence stays unconfirmed; the table reports how many there are.
+
+**eDNA datasets:** every GBIF dataset in GBIF's `eDNA` dataset category, plus datasets found by
+a GBIF dataset search for "eDNA", "environmental DNA" or "metabarcoding" whose title says so.
+The list is cached in `data/derived/edna_datasets.csv` (rerun with `refresh = TRUE` to update).
+Country = GBIF `countryCode`; Natural Earth for the domain cells.
+
+Outputs: `data/derived/edna_species_country.csv` (per species and country: records, eDNA
+records, listed or not, unconfirmed or not) and on the data drive
+`outputs/records_full/unconfirmed_subcatchment.csv` and `unconfirmed_locations.csv`.
+
+```{r}
+#| label: step-edna-unconfirmed
+step_edna_unconfirmed <- quote({
+  suppressPackageStartupMessages({ library(tidyverse); library(terra); library(sf); library(data.table) })
+  # ---- eDNA datasets (GBIF dataset metadata, public API) ----
+  edf <- "data/derived/edna_datasets.csv"
+  if (refresh || !file.exists(edf)) {
+    gbif_ds <- function(par) {
+      out <- list(); off <- 0
+      repeat {
+        r <- httr::GET("https://api.gbif.org/v1/dataset/search", httr::user_agent("research-client"),
+                       query = c(par, list(limit = 1000, offset = off)))
+        httr::stop_for_status(r)
+        j <- jsonlite::fromJSON(httr::content(r, "text", encoding = "UTF-8"), simplifyVector = FALSE)
+        out <- c(out, lapply(j$results, \(x) tibble(datasetKey = x$key, title = x$title %||% "",
+                                                    category = paste(unlist(x$category), collapse = ";"))))
+        off <- off + 1000
+        if (isTRUE(j$endOfRecords) || off >= j$count) break
+      }
+      bind_rows(out)
+    }
+    cat_ds <- gbif_ds(list(category = "eDNA")) |> mutate(found_by = "GBIF category eDNA")
+    q_ds <- map_dfr(c("eDNA", "environmental DNA", "metabarcoding"), \(q) gbif_ds(list(q = q))) |>
+      distinct(datasetKey, .keep_all = TRUE) |>
+      filter(grepl("\\beDNA\\b|environmental DNA|metabarcod", title, ignore.case = TRUE)) |>
+      mutate(found_by = "title")
+    ed <- bind_rows(cat_ds, anti_join(q_ds, cat_ds, by = "datasetKey")) |> mutate(retrieved = as.character(Sys.Date()))
+    write_csv(ed, edf)
+  }
+  ed <- read_csv(edf, show_col_types = FALSE)
+  cat("eDNA datasets known to GBIF:", nrow(ed), "(category", sum(ed$found_by == "GBIF category eDNA"), "| title", sum(ed$found_by == "title"), ")\n")
+
+  # ---- per species and country: records and eDNA records (DuckDB) ----
+  key <- read_csv("data/derived/gbif_full_download.csv", show_col_types = FALSE, col_types = cols(.default = "c"))$key
+  pq <- file.path(data_root, "gbif_full", key[length(key)], "occurrences.parquet")
+  od <- file.path(data_root, "outputs", "records_full")
+  tmp <- tempfile(); dir.create(tmp)
+  sp <- bind_rows(read_csv("data/derived/bulk_353_species_target_list.csv", show_col_types = FALSE),
+                  read_csv("data/derived/invert_ext_species_target_list.csv", show_col_types = FALSE)) |>
+    distinct(species_requested, .keep_all = TRUE) |> dplyr::select(usageKey, species = species_requested)
+  write_csv(sp, file.path(tmp, "sp.csv")); write_csv(dplyr::select(ed, datasetKey), file.path(tmp, "ed.csv"))
+  duck <- function(sql) { f <- file.path(tmp, "q.sql"); writeLines(c("SET memory_limit = '3GB';", sql), f)
+                          stopifnot(system2("duckdb", c("-no-agent", "-bail", "-f", f)) == 0) }
+  duck(c(sprintf("CREATE TABLE r AS SELECT s.species, coalesce(o.countryCode, '') AS cc, o.datasetKey,
+            TRY_CAST(o.year AS INTEGER) AS yr, o.basisOfRecord = 'MACHINE_OBSERVATION' AS mach,
+            CAST(round(CAST(o.decimalLongitude AS DOUBLE) * 1000) AS INTEGER) AS x,
+            CAST(round(CAST(o.decimalLatitude AS DOUBLE) * 1000) AS INTEGER) AS y,
+            o.datasetKey IN (SELECT datasetKey FROM read_csv('%1$s/ed.csv')) AS edna
+          FROM read_parquet('%2$s') o JOIN read_csv('%1$s/sp.csv') s ON CAST(o.speciesKey AS BIGINT) = s.usageKey
+          WHERE TRY_CAST(o.decimalLatitude AS DOUBLE) IS NOT NULL AND TRY_CAST(o.decimalLongitude AS DOUBLE) IS NOT NULL
+            AND coalesce(TRY_CAST(o.coordinateUncertaintyInMeters AS DOUBLE), 0) <= %3$s;", tmp, pq, max_uncertainty_m),
+         sprintf("COPY (SELECT species, cc, count(*) AS n, count(*) FILTER (WHERE edna) AS n_edna,
+            count(DISTINCT datasetKey) FILTER (WHERE edna) AS n_edna_datasets,
+            min(yr) FILTER (WHERE edna) AS edna_first_year, max(yr) FILTER (WHERE edna) AS edna_last_year
+          FROM r GROUP BY ALL) TO '%s/sc.csv' (HEADER);", tmp),
+         sprintf("COPY (SELECT * FROM r WHERE edna) TO '%s/edna_records.csv' (HEADER);", tmp)))
+  sc <- fread(file.path(tmp, "sc.csv"), na.strings = "")
+  sc[is.na(cc), cc := ""]
+
+  # ---- countries where a source lists each species ----
+  dd <- file.path(data_root, "outputs", "domain")
+  dom <- readRDS(file.path(dd, "domain_predictors.rds"))
+  template <- rast(file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif"))[[1]]
+  ne <- st_read(file.path(data_root, "native_ranges", "naturalearth", "ne_10m_admin_0_countries.shp"), quiet = TRUE) |>
+    transmute(iso2 = ISO_A2_EH, iso3 = ISO_A3_EH) |> filter(iso2 != "-99")
+  ne$cid <- seq_len(nrow(ne))
+  cty <- ne$iso2[values(rasterize(vect(ne), template, field = "cid"), mat = FALSE)[dom$cell]]
+  st <- list(); li <- list()
+  for (f in c("invert", "fish", "plant", "invert_iucn")) st <- c(st, readRDS(file.path(dd, paste0(f, "_status_cells.rds")))$status)
+  for (f in c("fish", "plant", "invert_iucn")) li <- c(li, readRDS(file.path(dd, paste0(f, "_listed_cells.rds"))))
+  sinas <- read_csv("data/derived/sinas_country_status.csv", show_col_types = FALSE) |> filter(status == "introduced") |>
+    mutate(iso2 = ne$iso2[match(iso3, ne$iso3)])
+  listed <- imap_dfr(st, function(code, s) {
+    cells <- union(which(as.integer(code) %in% 1:3), li[[s]] %||% integer(0))
+    tibble(species = s, cc = union(na.omit(unique(cty[cells])), na.omit(sinas$iso2[sinas$species_requested == s])))
+  }) |> mutate(listed = TRUE)
+  sc <- as.data.table(left_join(sc, listed, by = c("species", "cc")))
+  sc[is.na(listed), listed := FALSE]
+  sc <- sc[species %in% names(st)]
+  sc[, unconfirmed := n_edna == n & n > 0 & !listed & cc != ""]
+  fwrite(sc[order(species, cc)], "data/derived/edna_species_country.csv")
+
+  # ---- unconfirmed records per location and sub-catchment ----
+  er <- fread(file.path(tmp, "edna_records.csv"), na.strings = "")
+  er[is.na(cc), cc := ""]
+  uc <- er[sc[unconfirmed == TRUE, .(species, cc)], on = .(species, cc), nomatch = 0]
+  fwrite(uc[, .(species, x, y)], file.path(tmp, "uc_xy.csv"))
+  duck(sprintf("COPY (SELECT DISTINCT u.species, u.x, u.y, l.h FROM read_csv('%s/uc_xy.csv') u
+                LEFT JOIN read_parquet('%s') l USING (species, x, y)) TO '%s/uc_h.csv' (HEADER);",
+               tmp, file.path(od, "species_locations.parquet"), tmp))
+  uh <- fread(file.path(tmp, "uc_h.csv"), colClasses = list(character = "h"), na.strings = "")
+  uc <- merge(uc, uh, by = c("species", "x", "y"), all.x = TRUE)
+  loc <- uc[, .(n = .N, first_year = suppressWarnings(min(yr, na.rm = TRUE)), last_year = suppressWarnings(max(yr, na.rm = TRUE)),
+                cc = cc[1], h = h[1]), by = .(species, x, y)]
+  fwrite(loc, file.path(od, "unconfirmed_locations.csv"))
+  sub <- uc[!is.na(h), .(n_unc = .N, n_unc_pre = sum(yr < record_cutoff, na.rm = TRUE),
+                         n_unc_post = sum(yr >= record_cutoff, na.rm = TRUE), n_unc_noyear = sum(is.na(yr)),
+                         n_unc_pre_obs = sum(yr < record_cutoff & !mach, na.rm = TRUE),
+                         n_unc_post_obs = sum(yr >= record_cutoff & !mach, na.rm = TRUE)), by = .(species, h)]
+  fwrite(sub, file.path(od, "unconfirmed_subcatchment.csv"))
+  unlink(tmp, recursive = TRUE)
+
+  u <- sc[unconfirmed == TRUE]
+  cat("eDNA records of the study species:", sum(sc$n_edna), "in", sum(sc$n_edna > 0), "species x country pairs |",
+      "eDNA-only and not listed (unconfirmed):", nrow(u), "pairs,", sum(u$n), "records,", uniqueN(u$species), "species,",
+      nrow(sub), "species x sub-catchments\n")
+  cat("Unconfirmed pairs by number of detections:\n"); print(table(cut(u$n, c(0, 1, 2, 5, 20, Inf))))
+  print(u[order(-n)][1:min(.N, 25), .(species, cc, n, n_edna_datasets, edna_first_year, edna_last_year)])
+})
+run_if_needed("edna_unconfirmed", step_edna_unconfirmed,
+  params = list(record_cutoff = 2015L, max_uncertainty_m = 10000, refresh = FALSE),
+  inputs = c("data/derived/gbif_full_download.csv", "data/derived/sinas_country_status.csv",
+             file.path(data_root, "outputs", "records_full", "species_locations.parquet"),
+             file.path(data_root, "outputs", "domain", c("fish_status_cells.rds", "plant_status_cells.rds",
+               "invert_status_cells.rds", "invert_iucn_status_cells.rds", "fish_listed_cells.rds",
+               "plant_listed_cells.rds", "invert_iucn_listed_cells.rds"))),
+  outputs = c("data/derived/edna_datasets.csv", "data/derived/edna_species_country.csv",
+              file.path(data_root, "outputs", "records_full", c("unconfirmed_subcatchment.csv", "unconfirmed_locations.csv"))))
+```
+
 #### Species × sub-catchment table for the meltdown tests (2026-12-23)
 
 The unit is the HydroBASINS level-8 sub-catchment: the unit of the records (3e) and of the IUCN
@@ -5663,6 +5821,17 @@ step_meltdown_data <- quote({
     "COPY (SELECT species, CAST(h AS VARCHAR) AS h, n, n_pre, n_post, n_pre_obs, n_post_obs FROM read_parquet('%s')) TO '%s' (HEADER);",
     rf, tmpc)))) == 0)
   rec <- fread(tmpc, colClasses = list(character = c("species", "h")))
+  # unconfirmed eDNA-only records are removed (presence and effort)
+  unc <- fread(file.path(data_root, "outputs", "records_full", "unconfirmed_subcatchment.csv"),
+               colClasses = list(character = c("species", "h")))
+  rec <- merge(rec, unc, by = c("species", "h"), all.x = TRUE)
+  for (v in grep("^n_unc", names(rec), value = TRUE)) set(rec, which(is.na(rec[[v]])), v, 0L)
+  rec[, `:=`(n = n - n_unc, n_pre = n_pre - n_unc_pre, n_post = n_post - n_unc_post,
+             n_pre_obs = n_pre_obs - n_unc_pre_obs, n_post_obs = n_post_obs - n_unc_post_obs)]
+  cat("Unconfirmed eDNA records removed:", sum(rec$n_unc), "| species x sub-catchments left with no record:",
+      sum(rec$n == 0), "\n")
+  stopifnot(all(rec$n >= 0), all(rec$n_pre >= 0), all(rec$n_post >= 0))
+  rec <- rec[n > 0, .(species, h, n, n_pre, n_post, n_pre_obs, n_post_obs)]
   rec[, hid := match(h, hinfo$h)]
   rec <- rec[!is.na(hid) & species %in% sp_tab$species]
   rec[, group := sp_tab$group[match(species, sp_tab$species)]]
@@ -5744,6 +5913,8 @@ step_meltdown_data <- quote({
   md <- rbindlist(out, use.names = TRUE)
   md <- cbind(md, hinfo[md$hid, .(h, m, n_cells, hfp2014, port, sysport)])
   saveRDS(md, file.path(data_root, "outputs", "meltdown", "meltdown_rows.rds"))
+  # confirmed records per species and sub-catchment, with the status there (for the pair test)
+  saveRDS(rec[, .(species, hid, n_pre, n_post, status)], file.path(data_root, "outputs", "meltdown", "records_confirmed.rds"))
   write_csv(sp_tab, "data/derived/meltdown_species_origin.csv")
 
   summ <- md[, .(rows = .N, rec_any = sum(rec_any), rec_pre = sum(rec_pre), new_post = sum(!rec_pre & rec_post),
@@ -5758,10 +5929,11 @@ dir.create(file.path(data_root, "outputs", "meltdown"), showWarnings = FALSE)
 run_if_needed("meltdown_data", step_meltdown_data,
   params = list(record_cutoff = 2015L, corridor_sources = c("hand-coded", "OSM canal")),
   inputs = c("data/derived/worms_habitat_check.csv", "data/derived/sdm_v2_thresholds.csv", "data/derived/corridor_edges_all.csv",
-             file.path(data_root, "outputs", "records_full", "species_subcatchment.parquet"),
+             file.path(data_root, "outputs", "records_full", c("species_subcatchment.parquet", "unconfirmed_subcatchment.csv")),
              file.path(data_root, "outputs", "domain", c("domain_pressure.rds", "fish_status_cells.rds", "plant_status_cells.rds",
                                                           "invert_status_cells.rds", "invert_iucn_status_cells.rds"))),
-  outputs = c(file.path(data_root, "outputs", "meltdown", "meltdown_rows.rds"), "data/derived/meltdown_species_origin.csv",
+  outputs = c(file.path(data_root, "outputs", "meltdown", c("meltdown_rows.rds", "records_confirmed.rds")),
+              "data/derived/meltdown_species_origin.csv",
               "data/derived/meltdown_rows_summary.csv"))
 ```
 
@@ -5886,6 +6058,190 @@ run_if_needed("meltdown_temporal", step_meltdown_temporal,
   params = list(record_cutoff = 2015L, exclude_species = "Cyprinus rubrofuscus"),
   inputs = file.path(data_root, "outputs", "meltdown", "meltdown_rows.rds"),
   outputs = "data/derived/meltdown_temporal_results.csv")
+```
+
+#### Meltdown test, part 3: documented facilitation pairs against matched placebos (2026-12-25)
+
+Parts 1-2 cannot separate facilitation from "attractive or well-recorded places gain every
+species": native species already recorded predict new arrivals about as well as non-native
+ones (model C). A general place effect cannot, however, make one *specific* species a better
+predictor of a partner's arrival than other species that are just as widespread. So:
+
+- **Pairs** (`data/manual/facilitation_pairs.csv`, one source per row): a helper and a
+  beneficiary whose facilitation is documented (habitat, food, clearer water, host, selective
+  grazing). Most involve the zebra mussel (Ricciardi 2001 via Gallardo & Aldridge 2015; Kobak
+  et al.; Gergs & Rothhaupt; Crane et al.; Ward & Ricciardi 2007 for gammarids in general);
+  others are prey for Ponto-Caspian gobies, *Pomacea* → *Myriophyllum aquaticum* and Prussian
+  carp → *Sinanodonta*. `evidence` = `named` (the species pair is studied) or `group` (the
+  beneficiary belongs to a group with a documented effect).
+- **Rows**: the temporal-test rows of each beneficiary (eligible sub-catchments without a record
+  before 2015). `x` = one or more of its documented helpers recorded in the sub-catchment before
+  2015 (any status: facilitation does not depend on the helper's status). Controls as in
+  part 2, plus the numbers of other non-native and native study species recorded there before
+  2015 (the helper subtracted), so `x` measures the helper beyond "one more species".
+- **Pooled model**: logistic with a fixed effect per beneficiary, clustered by river system;
+  coefficient β of `x`.
+- **Placebo helpers**: for each documented helper, the candidates are other study species (not
+  the beneficiary, not one of its documented helpers) whose pre-2015 records cover a similar
+  share of the beneficiary's rows (within a factor `match_factor`; at least `min_candidates`
+  nearest). Each permutation replaces every documented helper by a random candidate and
+  refits. **p** = share of the `n_perm` placebo β at or above the real β.
+- **Variants**: all pairs; `named` pairs only; placebos also matched on the helper's origin
+  (same-origin species share pathways, e.g. Ponto-Caspian species through the same canals,
+  so this holds co-transport fixed); **placebo beneficiaries** (the real helpers, but each
+  beneficiary replaced by a species with a similar number of new arrivals that is not documented
+  as facilitated by them: if a helper only marks places that gain every species, such as big
+  navigable waters, it predicts these as well); and the **reverse** direction (beneficiary as
+  "helper" of its helper). Facilitation by habitat or food is one-way; co-arrival along a shared
+  route is symmetric.
+
+```{r}
+#| label: step-meltdown-pairs
+step_meltdown_pairs <- quote({
+  suppressPackageStartupMessages({ library(tidyverse); library(data.table); library(fixest) })
+  md <- readRDS(file.path(data_root, "outputs", "meltdown", "meltdown_rows.rds"))
+  rec <- readRDS(file.path(data_root, "outputs", "meltdown", "records_confirmed.rds"))
+  origin <- read_csv("data/derived/meltdown_species_origin.csv", show_col_types = FALSE)
+  pairs <- read_csv("data/manual/facilitation_pairs.csv", show_col_types = FALSE)
+  miss <- setdiff(c(pairs$helper, pairs$beneficiary), origin$species)
+  if (length(miss)) stop("Not in the species set: ", paste(miss, collapse = ", "))
+
+  d <- md[!rec_pre & !species %in% exclude_species & !is.na(dist_pre_km)]
+  d[, `:=`(y = as.integer(rec_post), l_eff_pre = log1p(eff_pre), l_eff_post = log1p(eff_post), l_dist = log1p(dist_pre_km),
+           l_port = log1p(port), l_sys = log1p(sysport), hfp = fifelse(is.na(hfp2014), 0, hfp2014))]
+  H <- max(c(md$hid, rec$hid))
+  pre <- rec[n_pre > 0]
+  pre_nn <- split(pre[status %in% 4:5, hid], pre[status %in% 4:5, species])
+  pre_nat <- split(pre[status == 1L, hid], pre[status == 1L, species])
+  pre_any <- split(pre$hid, pre$species)
+  ind <- function(h) { v <- logical(H); v[h] <- TRUE; v }
+  sp_pre <- names(pre_any)
+  ctrl <- "maxp + suit_share + l_eff_pre + l_eff_post + hfp + l_port + l_sys + l_dist + same_sys_pre + corr_pre + l_onn + l_onat"
+
+  # rows of one beneficiary with a given set of helpers
+  rows_for <- function(b, helpers) {
+    db <- d[species == b]
+    if (!nrow(db) || !sum(db$y)) return(NULL)
+    x <- logical(nrow(db)); s_nn <- integer(nrow(db)); s_nat <- integer(nrow(db))
+    for (a in helpers) {
+      x <- x | ind(pre_any[[a]])[db$hid]
+      s_nn <- s_nn + ind(pre_nn[[a]])[db$hid]; s_nat <- s_nat + ind(pre_nat[[a]])[db$hid]
+    }
+    db[, `:=`(x = x, l_onn = log1p(pmax(prior_nn - s_nn, 0)), l_onat = log1p(pmax(prior_nat - s_nat, 0)))]
+    db
+  }
+  fit_beta <- function(dat) {
+    m <- tryCatch(feglm(as.formula(paste("y ~ x +", ctrl, "| species")), data = dat, family = binomial(),
+                        cluster = ~m, notes = FALSE, warn = FALSE), error = function(e) NULL)
+    if (is.null(m) || !"xTRUE" %in% names(coef(m))) return(c(beta = NA, se = NA))
+    c(beta = coef(m)[["xTRUE"]], se = se(m)[["xTRUE"]])
+  }
+  # placebo candidates for helper a of beneficiary b
+  cands <- function(a, b, helpers_b, same_origin) {
+    db_h <- d[species == b, hid]
+    share <- function(s) mean(ind(pre_any[[s]])[db_h])
+    pool <- setdiff(sp_pre, c(b, helpers_b))
+    if (same_origin) pool <- intersect(pool, origin$species[origin$origin %in% origin$origin[origin$species == a]])
+    sh <- vapply(pool, share, numeric(1)); sa <- share(a)
+    if (sa == 0) return(character(0))
+    sh <- sh[sh > 0]
+    lr <- abs(log(sh / sa))
+    keep <- names(lr)[lr <= log(match_factor)]
+    if (length(keep) < min_candidates) keep <- names(sort(lr))[seq_len(min(min_candidates, length(lr)))]
+    keep
+  }
+
+  run_variant <- function(pr, label, same_origin = FALSE) {
+    ben <- split(pr$helper, pr$beneficiary)
+    real <- rbindlist(imap(ben, \(h, b) rows_for(b, h)), use.names = TRUE)
+    if (!nrow(real)) return(NULL)
+    ben <- ben[names(ben) %in% unique(real$species)]
+    obs <- fit_beta(real)
+    cand <- imap(ben, \(h, b) map(set_names(h), \(a) cands(a, b, h, same_origin)))
+    set.seed(perm_seed)
+    perm <- map_dbl(seq_len(n_perm), function(r) {
+      dat <- rbindlist(imap(cand, \(cl, b) {
+        hs <- unique(vapply(cl, \(cc) if (length(cc)) sample(cc, 1) else NA_character_, character(1)))
+        hs <- hs[!is.na(hs)]
+        if (!length(hs)) NULL else rows_for(b, hs)
+      }), use.names = TRUE)
+      fit_beta(dat)[["beta"]]
+    })
+    # per beneficiary (description only)
+    per_b <- imap_dfr(ben, function(h, b) {
+      db <- real[species == b]
+      m <- tryCatch(feglm(as.formula(paste("y ~ x +", ctrl)), data = db, family = binomial(), cluster = ~m,
+                          notes = FALSE, warn = FALSE), error = function(e) NULL)
+      ok <- !is.null(m) && "xTRUE" %in% names(coef(m))
+      tibble(variant = label, beneficiary = b, helpers = paste(h, collapse = "; "), rows = nrow(db), events = sum(db$y),
+             share_helper = mean(db$x), events_with_helper = sum(db$y & db$x),
+             rate_with = mean(db$y[db$x]), rate_without = mean(db$y[!db$x]),
+             beta = if (ok) coef(m)[["xTRUE"]] else NA_real_, se = if (ok) se(m)[["xTRUE"]] else NA_real_,
+             n_candidates = paste(lengths(cand[[b]]), collapse = "; "))
+    })
+    list(summary = tibble(variant = label, beneficiaries = length(ben), pairs = nrow(pr), rows = nrow(real),
+                          events = sum(real$y), share_helper = mean(real$x), beta = obs[["beta"]], se = obs[["se"]],
+                          odds_ratio = exp(obs[["beta"]]), placebo_mean = mean(perm, na.rm = TRUE),
+                          placebo_sd = sd(perm, na.rm = TRUE), placebo_q95 = quantile(perm, 0.95, na.rm = TRUE),
+                          p_perm = (1 + sum(perm >= obs[["beta"]], na.rm = TRUE)) / (1 + sum(!is.na(perm))),
+                          n_perm_ok = sum(!is.na(perm))),
+         per_b = per_b, perm = tibble(variant = label, beta = perm))
+  }
+
+  # placebo beneficiaries: keep the real helpers, replace each beneficiary by a species with a similar number
+  # of new arrivals that is not documented as facilitated by any of these helpers. If the helper only marks
+  # places that gain every species (big navigable waters), it predicts these as well as its real partners
+  run_placebo_beneficiaries <- function(pr, label) {
+    ben <- split(pr$helper, pr$beneficiary)
+    real <- rbindlist(imap(ben, \(h, b) rows_for(b, h)), use.names = TRUE)
+    ben <- ben[names(ben) %in% unique(real$species)]
+    obs <- fit_beta(real)
+    ev <- d[, .(ev = sum(y)), by = species][ev > 0]
+    cand <- imap(ben, function(h, b) {
+      pool <- ev[!species %in% c(b, h, pairs$beneficiary[pairs$helper %in% h])]
+      lr <- abs(log(pool$ev / ev$ev[ev$species == b]))
+      keep <- pool$species[lr <= log(match_factor)]
+      if (length(keep) < min_candidates) keep <- pool$species[order(lr)][seq_len(min(min_candidates, nrow(pool)))]
+      keep
+    })
+    set.seed(perm_seed)
+    perm <- map_dbl(seq_len(n_perm), function(r) {
+      bs <- vapply(cand, \(cc) sample(cc, 1), character(1))
+      dat <- rbindlist(map2(unname(bs), unname(ben), \(b2, h) rows_for(b2, h)), use.names = TRUE)
+      dat <- unique(dat, by = c("species", "hid"))   # the same placebo can be drawn for two beneficiaries
+      fit_beta(dat)[["beta"]]
+    })
+    list(summary = tibble(variant = label, beneficiaries = length(ben), pairs = nrow(pr), rows = nrow(real),
+                          events = sum(real$y), share_helper = mean(real$x), beta = obs[["beta"]], se = obs[["se"]],
+                          odds_ratio = exp(obs[["beta"]]), placebo_mean = mean(perm, na.rm = TRUE),
+                          placebo_sd = sd(perm, na.rm = TRUE), placebo_q95 = quantile(perm, 0.95, na.rm = TRUE),
+                          p_perm = (1 + sum(perm >= obs[["beta"]], na.rm = TRUE)) / (1 + sum(!is.na(perm))),
+                          n_perm_ok = sum(!is.na(perm))),
+         per_b = NULL, perm = tibble(variant = label, beta = perm))
+  }
+
+  # (a first run used transmute(helper = beneficiary, beneficiary = helper), which reuses the new helper column)
+  rev_pairs <- tibble(helper = pairs$beneficiary, beneficiary = pairs$helper, evidence = pairs$evidence)
+  res <- list(run_variant(pairs, "all pairs"),
+              run_variant(filter(pairs, evidence == "named"), "named pairs only"),
+              run_variant(pairs, "all pairs, placebo of same origin", same_origin = TRUE),
+              run_placebo_beneficiaries(pairs, "all pairs, placebo beneficiaries"),
+              run_variant(rev_pairs, "reverse direction"))
+  res <- compact(res)
+  summ <- map_dfr(res, "summary"); per_b <- map_dfr(res, "per_b")
+  write_csv(summ |> mutate(across(where(is.double), ~ signif(.x, 4))), "data/derived/meltdown_pairs_results.csv")
+  write_csv(per_b |> mutate(across(where(is.double), ~ signif(.x, 4))), "data/derived/meltdown_pairs_by_beneficiary.csv")
+  write_csv(map_dfr(res, "perm") |> mutate(beta = signif(beta, 4)), "data/derived/meltdown_pairs_placebo_betas.csv")
+  print(summ, width = Inf)
+  print(per_b |> filter(variant == "all pairs") |> dplyr::select(beneficiary, rows, events, share_helper, events_with_helper,
+        rate_with, rate_without, beta, se), n = Inf, width = Inf)
+})
+run_if_needed("meltdown_pairs", step_meltdown_pairs,
+  params = list(exclude_species = "Cyprinus rubrofuscus", match_factor = 2, min_candidates = 10L, n_perm = 199L, perm_seed = 11L),
+  inputs = c("data/manual/facilitation_pairs.csv", "data/derived/meltdown_species_origin.csv",
+             file.path(data_root, "outputs", "meltdown", c("meltdown_rows.rds", "records_confirmed.rds"))),
+  outputs = c("data/derived/meltdown_pairs_results.csv", "data/derived/meltdown_pairs_by_beneficiary.csv",
+              "data/derived/meltdown_pairs_placebo_betas.csv"))
 ```
 
 ### 6d. Null-model test
@@ -6565,6 +6921,17 @@ step_species_map <- quote({
     summarise(n = n(), yr = suppressWarnings(max(year, na.rm = TRUE)), key = max(key), .groups = "drop") |>
     mutate(yr = as.integer(replace(yr, !is.finite(yr), 0)), flag = if_else(key >= 100L, key - 100L, key)) |>
     dplyr::select(-key)
+  # flag 14: unconfirmed eDNA-only records (6m): eDNA is the only evidence in the country and no source
+  # lists the species there. They are taken from the full GBIF download, so some are not in the capped pull
+  unc <- read_csv(file.path(data_root, "outputs", "records_full", "unconfirmed_locations.csv"), show_col_types = FALSE,
+                  col_types = cols(species = "c", x = "i", y = "i", n = "i", first_year = "i", last_year = "i", .default = "c")) |>
+    filter(species %in% sp$species_requested)
+  hit <- paste(loc$species_requested, loc$x, loc$y) %in% paste(unc$species, unc$x, unc$y)
+  loc$flag[hit] <- 14L
+  extra <- unc |> filter(!paste(species, x, y) %in% paste(loc$species_requested, loc$x, loc$y)) |>
+    transmute(species_requested = species, x, y, n, yr = coalesce(last_year, 0L), flag = 14L)
+  loc <- bind_rows(loc, extra) |> arrange(species_requested)
+  cat("Unconfirmed eDNA-only locations:", nrow(unc), "(", sum(hit), "in the capped pull,", nrow(extra), "added )\n")
   species <- sp |> arrange(species_requested) |>
     left_join(occ |> count(species_requested, name = "r"), by = "species_requested") |>
     mutate(st = species_requested %in% names(st$status))
@@ -6618,7 +6985,7 @@ step_species_map <- quote({
     distinct() |> count(m, name = "k")
   # per species: [sub-catchment index, colour code, records, ...]; code 0 = group colour, 1-5 = status category
   lp <- loc |> inner_join(lb, by = c("x", "y")) |>
-    mutate(code = case_when(flag %in% 2:7 ~ flag - 1L, flag >= 8 ~ flag - 7L, TRUE ~ 0L))
+    mutate(code = case_when(flag == 14L ~ 0L, flag %in% 2:7 ~ flag - 1L, flag >= 8 ~ flag - 7L, TRUE ~ 0L))
   agg <- function(key, ids) lp |> mutate(i = match(.data[[key]], ids) - 1L) |>
     group_by(species_requested, i) |>
     summarise(c = { k <- code[code > 0]; if (length(k)) as.integer(names(which.max(table(k)))) else 0L },
@@ -6690,6 +7057,7 @@ run_if_needed("species_map", step_species_map,
              file.path(data_root, "outputs", "domain", "invert_status_cells.rds"),
              "data/derived/fish_status_check.csv", "data/derived/plant_status_check.csv",
              "data/derived/invert_iucn_status_check.csv",
+             file.path(data_root, "outputs", "records_full", "unconfirmed_locations.csv"),
              file.path(data_root, "outputs", "interactive_geom",
                        c("loc_basins.csv", "subcatchments.fgb", "river_systems.fgb", "canal_lines.fgb"))),
   outputs = "outputs/interactive/species_map.html",
