@@ -7509,7 +7509,11 @@ step_species_map <- quote({
                   "Canals: OpenStreetMap contributors (ODbL) via Overture Maps. Water transfers: hand-coded, with a source each (data/manual/corridors.csv). ",
                   "Dams: Global Dam Watch v1.0 (Lehner et al. 2024). Catchments: HydroBASINS level 8 (Lehner &amp; Grill 2013). ",
                   "Status: Tedesco et al. 2017 + IUCN (fish, Section 6i), WCVP (plants, Section 6j), literature-coded regions (invertebrates, Section 6h), IUCN (invertebrates, Section 6k). ",
-                  "Water transfers: drawn as curved intake-to-delivery links."))
+                  "Water transfers: drawn as curved intake-to-delivery links. ",
+                  "Sources of status: Tedesco et al. 2017, Sci Data 4:170141; WCVP, Royal Botanic Gardens, Kew (release 2026-06); ",
+                  "IUCN 2026, The IUCN Red List of Threatened Species, https://www.iucnredlist.org, spatial data downloaded on 21 December 2026. ",
+                  "The status labels are our own derived product; no IUCN range data are shown or can be downloaded here; not for commercial use. ",
+                  "Work in progress: preliminary, unpublished results that may change."))
   js <- paste0("const DATA = ", jsonlite::toJSON(data, auto_unbox = TRUE, digits = NA, null = "null"), ";")
   html <- readLines("templates/species_map.html", warn = FALSE)
   html[html == "/*DATA*/"] <- js

@@ -46,14 +46,19 @@ computation is in [`analysis.qmd`](analysis.qmd).
 
 ## Interactive species map
 
+**Open the map: <https://olivierraven.github.io/Freshwater_Invasion_Risk/>**
+(work in progress; preliminary, unpublished results that may change).
+
 `outputs/interactive/species_map.html` shows every species' records with their
 status, the sub-catchments and river systems they fall in, canals, water transfers
 and dams. Search by name, or open a species directly with `#Genus species`.
 
-The page is not stored in this repository. It is generated, and with its
-per-species data files (`species_map_data/`) it is too large for normal version
-control. Step `species_map` in `analysis.qmd` rebuilds it. The page needs an
-internet connection for the map tiles.
+The page is not stored on `main`. It is generated, and with its per-species
+data files (`species_map_data/`, about 130 MB) it is too large for normal
+version control. Step `species_map` in `analysis.qmd` rebuilds it. The online
+copy lives on the `gh-pages` branch, a single commit that is replaced on each
+update, so its size never piles up in the history. The page needs an internet
+connection for the map tiles.
 
 ## Reproducing this project
 
