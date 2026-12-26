@@ -6958,17 +6958,22 @@ step_validation_v4 <- quote({
   write_csv(vs, "data/derived/validation_v4_species.csv")
   m_ <- \(v) median(v, na.rm = TRUE)
   summ <- vs |> filter(new >= min_new) |> group_by(group = "all") |> bind_rows(vs |> filter(new >= min_new) |> group_by(group)) |>
-    summarise(species = n(), new = sum(new), auc_v4 = m_(auc_v4), auc_v4_seen = m_(auc_v4_seen), auc_v2 = m_(auc_v2),
-              auc_dist = m_(auc_dist), auc_null_cv = m_(auc_null_cv), auc_full_cv = m_(auc_full_cv),
-              gain_cv = m_(auc_full_cv - auc_null_cv), gain_better = sum(auc_full_cv > auc_null_cv, na.rm = TRUE),
+    # Per-species comparisons first: summarise() replaces a column by its median, and later lines would read the median.
+    summarise(gain_cv = m_(auc_full_cv - auc_null_cv), gain_n = sum(!is.na(auc_full_cv - auc_null_cv)),
+              gain_better = mean(auc_full_cv > auc_null_cv, na.rm = TRUE),
               gain_p = tryCatch(wilcox.test(auc_full_cv, auc_null_cv, paired = TRUE)$p.value, error = \(e) NA_real_),
+              v4_vs_dist = m_(auc_v4 - auc_dist),
+              species = n(), new = sum(new), auc_v4 = m_(auc_v4), auc_v4_seen = m_(auc_v4_seen), auc_v2 = m_(auc_v2),
+              auc_dist = m_(auc_dist), auc_null_cv = m_(auc_null_cv), auc_full_cv = m_(auc_full_cv),
               primed_share_v4 = m_(primed_share_v4), sens_v4 = m_(sens_v4), lift_v4 = m_(lift_v4), not_yet_v4 = m_(not_yet_v4),
               primed_share_v2 = m_(primed_share_v2), sens_v2 = m_(sens_v2), lift_v2 = m_(lift_v2), .groups = "drop")
-  pooled <- vs |> summarise(species = n(), rows = sum(rows), new = sum(new),
-                            primed_share_v4 = sum(primed_share_v4 * rows) / sum(rows),
-                            sens_v4 = sum(sens_v4 * new, na.rm = TRUE) / sum(new),
+  # Shares first, for the same reason (rows and new are replaced by their sums).
+  pooled <- vs |> summarise(primed_share_v4 = sum(primed_share_v4 * rows) / sum(rows),
+                            sens_v4 = sum(sens_v4 * new, na.rm = TRUE) / sum(new[!is.na(sens_v4)]),
                             primed_share_v2 = sum(primed_share_v2 * rows) / sum(rows),
-                            sens_v2 = sum(sens_v2 * new, na.rm = TRUE) / sum(new))
+                            sens_v2 = sum(sens_v2 * new, na.rm = TRUE) / sum(new[!is.na(sens_v2)]),
+                            species = n(), rows = sum(rows), new = sum(new)) |>
+    mutate(lift_v4 = sens_v4 / primed_share_v4, lift_v2 = sens_v2 / primed_share_v2)
   write_csv(summ, "data/derived/validation_v4_summary.csv"); write_csv(pooled, "data/derived/validation_v4_pooled.csv")
 
   # per sub-catchment: species primed in 2015 against new non-native arrivals from 2015 on

@@ -1384,6 +1384,31 @@ occurrence count comfortably above the marginal-species threshold.
     - Per sub-catchment: species primed in 2015 against new non-native arrivals (Spearman; quasi-Poisson with effort and pressure, offset = eligible species).
     - Species with fewer than 10 new arrivals are left out of the medians.
   - **v4 batch speed:** the first species (*Abramis brama*, 7,802 presence cells) took 8.1 min, against a v2 median of 2.2 min, so the full run will take more than a day.
+  - **v4 batch finished 18:17 on 2026-12-26: 404 of 409 species fitted.**
+    - The 5 failures are the ones predicted at the start: fewer than 20 pre-2015 presence cells in the domain (*Procambarus virginalis*, *Theodoxus major*, *Borysthenia naticina*, *Potamon ibericum*, *Sinanodonta lauta*). The driver tried each twice; their 10 "failed" rows stay in `sdm_v4_results.csv`. They are left out of the validation.
+    - Median 2.6 min per species. Presence cells median 1,647 (21-33,493). Max-TSS on the averaged map: median 0.81 (0.62-0.99). Share of the domain suitable: median 5.3% (0.3-21%).
+    - **The Mac slept overnight** from 00:11 to 09:09 on 2026-12-26 (power log: "Clamshell Sleep, Using Batt"). With the lid closed on battery, `caffeinate` cannot stop sleep. The run paused, and only moved during brief maintenance wake-ups, so *Nymphaea odorata* (43 min) and *Nymphoides indica* (188 min) show inflated times. Their results are not affected. For long runs: keep it on power with the lid open, or `sudo pmset -a disablesleep 1` (the user runs this; switch back with `0`).
+  - **Retrospective validation result, 2026-12-26** (`analysis.qmd` 7c, step `validation_v4`, 8.3 min; `data/derived/validation_v4_{species,summary,pooled,subcatchment,subcatchment_bins}.csv`).
+    - **Design:** 403 species (v4 fits; *C. rubrofuscus* excluded). Rows: species × non-native sub-catchments (status 4-5) without a confirmed pre-2015 record, 47.8M rows. Outcome: a confirmed record from 2015 on, 38,402 new arrivals. Medians below are over the 216 species with ≥10 arrivals.
+    - **The pre-2015 predictions came true where species spread:**
+      - Pooled: the primed zones (suitable at the v4 max-TSS threshold) covered 8.1% of rows and held 69.8% of new arrivals, a lift of 8.7.
+      - Per species, median: AUC 0.93 (fish 0.94, invertebrates 0.93, plants 0.90); AUC over rows with post-2015 recording of the group 0.87; sensitivity 0.73; lift 8.4.
+      - Not yet: 99.4% of primed rows had no arrival by the end of the record.
+      - Flagship invaders, arrivals in primed zones (primed share of rows): round goby 70% (3.7%), *Elodea nuttallii* 82% (4.6%), zebra mussel 67% (5.0%), *D. villosus* 75% (1.4%), *Procambarus clarkii* 79% (13.9%), *Corbicula fluminea* 72% (15.3%), water hyacinth 84% (30.6%).
+    - **Proximity beats suitability:**
+      - Distance to the species' nearest pre-2015 record alone gives a median AUC of 0.977. v4 suitability is lower for 88% of species (median −0.027).
+      - Cross-validated (two folds of whole river systems), a null model (distance, same system, corridor, effort before and after, footprint, ports) has a median AUC of 0.964. Null + v4 suitability: 0.970.
+      - Per species the gain is median +0.0011, positive for 68% of species, Wilcoxon p = 5×10⁻¹² (fish +0.0008, 64%; invertebrates +0.0008, 67%; plants +0.0031, 78%).
+      - **Reading:** suitability says where a species can establish; proximity says where it goes next. Suitability adds a small, consistent gain. An early-warning score should combine the two.
+    - **Sub-catchment level:**
+      - Primed species in 2015 against new non-native arrivals: Spearman 0.28 (v2: 0.30).
+      - Quasi-Poisson with effort before and after, footprint, ports and an offset for eligible species: β = 0.50 (SE 0.006), so doubling the primed species goes with about 41% more arrivals.
+      - Share of sub-catchments with any new arrival: 0.2% with no primed species, 19% with more than 20.
+      - Caveat: recording after 2015 also rises steeply with primed count (mean group effort 0.3 → 78), so part of this is where people look, despite the effort controls.
+    - **Circularity small:** v2, fitted on capped records that are mostly post-2015, does only slightly better (pooled lift 9.5 against 8.7; sensitivity 0.69 against 0.70).
+    - **Bug fixed before reporting:** in the step's `summarise()` the pooled shares and the gain count/p-value read columns already replaced by their sum or median (first output: pooled primed share 33.1, sensitivity 215). The comparisons now come first. The per-species table was never affected.
+    - **Implication for the target journal (Section 9):** the predictive part holds, so the higher tier stays open if framed as "suitability plus proximity". The meltdown signal itself remains specific, symmetric co-arrival (part 3).
+    - The step-helper script in the scratchpad had been deleted; rebuilt it on the pattern of `scripts/run_sdm_batch_v2.R`.
   - **README rewritten (2026-12-25).** The old one described the 11-species FutureStreams plan and a `research_proposal.md` that no longer exists. Main is 34 commits ahead of GitHub (last push 2026-11-02). The user asked whether the species map could be linked from GitHub. Options and open points given: GitHub Pages from an orphan `gh-pages` branch, overwritten on each rebuild so `main` stays small; it fits within the Pages limits (1 GB site, 100 MB per file). Before it goes public: unpublished core results, the IUCN-derived labels, attribution.
   - **Pushed and published, 2026-12-25** (user: "push it"; Kusabs is not part of this paper; no need to ask IUCN).
     - `main` pushed to GitHub (36 commits, c809d86..428f7ed, plus this one).
