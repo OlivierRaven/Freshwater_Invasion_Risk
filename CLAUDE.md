@@ -1485,6 +1485,13 @@ occurrence count comfortably above the marginal-species threshold.
   - **Full batch started 02:00 on 2026-12-27**, one species per R process; about 7.5 min per species, so about 2 days for 409. Then step `stacks_future` (Section 9a).
 - **Fig. 8 switched to the threatened share, 2026-12-27** (step `threatened_overlap`, new param `min_assessed` = 10). The map now shows the share of assessed native species that are threatened (tertiles) against primed non-native species, with sub-catchments of fewer than 10 assessed species in their own colour (northern Canada, Patagonia, Arabia). Closes caveat (1) of the Q4 entry for the figure; the models already used the share. Model numbers changed only in the 4th decimal (tie order of the region mode).
 
+- **IUCN Red List version for the citation, 2026-12-27** (user: not in the download email or on the site; IUCN request reference 8a5aba50-9277-4a05-a12c-b318be5b6850).
+  - The metadata PDF (v6.3) gives the format: "IUCN <year>. The IUCN Red List of Threatened Species. Version <version>. https://www.iucnredlist.org. Downloaded on <date>." The version is not stored in the tables.
+  - **Version live on the download date (21 Dec 2026): 2026-2**, released 3 Dec 2026 (secondary sources: artensterben.de; the redlist-dashboard GitHub project citing IUCN Table 1a "last updated 3 December 2026"). 2026-1 came out about 27-28 July 2026 (GBIF dataset 10.15468/0qnb58).
+  - **But the files were built earlier, at different dates** (zip entry dates): crayfish 22 Sep 2025, shrimps 26 Jun 2026, fish, molluscs and plants 4 Nov 2026. So their content matches 2025-2 or earlier (crayfish), 2025-2 (shrimps) and 2026-1 (fish, molluscs, plants), not 2026-2.
+  - **Proposed citation:** "IUCN 2026. The IUCN Red List of Threatened Species. Version 2026-2. https://www.iucnredlist.org. Downloaded on 21 December 2026", with the file build dates in the Methods. Exact versions can be confirmed by emailing rlrequests@iucn.org with the reference above.
+  - **Consequence for Q4:** 2026-2 includes the first comprehensive global assessment of freshwater molluscs. Our mollusc table (built 4 Nov 2026) predates it, so mollusc threatened status is from 2026-1 or earlier. If the download page now offers a molluscs table built after 3 Dec 2026, download it again and rerun 6f and 8a.
+
 ---
 
 ## 11. Immediate next actions
