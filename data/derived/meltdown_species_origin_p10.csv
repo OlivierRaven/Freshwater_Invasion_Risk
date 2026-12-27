@@ -1,0 +1,410 @@
+species,group,origin
+Abramis brama,fish,Europe
+Acipenser fulvescens,fish,North America
+Acipenser transmontanus,fish,North America
+Alburnoides bipunctatus,fish,Ponto-Caspian
+Alburnus alburnus,fish,Europe
+Alisma gramineum,plants,Asia
+Alisma lanceolatum,plants,Asia
+Alisma plantago-aquatica,plants,Asia
+Alosa aestivalis,fish,North America
+Alosa pseudoharengus,fish,North America
+Alosa sapidissima,fish,North America
+Ambloplites rupestris,fish,North America
+Ameiurus melas,fish,North America
+Ameiurus natalis,fish,North America
+Ameiurus nebulosus,fish,North America
+Amia calva,fish,North America
+Ampullaceana balthica,invertebrates,Europe
+Anguilla anguilla,fish,Europe
+Anguilla australis,fish,Oceania
+Anguilla rostrata,fish,North America
+Apeltes quadracus,fish,North America
+Aphredoderus sayanus,fish,North America
+Aplodinotus grunniens,fish,North America
+Asellus aquaticus,invertebrates,Europe
+Astacus astacus,invertebrates,Europe
+Astyanax mexicanus,fish,North America
+Atherina boyeri,fish,Europe
+Atractosteus spatula,fish,North America
+Azolla filiculoides,plants,South America
+Baldellia ranunculoides,plants,Europe
+Ballerus ballerus,fish,Ponto-Caspian
+Barbatula barbatula,fish,Europe
+Barbus barbus,fish,Europe
+Bithynia tentaculata,invertebrates,Europe
+Blicca bjoerkna,fish,Ponto-Caspian
+Cabomba caroliniana,plants,South America
+Callitriche stagnalis,plants,Europe
+Campostoma anomalum,fish,North America
+Campostoma oligolepis,fish,North America
+Caquetaia kraussii,fish,South America
+Carassius auratus,fish,Asia
+Carassius carassius,fish,Asia
+Carassius gibelio,fish,Asia
+Carpiodes carpio,fish,North America
+Carpiodes cyprinus,fish,North America
+Catostomus catostomus,fish,North America
+Catostomus commersonii,fish,North America
+Ceratophyllum demersum,plants,Asia
+Ceratophyllum submersum,plants,Europe
+Channa argus,fish,Asia
+Chelicorophium curvispinum,invertebrates,Ponto-Caspian
+Chelon labrosus,fish,Europe
+Chelon ramada,fish,Europe
+Cherax destructor,invertebrates,Oceania
+Chondrostoma nasus,fish,Ponto-Caspian
+Clarias gariepinus,fish,Africa
+Clinostomus funduloides,fish,North America
+Cobitis taenia,fish,Europe
+Coptodon zillii,fish,Africa
+Corbicula fluminea,invertebrates,Asia
+Coregonus albula,fish,Europe
+Coregonus artedi,fish,North America
+Coregonus clupeaformis,fish,North America
+Coregonus lavaretus,fish,Asia
+Coregonus maraena,fish,Europe
+Cottus asper,fish,North America
+Cottus bairdii,fish,North America
+Crangonyx pseudogracilis,invertebrates,North America
+Ctenopharyngodon idella,fish,Asia
+Culaea inconstans,fish,North America
+Cyprinella lutrensis,fish,North America
+Cyprinella spiloptera,fish,North America
+Cyprinella venusta,fish,North America
+Cyprinodon variegatus,fish,North America
+Cyprinus carpio,fish,Ponto-Caspian
+Cyprinus rubrofuscus,fish,Asia
+Dicentrarchus labrax,fish,Europe
+Dorosoma cepedianum,fish,North America
+Dorosoma petenense,fish,North America
+Dreissena bugensis,invertebrates,Ponto-Caspian
+Dreissena polymorpha,invertebrates,Ponto-Caspian
+Elodea densa,plants,South America
+Elodea nuttallii,plants,North America
+Enneacanthus gloriosus,fish,North America
+Erimyzon sucetta,fish,North America
+Eriocheir sinensis,invertebrates,Asia
+Esox americanus,fish,North America
+Esox lucius,fish,Asia
+Esox masquinongy,fish,North America
+Esox niger,fish,North America
+Etheostoma blennioides,fish,North America
+Etheostoma caeruleum,fish,North America
+Etheostoma nigrum,fish,North America
+Etheostoma olmstedi,fish,North America
+Etheostoma zonale,fish,North America
+Euglesa casertana,invertebrates,Europe
+Euglesa henslowana,invertebrates,Europe
+Faxonius limosus,invertebrates,North America
+Faxonius rusticus,invertebrates,North America
+Faxonius virilis,invertebrates,North America
+Fundulus diaphanus,fish,North America
+Fundulus heteroclitus,fish,North America
+Fundulus notatus,fish,North America
+Fundulus zebrinus,fish,North America
+Galba truncatula,invertebrates,Europe
+Gambusia affinis,fish,North America
+Gambusia holbrooki,fish,North America
+Gammarus lacustris,invertebrates,Asia
+Gammarus pulex,invertebrates,Europe
+Gammarus roeselii,invertebrates,Europe
+Gasterosteus aculeatus,fish,Europe
+Geophagus brasiliensis,fish,South America
+Gobio gobio,fish,Europe
+Gobio lozanoi,fish,Europe
+Gymnocephalus cernua,fish,Asia
+Gyraulus parvus,invertebrates,North America
+Hemibarbus longirostris,fish,Asia
+Hemiculter leucisculus,fish,Asia
+Herichthys cyanoguttatus,fish,North America
+Hoplias malabaricus,fish,South America
+Hybognathus placitus,fish,North America
+Hydrilla verticillata,plants,Asia
+Hydrocharis morsus-ranae,plants,Europe
+Hypentelium nigricans,fish,North America
+Hypophthalmichthys molitrix,fish,Asia
+Ictalurus furcatus,fish,North America
+Ictalurus punctatus,fish,North America
+Ictiobus bubalus,fish,North America
+Labidesthes sicculus,fish,North America
+Lagarosiphon major,plants,Africa
+Lates calcarifer,fish,Asia
+Lemna gibba,plants,Europe
+Lemna minor,plants,Asia
+Lemna minuta,plants,South America
+Lemna turionifera,plants,North America
+Lepisosteus oculatus,fish,North America
+Lepisosteus platyrhincus,fish,North America
+Lepomis auritus,fish,North America
+Lepomis cyanellus,fish,North America
+Lepomis gibbosus,fish,North America
+Lepomis gulosus,fish,North America
+Lepomis humilis,fish,North America
+Lepomis macrochirus,fish,North America
+Lepomis marginatus,fish,North America
+Lepomis megalotis,fish,North America
+Lepomis microlophus,fish,North America
+Lepomis miniatus,fish,North America
+Lepomis punctatus,fish,North America
+Leucaspius delineatus,fish,Ponto-Caspian
+Leuciscus aspius,fish,Ponto-Caspian
+Leuciscus idus,fish,Asia
+Leuciscus leuciscus,fish,Asia
+Lota lota,fish,North America
+Lucania parva,fish,North America
+Luciobarbus graellsii,fish,Europe
+Luronium natans,plants,Europe
+Lutjanus argentimaculatus,fish,Asia
+Luxilus chrysocephalus,fish,North America
+Luxilus cornutus,fish,North America
+Lymnaea stagnalis,invertebrates,Europe
+Lysichiton americanus,plants,North America
+Maccullochella peelii,fish,Oceania
+Macquaria ambigua,fish,Oceania
+Macquaria novemaculeata,fish,Oceania
+Marsilea drummondii,plants,Oceania
+Marsilea quadrifolia,plants,Asia
+Mayaheros urophthalmus,fish,North America
+Melanoides tuberculata,invertebrates,Asia
+Melanotaenia splendida,fish,Oceania
+Menidia beryllina,fish,North America
+Micropterus dolomieu,fish,North America
+Micropterus punctulatus,fish,North America
+Micropterus salmoides,fish,North America
+Minytrema melanops,fish,North America
+Misgurnus anguillicaudatus,fish,Asia
+Misgurnus fossilis,fish,Ponto-Caspian
+Misgurnus mizolepis,fish,Asia
+Morone americana,fish,North America
+Morone chrysops,fish,North America
+Morone saxatilis,fish,North America
+Moxostoma erythrurum,fish,North America
+Moxostoma macrolepidotum,fish,North America
+Mugil cephalus,fish,Asia
+Mugil curema,fish,North America
+Myriophyllum aquaticum,plants,South America
+Myriophyllum spicatum,plants,Asia
+Myriophyllum verticillatum,plants,Asia
+Najas flexilis,plants,North America
+Najas marina,plants,Asia
+Najas minor,plants,Asia
+Nelumbo nucifera,plants,Asia
+Neogobius fluviatilis,fish,Ponto-Caspian
+Neogobius melanostomus,fish,Ponto-Caspian
+Nipponocypris temminckii,fish,Asia
+Nocomis biguttatus,fish,North America
+Nocomis leptocephalus,fish,North America
+Nocomis micropogon,fish,North America
+Notemigonus crysoleucas,fish,North America
+Notropis atherinoides,fish,North America
+Notropis boops,fish,North America
+Notropis buccatus,fish,North America
+Notropis dorsalis,fish,North America
+Notropis hudsonius,fish,North America
+Notropis rubellus,fish,North America
+Notropis stramineus,fish,North America
+Notropis texanus,fish,North America
+Notropis volucellus,fish,North America
+Noturus flavus,fish,North America
+Noturus gyrinus,fish,North America
+Nuphar advena,plants,North America
+Nuphar lutea,plants,Asia
+Nuphar pumila,plants,Asia
+Nymphaea alba,plants,Europe
+Nymphaea candida,plants,Asia
+Nymphaea marliacea,plants,NA
+Nymphaea nouchali,plants,Asia
+Nymphaea odorata,plants,North America
+Nymphoides indica,plants,Asia
+Nymphoides peltata,plants,Asia
+Oncorhynchus clarkii,fish,North America
+Oncorhynchus gorbuscha,fish,Asia
+Oncorhynchus keta,fish,Asia
+Oncorhynchus kisutch,fish,North America
+Oncorhynchus mykiss,fish,North America
+Oncorhynchus nerka,fish,North America
+Oncorhynchus tshawytscha,fish,North America
+Oreochromis mossambicus,fish,Africa
+Oreochromis niloticus,fish,Africa
+Oryzias sinensis,fish,Asia
+Osmerus eperlanus,fish,Europe
+Osmerus mordax,fish,Asia
+Pachychilon pictum,fish,Europe
+Pacifastacus leniusculus,invertebrates,North America
+Perca flavescens,fish,North America
+Perca fluviatilis,fish,Asia
+Percina caprodes,fish,North America
+Percina maculata,fish,North America
+Percina nigrofasciata,fish,North America
+Percopsis omiscomaycus,fish,North America
+Peregriana labiata,invertebrates,Europe
+Petromyzon marinus,fish,Europe
+Phenacobius mirabilis,fish,North America
+Phoxinus phoxinus,fish,Asia
+Physa fontinalis,invertebrates,Europe
+Physella acuta,invertebrates,North America
+Physella gyrina,invertebrates,North America
+Pimephales notatus,fish,North America
+Pimephales promelas,fish,North America
+Pimephales vigilax,fish,North America
+Pisidium amnicum,invertebrates,Europe
+Pistia stratiotes,plants,South America
+Planorbarius corneus,invertebrates,Europe
+Planorbella trivolvis,invertebrates,North America
+Planorbis carinatus,invertebrates,Europe
+Platichthys flesus,fish,Europe
+Poecilia latipinna,fish,North America
+Poecilia mexicana,fish,North America
+Poecilia reticulata,fish,South America
+Pomacea maculata,invertebrates,South America
+Pomoxis annularis,fish,North America
+Pomoxis nigromaculatus,fish,North America
+Pontederia crassipes,plants,South America
+Ponticola kessleri,fish,Ponto-Caspian
+Potamogeton berchtoldii,plants,North America
+Potamogeton crispus,plants,Asia
+Potamogeton lucens,plants,Asia
+Potamogeton nodosus,plants,Asia
+Potamogeton perfoliatus,plants,Asia
+Potamogeton polygonifolius,plants,Europe
+Potamogeton praelongus,plants,Asia
+Potamogeton pusillus,plants,Asia
+Potamogeton trichoides,plants,Europe
+Potamopyrgus antipodarum,invertebrates,Oceania
+Proasellus coxalis,invertebrates,Asia
+Proasellus meridianus,invertebrates,Europe
+Procambarus acutus,invertebrates,North America
+Procambarus clarkii,invertebrates,North America
+Proterorhinus semilunaris,fish,Ponto-Caspian
+Pseudogobio esocinus,fish,Asia
+Pseudorasbora parva,fish,Asia
+Pungitius pungitius,fish,Asia
+Pungtungia herzi,fish,Asia
+Pyganodon grandis,invertebrates,North America
+Pylodictis olivaris,fish,North America
+Radix auricularia,invertebrates,Asia
+Ranunculus aquatilis,plants,Europe
+Rhamdia quelen,fish,South America
+Rhinichthys atratulus,fish,North America
+Rhinichthys cataractae,fish,North America
+Rhinichthys osculus,fish,North America
+Rhinogobius brunneus,fish,Asia
+Rhithropanopeus harrisii,invertebrates,North America
+Rhodeus amarus,fish,Ponto-Caspian
+Rhodeus ocellatus,fish,Asia
+Riccia fluitans,plants,NA
+Ricciocarpos natans,plants,NA
+Rutilus rutilus,fish,Asia
+Sagittaria lancifolia,plants,South America
+Sagittaria latifolia,plants,North America
+Sagittaria platyphylla,plants,North America
+Sagittaria sagittifolia,plants,Asia
+Salmo salar,fish,Europe
+Salmo trutta,fish,Europe
+Salvelinus alpinus,fish,Asia
+Salvelinus fontinalis,fish,North America
+Salvelinus namaycush,fish,North America
+Salvinia minima,plants,South America
+Salvinia molesta,plants,South America
+Salvinia natans,plants,Asia
+Sander lucioperca,fish,Ponto-Caspian
+Sander vitreus,fish,North America
+Scardinius erythrophthalmus,fish,Europe
+Semotilus atromaculatus,fish,North America
+Semotilus corporalis,fish,North America
+Silurus glanis,fish,Ponto-Caspian
+Sphaerium corneum,invertebrates,Europe
+Spirodela polyrhiza,plants,Asia
+Squalidus gracilis,fish,Asia
+Squalius cephalus,fish,Europe
+Stratiotes aloides,plants,Europe
+Strongylura marina,fish,South America
+Stuckenia filiformis,plants,Asia
+Stuckenia pectinata,plants,Asia
+Terapon jarbua,fish,Asia
+Terapon theraps,fish,Asia
+Thalia geniculata,plants,South America
+Theodoxus fluviatilis,invertebrates,Europe
+Thymallus thymallus,fish,Europe
+Tinca tinca,fish,Europe
+Trapa natans,plants,Asia
+Trichopodus pectoralis,fish,Asia
+Umbra limi,fish,North America
+Umbra pygmaea,fish,North America
+Vallisneria spiralis,plants,Asia
+Valvata piscinalis,invertebrates,Europe
+Vimba vimba,fish,Ponto-Caspian
+Viviparus viviparus,invertebrates,Europe
+Wolffia arrhiza,plants,Africa
+Xiphophorus hellerii,fish,North America
+Zacco platypus,fish,Asia
+Anodontites trapesialis,invertebrates,South America
+Atyaephyra desmarestii,invertebrates,Europe
+Biomphalaria glabrata,invertebrates,South America
+Biomphalaria straminea,invertebrates,South America
+Borysthenia naticina,invertebrates,Ponto-Caspian
+Caecidotea communis,invertebrates,North America
+Chaetogammarus ischnus,invertebrates,Ponto-Caspian
+Chelicorophium robustum,invertebrates,Ponto-Caspian
+Cherax quadricarinatus,invertebrates,Oceania
+Cipangopaludina chinensis,invertebrates,Asia
+Cipangopaludina japonica,invertebrates,Asia
+Corbicula fluminalis,invertebrates,Africa
+Corbicula largillierti,invertebrates,Asia
+Cryptorchestia cavimana,invertebrates,Ponto-Caspian
+Dikerogammarus haemobaphes,invertebrates,Ponto-Caspian
+Dikerogammarus villosus,invertebrates,Ponto-Caspian
+Echinogammarus berilloni,invertebrates,Europe
+Esperiana esperi,invertebrates,Ponto-Caspian
+Euglesa compressa,invertebrates,North America
+Euglesa supina,invertebrates,Europe
+Faxonius immunis,invertebrates,North America
+Faxonius juvenilis,invertebrates,North America
+Faxonius obscurus,invertebrates,North America
+Ferrissia californica,invertebrates,North America
+Galba cubensis,invertebrates,North America
+Gammarus fasciatus,invertebrates,North America
+Gyraulus chinensis,invertebrates,Asia
+Helisoma anceps,invertebrates,North America
+Hemimysis anomala,invertebrates,Ponto-Caspian
+Indoplanorbis exustus,invertebrates,Asia
+Ladislavella catascopium,invertebrates,North America
+Limnomysis benedeni,invertebrates,Ponto-Caspian
+Lithoglyphus naticoides,invertebrates,Ponto-Caspian
+Macrobrachium amazonicum,invertebrates,South America
+Macrobrachium nipponense,invertebrates,Asia
+Macrobrachium rosenbergii,invertebrates,Asia
+Marisa cornuarietis,invertebrates,South America
+Menetus dilatatus,invertebrates,North America
+Mieniplotia scabra,invertebrates,Asia
+Musculium transversum,invertebrates,North America
+Mytilopsis leucophaeata,invertebrates,North America
+Neocaridina davidi,invertebrates,Asia
+Obesogammarus crassus,invertebrates,Ponto-Caspian
+Odhneripisidium moitessierianum,invertebrates,Europe
+Orientogalba ollula,invertebrates,Asia
+Physella pomilia,invertebrates,North America
+Planorbella duryi,invertebrates,North America
+Pomacea canaliculata,invertebrates,South America
+Pomacea glauca,invertebrates,South America
+Pomacea paludosa,invertebrates,North America
+Pontastacus leptodactylus,invertebrates,Ponto-Caspian
+Pontogammarus maeoticus,invertebrates,Ponto-Caspian
+Pontogammarus robustoides,invertebrates,Ponto-Caspian
+Potamocorbula amurensis,invertebrates,Asia
+Potamon ibericum,invertebrates,Ponto-Caspian
+Procambarus alleni,invertebrates,North America
+Procambarus fallax,invertebrates,North America
+Procambarus virginalis,invertebrates,NA
+Pseudosuccinea columella,invertebrates,North America
+Sinanodonta lauta,invertebrates,Asia
+Sinanodonta woodiana,invertebrates,Asia
+Sinotaia quadrata,invertebrates,Asia
+Sphaerium rivicola,invertebrates,Europe
+Tarebia granifera,invertebrates,Asia
+Theodoxus danubialis,invertebrates,Ponto-Caspian
+Theodoxus major,invertebrates,Ponto-Caspian
+Unio mancus,invertebrates,Europe
+Viviparus acerosus,invertebrates,Ponto-Caspian
+Viviparus ater,invertebrates,Europe

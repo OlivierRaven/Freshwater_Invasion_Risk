@@ -1,0 +1,9 @@
+variant,beneficiaries,pairs,rows,events,share_helper,beta,se,odds_ratio,placebo_mean,placebo_sd,placebo_q95,p_perm,n_perm_ok
+all pairs,20,30,98153,3794,0.05707,0.3816,0.08711,1.465,0.01264,0.1557,0.2688,0.02,199
+named pairs only,16,20,81639,3739,0.05176,0.3597,0.08428,1.433,0.002107,0.1611,0.2544,0.01,199
+"all pairs, placebo of same origin",20,30,98153,3794,0.05707,0.3816,0.08711,1.465,-0.1203,0.1511,0.1233,0.005,199
+"all pairs, placebo beneficiaries",20,30,98153,3794,0.05707,0.3816,0.08711,1.465,-0.01593,0.1767,0.2573,0.02,199
+reverse direction,7,30,60915,1917,0.08382,0.5464,0.119,1.727,0.1431,0.171,0.416,0.01,199
+"all pairs, habitat controls",20,30,98153,3794,0.05707,0.3253,0.07712,1.384,0.02778,0.153,0.2822,0.035,199
+"all pairs, placebo beneficiaries, habitat controls",20,30,98153,3794,0.05707,0.3253,0.07712,1.384,-0.02533,0.1657,0.2532,0.02,199
+"reverse direction, habitat controls",7,30,60915,1917,0.08382,0.5274,0.1163,1.694,0.1777,0.1584,0.4537,0.015,199

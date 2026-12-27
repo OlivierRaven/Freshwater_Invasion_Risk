@@ -1430,6 +1430,19 @@ occurrence count comfortably above the marginal-species threshold.
     - (4) Primed stacks come from the v2 fits with their known limits (half of recorded non-native cells predicted suitable).
   - **Reading:** invasion risk still to come falls slightly more on species that are already threatened (fish especially). The effect is modest (OR 1.1-1.15 per SD), not a dominant pattern. The map shows the joint hotspots: Europe, South and South-East Asia, eastern North America, south-east Brazil, South Africa, south-east Australia and New Zealand. Central Africa and the Amazon have many threatened species but few primed ones.
   - Fixes during the build: DuckDB guessed no quote character for one IUCN plant file (set `quote`/`escape` explicitly); median of integer range sizes gave mixed types in data.table.
+- **Canal opening years after 2010 checked, 2026-12-26: no change needed** (closes the limitation from the 2026-12-23 canal check; exploratory, scratch scripts only).
+  - OSM/Overture canals carry no date tags, but 1,574 Wikidata IDs occur on canal pieces of the linking networks (202 on divide-crossing pieces). Wikidata (SPARQL, P571 inception, P729 service entry, P1619 official opening; queried with a generic client name) dates 131 of them.
+  - None that creates a new link between river systems opened from 2015 on: the IJmuiden sea lock (2022) and Nieuwe Sluis (2024) are new locks on existing canals; the New Suez Canal dates from 2014; the 's-Hertogenbosch locks (Empel, Hintham) from 2014.
+  - Post-2010 schemes without a Wikidata date: Polavaram right main canal (Godavari-Krishna, 2015/16) joins two systems already joined before 2015 by the 19th-century delta canals (Eluru canal; my own knowledge, to verify). Chaoer (2018) and Yaoundé (2024) are small and outside the European/North American cores of the pair tests.
+  - **Reading:** OSM links without years count as open before 2015, which is close enough for the corridor covariate (`corr_pre`) in the temporal test and the validation.
+- **Stacks switched to the full GBIF download, 2026-12-26** (`analysis.qmd` 6l, step `stacks_v2`; found while reusing the code for the future stacks).
+  - **Problem:** `stacks_v2` still marked "invaded" (non-native, suitable, recorded in the sub-catchment) from the capped pull (≤5,000 records per species, newest first). The meltdown tests already used the full download.
+  - **Fix:** recorded = confirmed records in the 3e sub-catchment table (`species_subcatchment.parquet`), unconfirmed eDNA-only records removed (6m). `record_year_max` now takes `Inf` or 2014 (pre-2015 records).
+  - **Effect:** 641,731 species × sub-catchment pairs with records. Mean invaded species per domain cell 0.28 → 0.66 (fish 0.11 → 0.35, plants 0.05 → 0.13, invertebrates 0.12 → 0.18); primed 12.2 → 11.8; non-native suitable unchanged (12.5). Recorded non-native cells predicted suitable: median per species 0.47 → 0.35, pooled 0.59 → 0.44 (more recorded places, many outside the suitable area).
+  - **Q4 (8a) rerun on the corrected stacks:**
+    - Sub-catchments: Spearman threatened count vs primed 0.067, vs invaded 0.174. Hotspot overlap: primed OR 1.33 → 1.08; invaded 26.6% vs 10.6% expected, OR 3.9. Quasi-Poisson β primed 0.073 (was 0.081), invaded 0.113.
+    - Species, controlling for range size, region and group: primed OR 1.11 per SD (p = 4×10⁻⁴); with invaded in the model 1.17 (p = 5×10⁻⁷). Invaded 0.92 (p = 0.002), in the joint model 0.88. Fish 1.15 (p = 6×10⁻⁵); plants 0.71 (p = 0.008); decapods 0.91 and molluscs 1.04, both not significant.
+    - **The conclusions of the Q4 entry above stand.**
   - **README rewritten (2026-12-25).** The old one described the 11-species FutureStreams plan and a `research_proposal.md` that no longer exists. Main is 34 commits ahead of GitHub (last push 2026-11-02). The user asked whether the species map could be linked from GitHub. Options and open points given: GitHub Pages from an orphan `gh-pages` branch, overwritten on each rebuild so `main` stays small; it fits within the Pages limits (1 GB site, 100 MB per file). Before it goes public: unpublished core results, the IUCN-derived labels, attribution.
   - **Pushed and published, 2026-12-25** (user: "push it"; Kusabs is not part of this paper; no need to ask IUCN).
     - `main` pushed to GitHub (36 commits, c809d86..428f7ed, plus this one).
@@ -1438,6 +1451,32 @@ occurrence count comfortably above the marginal-species threshold.
     - **IUCN terms checked (v3.1):** derived works are allowed. Forbidden: reposting IUCN data "in a largely unmodified form" and maps that let users download IUCN data. The page shows only our own status per GBIF place, built from several sources, so it is a derived work. Required: a citation with the Red List version (section 6), and sending IUCN a copy of publications (section 5). Non-commercial use only (section 3).
     - The page note (step `species_map`) now cites Tedesco et al. 2017, WCVP and IUCN 2026 (downloaded 21 December 2026), says the status labels are our derived product with no IUCN data downloadable, and marks the results as preliminary and unpublished.
     - **Still to fill in:** the Red List version (e.g. "2025-2"), which is not stored in the downloaded tables; take it from the IUCN download page.
+
+- **Robustness checks of the meltdown tests, 2026-12-26/27** (user: "yes start those"; `analysis.qmd` Section 10, steps `p10_thresholds_v2`, `robustness-runs` (131.8 min), `robustness_summary`; `data/derived/robustness_summary.csv` and per-variant `meltdown_*_<variant>.csv`).
+  - **Refactor check first:** `meltdown_data` was parameterised (`thr_file`, `nn_codes`, `drop_iso`, `drop_species`, `osm_nav_only`, `out_tag`). Rerun with the defaults gave byte-identical outputs (md5), so the main results are unchanged.
+  - **Variants** (each reruns parts 1, 2 and 3; part 1 skipped for `nav`, whose rows are the same as main):
+
+    | Variant | Change |
+    |---|---|
+    | `ns3` | "native river system" (status 3) also counted as non-native |
+    | `p10` | P10 threshold instead of max-TSS (median cut-off 415 vs 393; prevalence 4.0% vs 4.35%) |
+    | `nav` | corridor covariate from OSM navigation canals + hand-coded links only (status labels not recomputed) |
+    | `nobenelux` | sub-catchments mostly in the Netherlands, Belgium, Luxembourg left out |
+    | `notop10` | the 10 most-recorded species left out (*Salmo trutta*, *S. salar*, *Rutilus rutilus*, *Anguilla anguilla*, *Phoxinus phoxinus*, *Gobio gobio*, *Squalius cephalus*, *Barbatula barbatula*, *Perca fluviatilis*, *Lemna minor*) |
+
+  - **Results:**
+
+    | Variant | Rows | Part 1 obs/exp (z) | Part 1, native effort | Part 2 OR per doubling | Part 2 native-effort OR | Placebo diff (p) | Pair β (p) | Pair β, habitat (p) | Reverse β (p) |
+    |---|---|---|---|---|---|---|---|---|---|
+    | main | 3.58M | 1.05 (9.6) | 1.20 | 1.16 | 1.05 | 0.040 (0.45) | 0.37 (0.010) | 0.31 (0.020) | 0.54 (0.015) |
+    | ns3 | 3.74M | 1.06 (12.0) | 1.24 | 1.15 | 1.03 | 0.039 (0.43) | 0.31 (0.005) | 0.26 (0.015) | 0.46 (0.010) |
+    | p10 | 3.29M | 1.06 (11.0) | 1.21 | 1.17 | 1.07 | 0.051 (0.33) | 0.38 (0.020) | 0.33 (0.035) | 0.55 (0.010) |
+    | nav | 3.58M | – | – | 1.16 | 1.05 | 0.015 (0.77) | 0.39 (0.010) | 0.33 (0.020) | 0.54 (0.015) |
+    | nobenelux | 3.58M | 1.05 (7.6) | 1.22 | 1.16 | 1.05 | 0.037 (0.49) | 0.36 (0.005) | 0.30 (0.015) | 0.58 (0.010) |
+    | notop10 | 3.52M | 1.05 (10.2) | 1.21 | 1.12 | 1.02 | −0.029 (0.58) | 0.33 (0.020) | 0.28 (0.025) | 0.50 (0.025) |
+
+    Part 2 p-values all < 10⁻⁶. Pair p-values are placebo-permutation p (199 permutations, floor 0.005).
+  - **Reading: every conclusion holds in every variant.** (1) Non-native species co-occur and co-arrive slightly more than effort and pressure predict (1.05-1.06; OR 1.12-1.17 per doubling). (2) Native species already recorded predict new arrivals as well (placebo difference never significant), so parts 1-2 do not separate facilitation from "attractive places gain all species". (3) Documented partners are specific predictors of each other's arrival (pair β 0.26-0.39, placebo p ≤ 0.035) and (4) the signal is symmetric (reverse β 0.46-0.58). The Benelux recording hotspot and the most-recorded species do not drive any of it. Leaving out the top-10 species weakens part 2 most (OR 1.16 → 1.12; native-effort version 1.02).
 
 ---
 

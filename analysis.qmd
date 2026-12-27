@@ -1603,6 +1603,90 @@ run_if_needed("sampling_effort", step_sampling_effort,
 knitr::kable(read_csv("data/derived/domain_effort_summary.csv", show_col_types = FALSE), digits = 3)
 ```
 
+## 4d. Future water conditions from DynQual (2026-12-26)
+
+Future predictors for the v2 models, built with the change ("delta") method of the river
+prawn project. The models were fitted on 1985-2014, so DynQual's future runs (Jones et al.
+2023, Zenodo 10.5281/zenodo.7811612; CMIP6/ISIMIP3b) are used only as changes from each
+climate model's own 2005-2020 run. Per month and domain cell:
+
+- water temperature = 1985-2014 value + (future period − same model 2005-2020), at least 0.1 °C
+  (DynQual's frozen floor); the future runs are in K, the baseline in °C, so only differences
+  are used;
+- discharge = 1985-2014 value × (future period / same model 2005-2020), ratio limited to 0.1-10.
+
+The four water predictors (WT_mean, WT_range, logQ_mean, logQ_range) are then made from these
+monthly values as in 4b. The five HydroATLAS predictors do not change, nor does the domain:
+drying rivers are not removed.
+
+**Scenarios** (logbook rule, 2026-12-16): SSP1-2.6 and SSP3-7.0; SSP5-8.5 only as a stress test,
+not built yet. Period 2041-2060. **Climate models:** two ensembles, the mean change over all
+five models (GFDL, IPSL, MPI, MRI, UKESM) and over the three without the "hot" IPSL and UKESM
+(Hausfather et al. 2022). Temperature changes are averaged; discharge ratios are averaged on
+the log scale. Projecting the ensemble-mean climate (4 maps per species) instead of each model
+(20) is a shortcut forced by run time; per-model maps can follow for a subset.
+
+Also reported: the share of domain cells whose future values fall outside the range of the
+training data (the 1985-2014 domain), where the models extrapolate.
+
+```{r}
+#| label: step-dynqual-future
+step_dynqual_future <- quote({
+  suppressPackageStartupMessages({ library(terra); library(data.table) })
+  fd <- file.path(data_root, "dynqual", "future", "future_water_quality")
+  od <- file.path(data_root, "outputs", "domain", "future"); dir.create(od, showWarnings = FALSE)
+  dom <- readRDS(file.path(data_root, "outputs", "domain", "domain_predictors.rds"))
+  bdir <- file.path(data_root, "dynqual", "derived")
+  bwt <- values(rast(file.path(bdir, "dynqual_waterTemperature_monthly_1985_2014.tif")), mat = TRUE)[dom$cell, ]
+  bq <- values(rast(file.path(bdir, "dynqual_discharge_monthly_1985_2014.tif")), mat = TRUE)[dom$cell, ]
+  derive <- function(wt, q) data.table(WT_mean = rowMeans(wt), WT_range = apply(wt, 1, max) - apply(wt, 1, min),
+                                       logQ_mean = log10(rowMeans(q) + 0.001),
+                                       logQ_range = log10((apply(q, 1, max) + 0.001) / (apply(q, 1, min) + 0.001)))
+  base <- derive(bwt, bq)
+  # check: the derived baseline matches the domain table the models were fitted on
+  stopifnot(max(abs(base$WT_mean - dom$WT_mean), na.rm = TRUE) < 1e-4, max(abs(base$logQ_mean - dom$logQ_mean), na.rm = TRUE) < 1e-4)
+  rd <- function(g, s, v, per) values(rast(file.path(fd, g, s, sprintf("%s_monthAvg_%s_%s_%s.nc", v, g, s, per))), mat = TRUE)[dom$cell, ]
+  rng <- sapply(base, range, na.rm = TRUE)
+  summ <- list()
+  for (s in ssps) {
+    dwt <- list(); lq <- list()
+    for (g in gcms) {
+      h_wt <- rd(g, s, "waterTemp", "2005_2020"); f_wt <- rd(g, s, "waterTemp", period)
+      h_q <- rd(g, s, "discharge", "2005_2020"); f_q <- rd(g, s, "discharge", period)
+      dwt[[g]] <- f_wt - h_wt
+      r <- f_q / h_q; r[!is.finite(r)] <- 1
+      lq[[g]] <- log(pmin(pmax(r, ratio_limits[1]), ratio_limits[2]))
+      rm(h_wt, f_wt, h_q, f_q, r); invisible(gc(verbose = FALSE))
+    }
+    for (e in names(ensembles)) {
+      gs <- ensembles[[e]]
+      d_wt <- Reduce(`+`, dwt[gs]) / length(gs); d_q <- exp(Reduce(`+`, lq[gs]) / length(gs))
+      d_wt[is.na(d_wt)] <- 0; d_q[is.na(d_q)] <- 1
+      fut <- derive(pmax(bwt + d_wt, 0.1), bq * d_q)
+      nm <- sprintf("%s_%s_%s", e, s, period)
+      saveRDS(fut, file.path(od, paste0(nm, ".rds")))
+      out_rng <- rowSums(sapply(names(fut), \(v) fut[[v]] < rng[1, v] | fut[[v]] > rng[2, v]), na.rm = TRUE) > 0
+      summ[[nm]] <- data.table(scenario = nm, ensemble = e, ssp = s, period = period,
+                               dWT_mean = mean(fut$WT_mean - base$WT_mean, na.rm = TRUE),
+                               dWT_mean_p90 = quantile(fut$WT_mean - base$WT_mean, 0.9, na.rm = TRUE),
+                               dlogQ_mean = mean(fut$logQ_mean - base$logQ_mean, na.rm = TRUE),
+                               share_outside_training = mean(out_rng))
+    }
+    rm(dwt, lq); invisible(gc(verbose = FALSE))
+  }
+  summ <- rbindlist(summ)
+  fwrite(summ, "data/derived/dynqual_future_summary.csv")
+  print(summ)
+})
+run_if_needed("dynqual_future", step_dynqual_future,
+  params = list(gcms = c("GFDL", "IPSL", "MPI", "MRI", "UKESM"), ssps = c("ssp126", "ssp370"), period = "2041_2060",
+                ensembles = list(all5 = c("GFDL", "IPSL", "MPI", "MRI", "UKESM"), cool3 = c("GFDL", "MPI", "MRI")),
+                ratio_limits = c(0.1, 10)),
+  inputs = file.path(data_root, "dynqual", "derived", c("dynqual_waterTemperature_monthly_1985_2014.tif",
+                                                         "dynqual_discharge_monthly_1985_2014.tif")),
+  outputs = "data/derived/dynqual_future_summary.csv")
+```
+
 ## 5. Individual species SDMs
 
 <!-- Section 6, step 3 of the proposal. First working prototype, one species
@@ -2562,6 +2646,76 @@ for (sp in species_to_run) {
             sdm_v4_paths$results, append = file.exists(sdm_v4_paths$results))
   message(sprintf("%s: %s (%.1f min)%s", sp, res$status, mins,
                   if (is.na(res$error)) "" else paste(" --", res$error)))
+}
+```
+
+## 5f. Future projections of the v2 models (2026-12-26)
+
+The fitted v2 models (5b) projected onto the future water conditions of 4d: two ensembles
+(all five climate models; without the hot IPSL and UKESM) × SSP1-2.6 and SSP3-7.0, 2041-2060.
+No refit: the saved biomod2 models are loaded and projected over the same domain rows, and the
+map is the unweighted mean of the four run-level maps, as for the current map. The current
+max-TSS threshold of each species is kept. The 409 species in the stacks; one species per R
+process, run by `scripts/run_sdm_batch_v2_driver.sh fut`. Biomod2's projection folders are
+deleted after each map is saved (they would take about 30 MB per map).
+
+```{r}
+#| label: sdm-fut-functions
+sdm_fut_dir <- file.path(data_root, "outputs", "sdm_v2_future")
+sdm_fut_results <- "data/derived/sdm_v2_future_results.csv"
+sdm_fut_species <- read_csv("data/derived/worms_habitat_check.csv", show_col_types = FALSE) |>
+  filter(in_stacks) |> pull(species_requested)
+load_future_env <- function() {
+  fd <- file.path(data_root, "outputs", "domain", "future")
+  f <- list.files(fd, pattern = "[.]rds$", full.names = TRUE)
+  setNames(lapply(f, readRDS), sub("[.]rds$", "", basename(f)))
+}
+project_future_v2 <- function(species_name, dom, futs) {
+  clean <- gsub("[^A-Za-z0-9]+", "_", species_name)
+  bdir <- file.path(sdm_v2_dir, gsub("_", ".", clean))          # biomod2 writes "." for "_"
+  mo <- Sys.glob(file.path(bdir, "*.models.out"))
+  if (length(mo) != 1) stop("model object not found once in ", bdir)
+  bm <- get(load(mo))
+  for (sc in names(futs)) {
+    out <- file.path(sdm_fut_dir, paste0(clean, "_pred_", sc, ".rds"))
+    if (file.exists(out)) next
+    env <- as.data.frame(dom[, sdm_v2_vars])
+    env[names(futs[[sc]])] <- as.data.frame(futs[[sc]])
+    pj <- BIOMOD_Projection(bm.mod = bm, proj.name = paste0("fut_", sc), new.env = env,
+                            new.env.xy = as.data.frame(dom[, c("x", "y")]), models.chosen = "all",
+                            build.clamping.mask = FALSE)
+    pr <- get_predictions(pj)
+    pred <- as.integer(round(tapply(pr$pred, factor(pr$points, levels = seq_len(nrow(dom))), mean)))
+    saveRDS(pred, out)
+    unlink(file.path(bdir, paste0("proj_fut_", sc)), recursive = TRUE)
+    rm(pj, pr, env); invisible(gc(verbose = FALSE))
+  }
+  length(futs)
+}
+```
+
+```{r}
+#| label: sdm-fut-batch
+#| eval: false
+# Run by scripts/run_sdm_batch_v2.R with SDM_RUN=fut, one species per R process.
+dir.create(sdm_fut_dir, showWarnings = FALSE, recursive = TRUE)
+prev <- if (file.exists(sdm_fut_results)) read_csv(sdm_fut_results, show_col_types = FALSE) else
+  tibble(species = character(), status = character())
+skip <- c(prev$species[prev$status == "success"],
+          prev |> filter(status == "failed") |> count(species) |> filter(n >= 2) |> pull(species))
+species_to_run <- head(setdiff(sdm_fut_species, skip), as.integer(Sys.getenv("SDM_BATCH_LIMIT", "1")))
+if (!length(species_to_run)) { message("=== SDM future: no species left ==="); quit(status = 3) }
+dom <- readRDS(file.path(data_root, "outputs", "domain", "domain_predictors.rds"))
+futs <- load_future_env()
+for (sp in species_to_run) {
+  t0 <- Sys.time()
+  res <- tryCatch(list(status = "success", error = NA_character_, n = project_future_v2(sp, dom, futs)),
+                  error = function(e) list(status = "failed", error = conditionMessage(e), n = NA_integer_))
+  mins <- round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 2)
+  write_csv(tibble(species = sp, status = res$status, n_maps = res$n, runtime_min = mins,
+                   error = res$error, completed_at = as.character(Sys.time())),
+            sdm_fut_results, append = file.exists(sdm_fut_results))
+  message(sprintf("%s: %s (%.1f min)%s", sp, res$status, mins, if (is.na(res$error)) "" else paste(" --", res$error)))
 }
 ```
 
@@ -5410,7 +5564,7 @@ species (non-native suitable; recorded non-native) are saved as index lists for 
 ```{r}
 #| label: step-stacks-v2
 step_stacks_v2 <- quote({
-  suppressPackageStartupMessages({ library(tidyverse); library(terra) })
+  suppressPackageStartupMessages({ library(tidyverse); library(terra); library(data.table) })
   dom <- readRDS(file.path(data_root, "outputs", "domain", "domain_predictors.rds"))
   rs <- readRDS(file.path(data_root, "outputs", "domain", "domain_river_systems.rds"))
   template <- rast(file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif"))[[1]]
@@ -5430,21 +5584,21 @@ step_stacks_v2 <- quote({
     st <- c(st, readRDS(file.path(data_root, "outputs", "domain", f))$status)
   stopifnot(!anyDuplicated(names(st)), setequal(names(st), sp_tab$species), all(lengths(st) == n))
 
-  # ---- recorded: GBIF records per level-8 sub-catchment ----
-  lb <- read_csv(file.path(data_root, "outputs", "interactive_geom", "loc_basins.csv"),
-                 col_types = cols(x = "i", y = "i", .default = "d"))
-  cols <- c("species_requested", "decimalLatitude", "decimalLongitude", "year")
-  occ <- bind_rows(read_csv("data/derived/bulk_353_gbif_occurrences_clean.csv", col_select = all_of(cols), show_col_types = FALSE),
-                   read_csv("data/derived/invert_ext_gbif_occurrences_clean.csv", col_select = all_of(cols), show_col_types = FALSE)) |>
-    filter(species_requested %in% sp_tab$species, is.na(year) | year <= record_year_max) |>
-    mutate(x = as.integer(round(decimalLongitude * 1000)), y = as.integer(round(decimalLatitude * 1000))) |>
-    left_join(lb |> dplyr::select(x, y, h), by = c("x", "y"))
-  # records not placed in a polygon: the sub-catchment of their domain cell, if any
-  miss <- is.na(occ$h)
-  occ$h[miss] <- as.numeric(rs$hybas_id)[match(cellFromXY(template, cbind(occ$decimalLongitude[miss], occ$decimalLatitude[miss])), dom$cell)]
-  rec <- occ |> filter(!is.na(h)) |> distinct(species_requested, h)
-  cat("Records:", nrow(occ), "| in a level-8 sub-catchment:", sum(!is.na(occ$h)),
-      "| species x sub-catchment pairs:", nrow(rec), "\n")
+  # ---- recorded: confirmed GBIF records per level-8 sub-catchment, full download (3e; 2026-12-26,
+  # replacing the capped pull), unconfirmed eDNA-only records removed (6m) ----
+  stopifnot(record_year_max %in% c(Inf, 2014))
+  rf <- file.path(data_root, "outputs", "records_full", "species_subcatchment.parquet")
+  tmpc <- tempfile(fileext = ".csv")
+  stopifnot(system2("duckdb", c("-no-agent", "-c", shQuote(sprintf(
+    "COPY (SELECT species, CAST(h AS VARCHAR) AS h, n, n_pre FROM read_parquet('%s')) TO '%s' (HEADER);", rf, tmpc)))) == 0)
+  rec <- data.table::fread(tmpc, colClasses = list(character = c("species", "h")))
+  unc <- data.table::fread(file.path(data_root, "outputs", "records_full", "unconfirmed_subcatchment.csv"),
+                           colClasses = list(character = c("species", "h")))
+  rec <- merge(rec, unc[, .(species, h, n_unc, n_unc_pre)], by = c("species", "h"), all.x = TRUE)
+  rec[is.na(n_unc), `:=`(n_unc = 0L, n_unc_pre = 0L)]
+  rec <- if (is.finite(record_year_max)) rec[n_pre - n_unc_pre > 0] else rec[n - n_unc > 0]
+  rec <- rec[species %in% sp_tab$species, .(species_requested = species, h = as.numeric(h))]
+  cat("Species x sub-catchment pairs with confirmed records:", nrow(rec), "\n")
   hyb <- as.numeric(rs$hybas_id)
 
   # ---- per species ----
@@ -5568,8 +5722,7 @@ run_if_needed("stacks_v2", step_stacks_v2,
   inputs = c("data/derived/worms_habitat_check.csv", "data/derived/sdm_v2_thresholds.csv",
              "data/derived/invert_native_check.csv", "data/derived/fish_status_check.csv",
              "data/derived/plant_status_check.csv", "data/derived/invert_iucn_status_check.csv",
-             "data/derived/bulk_353_gbif_occurrences_clean.csv", "data/derived/invert_ext_gbif_occurrences_clean.csv",
-             file.path(data_root, "outputs", "interactive_geom", "loc_basins.csv")),
+             file.path(data_root, "outputs", "records_full", c("species_subcatchment.parquet", "unconfirmed_subcatchment.csv"))),
   outputs = c("data/derived/stacks_v2_species_summary.csv", "data/derived/stacks_v2_by_latitude.csv",
               "data/derived/stacks_v2_by_group.csv", "outputs/figures/fig7_nonnative_stacks_v2.png"),
   params = list(record_year_max = Inf))
@@ -5884,11 +6037,12 @@ step_meltdown_data <- quote({
     transmute(species = species_requested,
               group = case_when(taxon_group == "Fish" ~ "fish", startsWith(taxon_group, "Plant") ~ "plants",
                                 TRUE ~ "invertebrates"))
-  thr <- read_csv("data/derived/sdm_v2_thresholds.csv", show_col_types = FALSE)
+  thr <- read_csv(thr_file, show_col_types = FALSE)
   st <- list()
   for (f in c("invert_status_cells.rds", "fish_status_cells.rds", "plant_status_cells.rds", "invert_iucn_status_cells.rds"))
     st <- c(st, readRDS(file.path(dd, f))$status)
   stopifnot(setequal(names(st), sp_tab$species), all(lengths(st) == n))
+  sp_tab <- sp_tab[!sp_tab$species %in% drop_species, ]   # sensitivity run: leave species out entirely
 
   # ---- sub-catchment index, centres, means of the pressure covariates ----
   hid <- match(rs$hybas_id, sort(unique(na.omit(rs$hybas_id))))
@@ -5907,6 +6061,11 @@ step_meltdown_data <- quote({
   cont <- ne$continent[cid]; iso <- ne$iso3[cid]
   cont[iso %in% c("RUS", "KAZ")] <- ifelse(dom$x[iso %in% c("RUS", "KAZ")] >= 60, "Asia", "Europe")
   pc_cell <- !is.na(rs$sea)
+  # sub-catchments left out in a sensitivity run (majority country in drop_iso)
+  drop_hid <- if (length(drop_iso)) {
+    tb <- data.table(hid, iso)[!is.na(hid) & !is.na(iso), .N, by = .(hid, iso)][order(-N)][!duplicated(hid)]
+    tb$hid[tb$iso %in% drop_iso]
+  } else integer(0)
 
   # ---- records per species and sub-catchment (3e) ----
   rf <- file.path(data_root, "outputs", "records_full", "species_subcatchment.parquet")
@@ -5943,7 +6102,7 @@ step_meltdown_data <- quote({
     p[is.na(p)] <- 0
     suit <- p >= thr$threshold[thr$species == sp]
     d <- data.table(hid = hid[ok], p = p[ok], s = suit[ok])[, .(maxp = max(p) / 1000, suit_share = mean(s)), by = hid]
-    d <- d[suit_share > 0 & sh[hid] %in% 4:5]
+    d <- d[suit_share > 0 & sh[hid] %in% nn_codes & !hid %in% drop_hid]
     elig[[sp]] <- d
     nat <- code == 1L
     origin[sp] <- if (!any(nat)) NA_character_ else if (mean(pc_cell[nat]) >= 0.5) "Ponto-Caspian" else
@@ -5954,8 +6113,8 @@ step_meltdown_data <- quote({
   # ---- per sub-catchment counts of recorded non-native species, by origin, and effort ----
   rec[, status := as.integer(stat_h[[species[1]]][hid]), by = species]
   rec[, origin := sp_tab$origin[match(species, sp_tab$species)]]
-  nn_pre <- rec[n_pre > 0 & status %in% 4:5, .N, by = .(hid, origin)]
-  nn_any <- rec[n > 0 & status %in% 4:5, .N, by = .(hid, origin)]
+  nn_pre <- rec[n_pre > 0 & status %in% nn_codes, .N, by = .(hid, origin)]
+  nn_any <- rec[n > 0 & status %in% nn_codes, .N, by = .(hid, origin)]
   nat_pre <- rec[n_pre > 0 & status == 1L, .(N = .N), by = hid]   # placebo: native species already recorded
   eff <- rec[, .(pre = sum(n_pre_obs), post = sum(n_post_obs)), by = .(hid, group)]
   eff_nat <- rec[status == 1L, .(nat_pre = sum(n_pre_obs)), by = .(hid, group)]
@@ -5965,7 +6124,8 @@ step_meltdown_data <- quote({
   # ---- corridor graph (direct links) ----
   ce <- read_csv("data/derived/corridor_edges_all.csv", show_col_types = FALSE, guess_max = 1e5,
                  col_types = cols(main_bas_a = "c", main_bas_b = "c")) |>
-    filter(!same_system, source %in% corridor_sources, is.na(opened) | (opened >= 1500 & opened < record_cutoff)) |>
+    filter(!same_system, source %in% corridor_sources, is.na(opened) | (opened >= 1500 & opened < record_cutoff),
+           !(osm_nav_only & source == "OSM canal" & type != "navigation canal")) |>
     distinct(main_bas_a, main_bas_b)
   ce <- bind_rows(ce, transmute(ce, main_bas_a = main_bas_b, main_bas_b = main_bas_a))
 
@@ -5984,8 +6144,8 @@ step_meltdown_data <- quote({
     d[, `:=`(rec_pre = coalesce(own$n_pre, 0L) > 0, rec_post = coalesce(own$n_post, 0L) > 0, rec_any = coalesce(own$n, 0L) > 0)]
     same_pre <- if (is.na(o)) integer(H) else tot(nn_pre[origin %in% o])
     same_any <- if (is.na(o)) integer(H) else tot(nn_any[origin %in% o])
-    own_nn_pre <- coalesce(own$status %in% 4:5 & own$n_pre > 0, FALSE)   # is the focal species itself counted?
-    own_nn_any <- coalesce(own$status %in% 4:5 & own$n > 0, FALSE)
+    own_nn_pre <- coalesce(own$status %in% nn_codes & own$n_pre > 0, FALSE)   # is the focal species itself counted?
+    own_nn_any <- coalesce(own$status %in% nn_codes & own$n > 0, FALSE)
     d[, `:=`(prior_nn = nn_pre_tot[hid] - own_nn_pre, prior_nn_same = same_pre[hid] - own_nn_pre,
              any_nn = nn_any_tot[hid] - own_nn_any, any_nn_same = same_any[hid] - own_nn_any)]
     d[, `:=`(prior_nn_diff = prior_nn - prior_nn_same, any_nn_diff = any_nn - any_nn_same, prior_nat = nat_pre_tot[hid])]
@@ -6006,26 +6166,30 @@ step_meltdown_data <- quote({
   }
   md <- rbindlist(out, use.names = TRUE)
   md <- cbind(md, hinfo[md$hid, .(h, m, n_cells, hfp2014, port, sysport)])
-  saveRDS(md, file.path(data_root, "outputs", "meltdown", "meltdown_rows.rds"))
+  saveRDS(md, file.path(data_root, "outputs", "meltdown", paste0("meltdown_rows", out_tag, ".rds")))
   # confirmed records per species and sub-catchment, with the status there (for the pair test)
-  saveRDS(rec[, .(species, hid, n_pre, n_post, status)], file.path(data_root, "outputs", "meltdown", "records_confirmed.rds"))
-  write_csv(sp_tab, "data/derived/meltdown_species_origin.csv")
+  saveRDS(rec[, .(species, hid, n_pre, n_post, status)], file.path(data_root, "outputs", "meltdown", paste0("records_confirmed", out_tag, ".rds")))
+  write_csv(sp_tab, paste0("data/derived/meltdown_species_origin", out_tag, ".csv"))
 
   summ <- md[, .(rows = .N, rec_any = sum(rec_any), rec_pre = sum(rec_pre), new_post = sum(!rec_pre & rec_post),
                  med_prior_nn = as.numeric(median(prior_nn)), share_eff0_pre = mean(eff_pre == 0)), by = group]
-  write_csv(summ, "data/derived/meltdown_rows_summary.csv")
+  write_csv(summ, paste0("data/derived/meltdown_rows_summary", out_tag, ".csv"))
   cat("Rows (species x eligible sub-catchment):", nrow(md), "| species with rows:", uniqueN(md$species),
       "| sub-catchments:", uniqueN(md$hid), "of", H, "\n")
   print(summ)
   cat("\nOrigins:\n"); print(count(sp_tab, origin, sort = TRUE))
 })
 dir.create(file.path(data_root, "outputs", "meltdown"), showWarnings = FALSE)
-run_if_needed("meltdown_data", step_meltdown_data,
-  params = list(record_cutoff = 2015L, corridor_sources = c("hand-coded", "OSM canal")),
-  inputs = c("data/derived/worms_habitat_check.csv", "data/derived/sdm_v2_thresholds.csv", "data/derived/corridor_edges_all.csv",
+meltdown_data_params <- list(record_cutoff = 2015L, corridor_sources = c("hand-coded", "OSM canal"),
+                             thr_file = "data/derived/sdm_v2_thresholds.csv", nn_codes = 4:5, osm_nav_only = FALSE,
+                             drop_iso = character(0), drop_species = character(0), out_tag = "")
+meltdown_data_inputs <- c("data/derived/worms_habitat_check.csv", "data/derived/sdm_v2_thresholds.csv", "data/derived/corridor_edges_all.csv",
              file.path(data_root, "outputs", "records_full", c("species_subcatchment.parquet", "unconfirmed_subcatchment.csv")),
              file.path(data_root, "outputs", "domain", c("domain_pressure.rds", "fish_status_cells.rds", "plant_status_cells.rds",
-                                                          "invert_status_cells.rds", "invert_iucn_status_cells.rds"))),
+                                                          "invert_status_cells.rds", "invert_iucn_status_cells.rds")))
+run_if_needed("meltdown_data", step_meltdown_data,
+  params = meltdown_data_params,
+  inputs = meltdown_data_inputs,
   outputs = c(file.path(data_root, "outputs", "meltdown", c("meltdown_rows.rds", "records_confirmed.rds")),
               "data/derived/meltdown_species_origin.csv",
               "data/derived/meltdown_rows_summary.csv"))
@@ -6105,7 +6269,7 @@ test leans conservative. Sensitivity: effort from native species only.
 #| label: step-meltdown-cross
 step_meltdown_cross <- quote({
   suppressPackageStartupMessages({ library(tidyverse); library(data.table) })
-  md <- readRDS(file.path(data_root, "outputs", "meltdown", "meltdown_rows.rds"))
+  md <- readRDS(file.path(data_root, "outputs", "meltdown", paste0("meltdown_rows", tag, ".rds")))
   md[, `:=`(l_port = log1p(port), l_sys = log1p(sysport), hfp = fifelse(is.na(hfp2014), 0, hfp2014))]
   fit_p <- function(d, eff) {
     d[, l_eff := log1p(get(eff))]
@@ -6138,11 +6302,11 @@ step_meltdown_cross <- quote({
     cat("Effort:", eff, "| records observed", sum(md$rec_any), "predicted", round(sum(p)), "\n")
   }
   out <- bind_rows(res)
-  write_csv(out |> mutate(across(where(is.double), ~ signif(.x, 5))), "data/derived/meltdown_cross_results.csv")
+  write_csv(out |> mutate(across(where(is.double), ~ signif(.x, 5))), paste0("data/derived/meltdown_cross_results", tag, ".csv"))
   print(out, width = Inf)
 })
 run_if_needed("meltdown_cross", step_meltdown_cross,
-  params = list(n_sim = 999L, sim_seed = 7L),
+  params = list(n_sim = 999L, sim_seed = 7L, tag = ""),
   inputs = file.path(data_root, "outputs", "meltdown", "meltdown_rows.rds"),
   outputs = "data/derived/meltdown_cross_results.csv")
 ```
@@ -6171,7 +6335,7 @@ no record before the cutoff.
 #| label: step-meltdown-temporal
 step_meltdown_temporal <- quote({
   suppressPackageStartupMessages({ library(tidyverse); library(data.table); library(fixest) })
-  md <- readRDS(file.path(data_root, "outputs", "meltdown", "meltdown_rows.rds"))
+  md <- readRDS(file.path(data_root, "outputs", "meltdown", paste0("meltdown_rows", tag, ".rds")))
   d <- md[!rec_pre & !species %in% exclude_species & !is.na(dist_pre_km)]
   d[, `:=`(y = as.integer(rec_post), l_prior = log1p(prior_nn), l_same = log1p(prior_nn_same), l_diff = log1p(prior_nn_diff),
            l_nat = log1p(prior_nat), l_eff_pre = log1p(eff_pre), l_eff_post = log1p(eff_post), l_effnat = log1p(eff_nat_pre),
@@ -6195,13 +6359,13 @@ step_meltdown_temporal <- quote({
   }
   tab <- bind_rows(tab, diff_test(models$C, "l_prior", "l_nat") |> mutate(model = "C"),
                    diff_test(models$B, "l_diff", "l_same") |> mutate(model = "B"))
-  write_csv(tab |> mutate(across(where(is.double), ~ signif(.x, 4))), "data/derived/meltdown_temporal_results.csv")
+  write_csv(tab |> mutate(across(where(is.double), ~ signif(.x, 4))), paste0("data/derived/meltdown_temporal_results", tag, ".csv"))
   cat("Rows:", nrow(d), "| new records from", record_cutoff, ":", sum(d$y), "| species:", uniqueN(d$species), "\n")
   print(tab |> filter(term %in% c("l_prior", "l_same", "l_diff", "l_nat") | grepl(" - ", term)) |> mutate(across(where(is.double), ~ signif(.x, 3))), n = Inf)
   etable(models[c("A", "B", "C", "D")])
 })
 run_if_needed("meltdown_temporal", step_meltdown_temporal,
-  params = list(record_cutoff = 2015L, exclude_species = "Cyprinus rubrofuscus"),
+  params = list(record_cutoff = 2015L, exclude_species = "Cyprinus rubrofuscus", tag = ""),
   inputs = file.path(data_root, "outputs", "meltdown", "meltdown_rows.rds"),
   outputs = "data/derived/meltdown_temporal_results.csv")
 ```
@@ -6246,9 +6410,9 @@ predictor of a partner's arrival than other species that are just as widespread.
 #| label: step-meltdown-pairs
 step_meltdown_pairs <- quote({
   suppressPackageStartupMessages({ library(tidyverse); library(data.table); library(fixest) })
-  md <- readRDS(file.path(data_root, "outputs", "meltdown", "meltdown_rows.rds"))
-  rec <- readRDS(file.path(data_root, "outputs", "meltdown", "records_confirmed.rds"))
-  origin <- read_csv("data/derived/meltdown_species_origin.csv", show_col_types = FALSE)
+  md <- readRDS(file.path(data_root, "outputs", "meltdown", paste0("meltdown_rows", tag, ".rds")))
+  rec <- readRDS(file.path(data_root, "outputs", "meltdown", paste0("records_confirmed", tag, ".rds")))
+  origin <- read_csv(paste0("data/derived/meltdown_species_origin", tag, ".csv"), show_col_types = FALSE)
   pairs <- read_csv("data/manual/facilitation_pairs.csv", show_col_types = FALSE)
   miss <- setdiff(c(pairs$helper, pairs$beneficiary), origin$species)
   if (length(miss)) stop("Not in the species set: ", paste(miss, collapse = ", "))
@@ -6263,7 +6427,7 @@ step_meltdown_pairs <- quote({
   for (v in c("lake_share", "l_upland", "slope", "l_locks", "l_dams", "l_nav")) set(d, which(is.na(d[[v]])), v, 0)
   H <- max(c(md$hid, rec$hid))
   pre <- rec[n_pre > 0]
-  pre_nn <- split(pre[status %in% 4:5, hid], pre[status %in% 4:5, species])
+  pre_nn <- split(pre[status %in% nn_codes, hid], pre[status %in% nn_codes, species])
   pre_nat <- split(pre[status == 1L, hid], pre[status == 1L, species])
   pre_any <- split(pre$hid, pre$species)
   ind <- function(h) { v <- logical(H); v[h] <- TRUE; v }
@@ -6385,15 +6549,16 @@ step_meltdown_pairs <- quote({
               run_variant(rev_pairs, "reverse direction, habitat controls", cc = ctrl_hab))
   res <- compact(res)
   summ <- map_dfr(res, "summary"); per_b <- map_dfr(res, "per_b")
-  write_csv(summ |> mutate(across(where(is.double), ~ signif(.x, 4))), "data/derived/meltdown_pairs_results.csv")
-  write_csv(per_b |> mutate(across(where(is.double), ~ signif(.x, 4))), "data/derived/meltdown_pairs_by_beneficiary.csv")
-  write_csv(map_dfr(res, "perm") |> mutate(beta = signif(beta, 4)), "data/derived/meltdown_pairs_placebo_betas.csv")
+  write_csv(summ |> mutate(across(where(is.double), ~ signif(.x, 4))), paste0("data/derived/meltdown_pairs_results", tag, ".csv"))
+  write_csv(per_b |> mutate(across(where(is.double), ~ signif(.x, 4))), paste0("data/derived/meltdown_pairs_by_beneficiary", tag, ".csv"))
+  write_csv(map_dfr(res, "perm") |> mutate(beta = signif(beta, 4)), paste0("data/derived/meltdown_pairs_placebo_betas", tag, ".csv"))
   print(summ, width = Inf)
   print(per_b |> filter(variant == "all pairs") |> dplyr::select(beneficiary, rows, events, share_helper, events_with_helper,
         rate_with, rate_without, beta, se), n = Inf, width = Inf)
 })
 run_if_needed("meltdown_pairs", step_meltdown_pairs,
-  params = list(exclude_species = "Cyprinus rubrofuscus", match_factor = 2, min_candidates = 10L, n_perm = 199L, perm_seed = 11L),
+  params = list(exclude_species = "Cyprinus rubrofuscus", match_factor = 2, min_candidates = 10L, n_perm = 199L, perm_seed = 11L,
+                tag = "", nn_codes = 4:5),
   inputs = c("data/manual/facilitation_pairs.csv", "data/derived/meltdown_species_origin.csv",
              file.path(data_root, "outputs", "meltdown", c("meltdown_rows.rds", "records_confirmed.rds", "subcatchment_habitat.rds"))),
   outputs = c("data/derived/meltdown_pairs_results.csv", "data/derived/meltdown_pairs_by_beneficiary.csv",
@@ -7193,23 +7358,243 @@ run_if_needed("threatened_overlap", step_threatened_overlap,
 
 ## 9. Native-refugia overlay (extension)
 
-<!-- FILL IN: compare against Wang et al. (2026)-style thermal-refugia
-     zones using the same FutureStreams data. Section 6, step 7 -->
+A thermal-refugia overlay in the style of Wang et al. (2026) is not built. 9a asks the simpler
+"double jeopardy" question: under future climate, does the number of non-native species that
+find suitable water rise most where threatened native species are concentrated?
+
+### 9a. Future non-native stacks, 2041-2060 (2026-12-26)
+
+The 409 future maps of 5f, cut at each species' current max-TSS threshold, stacked as in 6l
+over the cells where the species is non-native (status 4-5). Status does not change in the
+future: a species counts where it is non-native today. Per scenario (two ensembles × SSP1-2.6,
+SSP3-7.0): the future non-native richness, its change from today, and the number of species
+that gain or lose suitability in a cell. Also: whether the gains fall where threatened native
+species are concentrated (8a), the "double jeopardy" question (Q5) in its simplest form.
 
 ```{r}
-#| label: refugia-overlay
-#| eval: false
+#| label: step-stacks-future
+step_stacks_future <- quote({
+  suppressPackageStartupMessages({ library(tidyverse); library(terra); library(data.table) })
+  dom <- readRDS(file.path(data_root, "outputs", "domain", "domain_predictors.rds"))
+  rs <- readRDS(file.path(data_root, "outputs", "domain", "domain_river_systems.rds"))
+  template <- rast(file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif"))[[1]]
+  out_dir <- file.path(data_root, "outputs", "stacked_future"); dir.create(out_dir, showWarnings = FALSE)
+  n <- nrow(dom)
+  sp_tab <- read_csv("data/derived/worms_habitat_check.csv", show_col_types = FALSE) |> filter(in_stacks) |>
+    transmute(species = species_requested,
+              group = case_when(taxon_group == "Fish" ~ "fish", startsWith(taxon_group, "Plant") ~ "plants", TRUE ~ "invertebrates"))
+  thr <- read_csv("data/derived/sdm_v2_thresholds.csv", show_col_types = FALSE) |> distinct(species, .keep_all = TRUE)
+  st <- list()
+  for (f in c("invert_status_cells.rds", "fish_status_cells.rds", "plant_status_cells.rds", "invert_iucn_status_cells.rds"))
+    st <- c(st, readRDS(file.path(data_root, "outputs", "domain", f))$status)
+  z <- \() integer(n)
+  cur <- z(); fut <- setNames(lapply(scenarios, \(s) z()), scenarios)
+  gain <- fut; loss <- fut
+  summ <- vector("list", nrow(sp_tab))
+  for (i in seq_len(nrow(sp_tab))) {
+    sp <- sp_tab$species[i]; cl <- gsub("[^A-Za-z0-9]+", "_", sp); t0 <- thr$threshold[thr$species == sp]
+    nonnat <- as.integer(st[[sp]]) %in% 4:5
+    pc <- readRDS(file.path(sdm_v2_dir, paste0(cl, "_pred_current.rds"))); pc[is.na(pc)] <- 0
+    sc <- pc >= t0
+    cur <- cur + (sc & nonnat)
+    row <- tibble(species = sp, group = sp_tab$group[i], suit_now = sum(sc), nonnative_now = sum(sc & nonnat))
+    for (s in scenarios) {
+      pf <- readRDS(file.path(sdm_fut_dir, paste0(cl, "_pred_", s, ".rds"))); pf[is.na(pf)] <- 0
+      sf <- pf >= t0
+      fut[[s]] <- fut[[s]] + (sf & nonnat); gain[[s]] <- gain[[s]] + (sf & !sc & nonnat); loss[[s]] <- loss[[s]] + (!sf & sc & nonnat)
+      row[[paste0("suit_", s)]] <- sum(sf); row[[paste0("nonnative_", s)]] <- sum(sf & nonnat)
+    }
+    summ[[i]] <- row
+  }
+  summ <- bind_rows(summ)
+  write_csv(summ, "data/derived/stacks_future_species.csv")
+  to_rast <- function(vals, name) { r <- rast(template); v <- rep(NA_real_, ncell(r)); v[dom$cell] <- vals; values(r) <- v; names(r) <- name; r }
+  for (s in scenarios) {
+    writeRaster(to_rast(fut[[s]], "nonnative"), file.path(out_dir, paste0("nonnative_all_", s, ".tif")), overwrite = TRUE, gdal = "COMPRESS=DEFLATE")
+    writeRaster(to_rast(fut[[s]] - cur, "change"), file.path(out_dir, paste0("change_all_", s, ".tif")), overwrite = TRUE, gdal = "COMPRESS=DEFLATE")
+  }
+  # species-level change in non-native suitable area
+  sp_change <- map_dfr(scenarios, \(s) summ |> transmute(group, scenario = s, now = nonnative_now, fut = .data[[paste0("nonnative_", s)]])) |>
+    filter(now > 0) |> mutate(ratio = fut / now)
+  spc <- bind_rows(sp_change |> mutate(group = "all"), sp_change) |> group_by(scenario, group) |>
+    summarise(species = n(), median_ratio = median(ratio), share_gain = mean(ratio > 1), share_halved = mean(ratio < 0.5),
+              share_doubled = mean(ratio > 2), .groups = "drop")
+  write_csv(spc |> mutate(across(where(is.double), ~ signif(.x, 4))), "data/derived/stacks_future_species_change.csv")
+  # cells: by latitude band
+  band <- cut(dom$y, c(-60, -30, 0, 30, 45, 60, 70, 90))
+  lat <- map_dfr(scenarios, \(s) tibble(scenario = s, band, now = cur, fut = fut[[s]], gain = gain[[s]], loss = loss[[s]]) |>
+                   group_by(scenario, band) |>
+                   summarise(cells = n(), mean_now = mean(now), mean_fut = mean(fut), mean_change = mean(fut - now),
+                             mean_gain = mean(gain), mean_loss = mean(loss), share_up = mean(fut > now), share_down = mean(fut < now),
+                             .groups = "drop"))
+  tot <- map_dfr(scenarios, \(s) tibble(scenario = s, mean_now = mean(cur), mean_fut = mean(fut[[s]]), mean_gain = mean(gain[[s]]),
+                                        mean_loss = mean(loss[[s]]), share_up = mean(fut[[s]] > cur), share_down = mean(fut[[s]] < cur)))
+  write_csv(bind_rows(tot |> mutate(band = "all"), lat) |> mutate(across(where(is.double), ~ signif(.x, 4))),
+            "data/derived/stacks_future_by_latitude.csv")
+  # double jeopardy: do gains fall where threatened natives are concentrated? (per sub-catchment, 8a)
+  thr_sc <- readRDS(file.path(data_root, "outputs", "threatened", "subcatchment_threat_stacks.rds"))[n_assessed > 0]
+  dj <- map_dfr(scenarios, function(s) {
+    d <- data.table(h = rs$hybas_id, ch = fut[[s]] - cur)[!is.na(h), .(ch = mean(ch)), by = h]
+    d <- merge(d, thr_sc[, .(h, n_threat, n_assessed)], by = "h")
+    d[, share := n_threat / n_assessed]
+    hot <- d$n_threat >= quantile(d$n_threat[d$n_threat > 0], 0.9)
+    tibble(scenario = s, subcatchments = nrow(d), rho_change_threat = cor(d$ch, d$n_threat, method = "spearman"),
+           rho_change_share = cor(d$ch, d$share, method = "spearman"),
+           mean_change_threat_hotspots = mean(d$ch[hot]), mean_change_elsewhere = mean(d$ch[!hot]),
+           share_up_threat_hotspots = mean(d$ch[hot] > 0), share_up_elsewhere = mean(d$ch[!hot] > 0))
+  })
+  write_csv(dj |> mutate(across(where(is.double), ~ signif(.x, 4))), "data/derived/stacks_future_threatened.csv")
+  # figure: change in non-native richness, four scenarios
+  world_map <- map_data("world")
+  lim <- max(abs(quantile(unlist(lapply(scenarios, \(s) fut[[s]] - cur)), c(0.005, 0.995))))
+  panel <- function(s) {
+    r <- aggregate(to_rast(fut[[s]] - cur, "v"), 3, fun = "mean", na.rm = TRUE)
+    d <- as.data.frame(r, xy = TRUE); names(d)[3] <- "value"
+    ggplot() + geom_polygon(data = world_map, aes(long, lat, group = group), fill = "#efefef", colour = NA) +
+      geom_tile(data = d, aes(x, y, fill = pmax(pmin(value, lim), -lim))) +
+      geom_polygon(data = world_map, aes(long, lat, group = group), fill = NA, colour = "#9c9c9c", linewidth = 0.08) +
+      coord_fixed(1.3, xlim = c(-170, 180), ylim = c(-56, 80), expand = FALSE) +
+      scale_fill_gradient2(low = "#2166ac", mid = "#f7f7f7", high = "#b2182b", limits = c(-lim, lim), name = "Change") +
+      labs(title = scen_labels[[s]], x = NULL, y = NULL) + theme_minimal(base_size = 11) +
+      theme(panel.grid = element_blank(), axis.text = element_blank(), plot.title = element_text(size = 11))
+  }
+  png("outputs/figures/fig9_future_nonnative_change.png", width = 12, height = 18, units = "in", res = 150)
+  grid::grid.newpage(); grid::pushViewport(grid::viewport(layout = grid::grid.layout(4, 1)))
+  for (j in seq_along(scenarios)) print(panel(scenarios[j]), vp = grid::viewport(layout.pos.row = j, layout.pos.col = 1))
+  invisible(dev.off())
+  print(tot, width = Inf); print(spc |> filter(group == "all"), width = Inf); print(dj, width = Inf)
+  print(lat |> filter(scenario == scenarios[2]), width = Inf)
+})
+run_if_needed("stacks_future", step_stacks_future,
+  params = list(scenarios = c("all5_ssp126_2041_2060", "all5_ssp370_2041_2060", "cool3_ssp126_2041_2060", "cool3_ssp370_2041_2060"),
+                scen_labels = list(all5_ssp126_2041_2060 = "A. SSP1-2.6, 2041-2060, all five climate models: change in non-native species suitable",
+                                   all5_ssp370_2041_2060 = "B. SSP3-7.0, 2041-2060, all five climate models",
+                                   cool3_ssp126_2041_2060 = "C. SSP1-2.6, without the hot models IPSL and UKESM",
+                                   cool3_ssp370_2041_2060 = "D. SSP3-7.0, without the hot models IPSL and UKESM")),
+  inputs = c("data/derived/worms_habitat_check.csv", "data/derived/sdm_v2_thresholds.csv", "data/derived/sdm_v2_future_results.csv",
+             "data/derived/threatened_subcatchment_summary.csv"),
+  outputs = c("data/derived/stacks_future_species.csv", "data/derived/stacks_future_by_latitude.csv",
+              "data/derived/stacks_future_threatened.csv", "outputs/figures/fig9_future_nonnative_change.png"))
 ```
 
-## 10. Sensitivity / robustness checks
+## 10. Sensitivity / robustness checks (2026-12-26)
 
-<!-- FILL IN: vary overlap threshold, alternative null models, drop
-     highest-occurrence-count species to check they aren't driving results.
-     Section 6, step 8 -->
+The meltdown tests (parts 1-3, Section 6m) rerun under five changed assumptions. Each variant
+runs the *same* step code as the main analysis (`step_meltdown_data`, `step_meltdown_cross`,
+`step_meltdown_temporal`, `step_meltdown_pairs`) with changed settings, under its own stamp and
+with tagged output files (`meltdown_rows_<tag>.rds`, `meltdown_*_results_<tag>.csv`), so the
+main results stay as they are.
+
+| Tag | Change | Why |
+|---|---|---|
+| `ns3` | "native river system" (status 3) counted as non-native, in the rows and the prior counts | the upper Danube and Dnieper reservoirs are treated as invaded range in much of the literature (Section 3c) |
+| `p10` | v2 maps cut at P10 (10% of presence cells below) instead of max-TSS | the threshold decides which sub-catchments are eligible |
+| `nav` | corridor covariate from navigation-tagged OSM canals + hand-coded links only | most "other canal" links are small irrigation and drainage canals |
+| `nobenelux` | sub-catchments mostly in Belgium, the Netherlands or Luxembourg left out | 82% of the cells with ≥20 recorded non-native species lie there (recording hotspot, 6l) |
+| `notop10` | the 10 species with most GBIF records left out entirely | check that a few heavily recorded species do not drive the result |
+
+Effort from native species only is already a variant inside parts 1 and 2 (`eff_nat_pre`,
+model D). Part 1 uses 199 simulations here (999 in the main run). The corridor variant changes
+only the corridor covariate, so part 1, which has none, is not rerun for it.
+
+#### P10 thresholds for the v2 fits
 
 ```{r}
-#| label: robustness
-#| eval: false
+#| label: step-p10-thresholds-v2
+step_p10_thresholds_v2 <- quote({
+  suppressPackageStartupMessages(library(tidyverse))
+  inp <- load_sdm_v2_inputs()
+  thr <- read_csv("data/derived/sdm_v2_thresholds.csv", show_col_types = FALSE) |> distinct(species, .keep_all = TRUE)
+  out <- map_dfr(thr$species, function(sp) {
+    p <- readRDS(file.path(sdm_v2_dir, paste0(gsub("[^A-Za-z0-9]+", "_", sp), "_pred_current.rds")))
+    pres <- unique(inp$occ$row[inp$occ$species_requested == sp])
+    t10 <- unname(quantile(p[pres], omission, type = 1, na.rm = TRUE))
+    tibble(species = sp, threshold = t10, prevalence = mean(p >= t10, na.rm = TRUE), n_presence_cells = length(pres))
+  })
+  write_csv(out, "data/derived/sdm_v2_thresholds_p10.csv")
+  cmp <- inner_join(out, thr, by = "species", suffix = c("_p10", "_tss"))
+  cat("Species:", nrow(out), "| median threshold P10", median(out$threshold), "vs max-TSS", median(cmp$threshold_tss),
+      "| median prevalence P10", round(median(out$prevalence), 4), "vs max-TSS", round(median(cmp$prevalence_tss), 4), "\n")
+})
+run_if_needed("p10_thresholds_v2", step_p10_thresholds_v2,
+  params = list(omission = 0.10),
+  inputs = c("data/derived/sdm_v2_thresholds.csv", "data/derived/sdm_v2_results.csv"),
+  outputs = "data/derived/sdm_v2_thresholds_p10.csv")
+```
+
+#### Variant runs
+
+```{r}
+#| label: robustness-runs
+top10 <- read_csv("data/derived/records_full_by_species.csv", show_col_types = FALSE) |>
+  filter(species %in% read_csv("data/derived/worms_habitat_check.csv", show_col_types = FALSE)$species_requested[
+    read_csv("data/derived/worms_habitat_check.csv", show_col_types = FALSE)$in_stacks]) |>
+  slice_max(records, n = 10) |> pull(species)
+rob_variants <- list(
+  ns3 = list(nn_codes = 3:5),
+  p10 = list(thr_file = "data/derived/sdm_v2_thresholds_p10.csv"),
+  nav = list(osm_nav_only = TRUE),
+  nobenelux = list(drop_iso = c("NLD", "BEL", "LUX")),
+  notop10 = list(drop_species = top10))
+md_dir <- file.path(data_root, "outputs", "meltdown")
+for (v in names(rob_variants)) {
+  tag <- paste0("_", v)
+  pdat <- modifyList(meltdown_data_params, c(rob_variants[[v]], list(out_tag = tag)))
+  rows_f <- file.path(md_dir, paste0("meltdown_rows", tag, ".rds"))
+  rec_f <- file.path(md_dir, paste0("records_confirmed", tag, ".rds"))
+  orig_f <- paste0("data/derived/meltdown_species_origin", tag, ".csv")
+  run_if_needed(paste0("meltdown_data", tag), step_meltdown_data, params = pdat,
+    inputs = unique(c(meltdown_data_inputs, pdat$thr_file, "data/derived/records_full_by_species.csv")),
+    outputs = c(rows_f, rec_f, orig_f, paste0("data/derived/meltdown_rows_summary", tag, ".csv")))
+  if (v != "nav")
+    run_if_needed(paste0("meltdown_cross", tag), step_meltdown_cross, params = list(n_sim = 199L, sim_seed = 7L, tag = tag),
+      inputs = rows_f, outputs = paste0("data/derived/meltdown_cross_results", tag, ".csv"))
+  run_if_needed(paste0("meltdown_temporal", tag), step_meltdown_temporal,
+    params = list(record_cutoff = 2015L, exclude_species = "Cyprinus rubrofuscus", tag = tag),
+    inputs = rows_f, outputs = paste0("data/derived/meltdown_temporal_results", tag, ".csv"))
+  run_if_needed(paste0("meltdown_pairs", tag), step_meltdown_pairs,
+    params = list(exclude_species = "Cyprinus rubrofuscus", match_factor = 2, min_candidates = 10L, n_perm = 199L, perm_seed = 11L,
+                  tag = tag, nn_codes = pdat$nn_codes),
+    inputs = c("data/manual/facilitation_pairs.csv", orig_f, rows_f, rec_f, file.path(md_dir, "subcatchment_habitat.rds")),
+    outputs = paste0("data/derived/", c("meltdown_pairs_results", "meltdown_pairs_by_beneficiary", "meltdown_pairs_placebo_betas"),
+                     tag, ".csv"))
+}
+```
+
+#### Summary across variants
+
+```{r}
+#| label: step-robustness-summary
+step_robustness_summary <- quote({
+  suppressPackageStartupMessages(library(tidyverse))
+  tags <- c(main = "", setNames(paste0("_", names(rob_variants)), names(rob_variants)))
+  rd <- \(f) if (file.exists(f)) read_csv(f, show_col_types = FALSE) else NULL
+  out <- imap_dfr(tags, function(tag, v) {
+    cr <- rd(paste0("data/derived/meltdown_cross_results", tag, ".csv"))
+    tm <- rd(paste0("data/derived/meltdown_temporal_results", tag, ".csv"))
+    pr <- rd(paste0("data/derived/meltdown_pairs_results", tag, ".csv"))
+    rs <- rd(paste0("data/derived/meltdown_rows_summary", tag, ".csv"))
+    crx <- \(eff, s, col) { if (is.null(cr)) return(NA_real_); x <- cr[cr$effort == eff & cr$stat == s, col]; if (nrow(x)) x[[1]] else NA_real_ }
+    tmx <- \(m, term, col) { if (is.null(tm)) return(NA_real_); x <- tm[tm$model == m & tm$term == term, col]; if (nrow(x)) x[[1]] else NA_real_ }
+    prx <- \(var, col) { if (is.null(pr)) return(NA_real_); x <- pr[pr$variant == var, col]; if (nrow(x)) x[[1]] else NA_real_ }
+    tibble(variant = v, rows = if (is.null(rs)) NA else sum(rs$rows),
+           cross_ratio = crx("eff_any", "T", "ratio"), cross_z = crx("eff_any", "T", "z"),
+           cross_ratio_diff = crx("eff_any", "T_diff", "ratio"), cross_ratio_nateff = crx("eff_nat_pre", "T", "ratio"),
+           temporal_or = tmx("A", "l_prior", "odds_ratio_doubling"), temporal_p = tmx("A", "l_prior", "p"),
+           temporal_or_D = tmx("D", "l_prior", "odds_ratio_doubling"),
+           placebo_diff = tmx("C", "l_prior - l_nat", "estimate"), placebo_diff_p = tmx("C", "l_prior - l_nat", "p"),
+           pairs_beta = prx(pair_variants[1], "beta"), pairs_p = prx(pair_variants[1], "p_perm"),
+           pairs_beta_hab = prx(pair_variants[2], "beta"), pairs_p_hab = prx(pair_variants[2], "p_perm"),
+           reverse_beta = prx(pair_variants[3], "beta"), reverse_p = prx(pair_variants[3], "p_perm"))
+  })
+  write_csv(out |> mutate(across(where(is.double), ~ signif(.x, 4))), "data/derived/robustness_summary.csv")
+  print(as.data.frame(out), digits = 3)
+})
+run_if_needed("robustness_summary", step_robustness_summary,
+  params = list(pair_variants = c("all pairs", "all pairs, habitat controls", "reverse direction")),
+  inputs = c(Sys.glob("data/derived/meltdown_cross_results*.csv"), Sys.glob("data/derived/meltdown_temporal_results*.csv"),
+             Sys.glob("data/derived/meltdown_pairs_results*.csv")),
+  outputs = "data/derived/robustness_summary.csv")
 ```
 
 ## 11. Figures
