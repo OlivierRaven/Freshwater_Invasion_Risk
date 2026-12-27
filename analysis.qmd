@@ -7327,27 +7327,32 @@ step_threatened_overlap <- quote({
   write_csv(mods, "data/derived/threatened_species_models.csv")
   saveRDS(ex, file.path(od, "species_exposure.rds"))
 
-  # figure: bivariate map, threatened share x primed (tertiles), per sub-catchment, on the domain grid
+  # figure: bivariate map, threatened SHARE of assessed species x primed (tertiles), per sub-catchment.
+  # Share, not count: assessment coverage is uneven (Europe almost fully assessed), so raw counts map coverage.
+  # Sub-catchments with fewer than min_assessed assessed species get their own colour.
   template <- rast(file.path(data_root, "dynqual", "derived", "dynqual_baseline_1985_2014.tif"))[[1]]
   tc <- \(v) { q <- quantile(v[v > 0], c(1/3, 2/3), na.rm = TRUE); fifelse(v <= 0 | is.na(v), 1L, 1L + (v > q[1]) + (v > q[2])) }
-  a[, cls := (tc(n_threat) - 1L) * 3L + tc(primed)]
+  a[, cls := (tc(share_threat) - 1L) * 3L + tc(primed)]
+  a[n_assessed < min_assessed, cls := 10L]
   cls <- a$cls[match(rs$hybas_id, a$h)]
   r <- rast(template); values(r) <- NA; r[dom$cell] <- cls
-  pal <- c("#e8e8e8", "#ace4e4", "#5ac8c8", "#dfb0d6", "#a5add3", "#5698b9", "#be64ac", "#8c62aa", "#3b4994")
+  pal <- c("#e8e8e8", "#ace4e4", "#5ac8c8", "#dfb0d6", "#a5add3", "#5698b9", "#be64ac", "#8c62aa", "#3b4994", "#f3e6b3")
   rr <- aggregate(r, 3, fun = "modal", na.rm = TRUE)
   png("outputs/figures/fig8_threatened_vs_primed.png", width = 2400, height = 1300, res = 200)
   par(mar = c(1, 1, 3, 1))
-  plot(rr, col = pal, breaks = 0:9 + 0.5, legend = FALSE, axes = FALSE, box = FALSE, ylim = c(-56, 84), colNA = "white",
-       main = "Threatened native freshwater species (IUCN) and primed non-native species, per sub-catchment")
+  plot(rr, col = pal, breaks = 0:10 + 0.5, legend = FALSE, axes = FALSE, box = FALSE, ylim = c(-56, 84), colNA = "white",
+       main = "Share of assessed native freshwater species threatened (IUCN) and primed non-native species, per sub-catchment")
   lx <- -170; ly <- -50; s <- 6
   for (i in 1:3) for (j in 1:3) rect(lx + (j - 1) * s, ly + (i - 1) * s, lx + j * s, ly + i * s, col = pal[(i - 1) * 3 + j], border = NA)
-  text(lx + 1.5 * s, ly - 3, "primed non-native →", cex = 0.6); text(lx - 3, ly + 1.5 * s, "threatened →", srt = 90, cex = 0.6)
+  text(lx + 1.5 * s, ly - 4, "primed non-native →", cex = 0.6); text(lx - 4, ly + 1.5 * s, "share threatened →", srt = 90, cex = 0.6)
+  rect(lx + 4 * s, ly, lx + 5 * s, ly + s, col = pal[10], border = NA)
+  text(lx + 5.3 * s, ly + 0.5 * s, sprintf("fewer than %d species assessed", min_assessed), adj = 0, cex = 0.55)
   dev.off()
   cat("Species with range in the domain:", nrow(ex), "| threatened:", sum(ex$status == "threatened"), "\n")
   print(as.data.frame(scs), digits = 3); print(as.data.frame(exs), digits = 3); print(as.data.frame(mods), digits = 3)
 })
 run_if_needed("threatened_overlap", step_threatened_overlap,
-  params = list(threat_cats = c("CR", "EN", "VU"), presence_codes = 1:2, origin_codes = 1:2, primed_k = 5L, hot_q = 0.9),
+  params = list(threat_cats = c("CR", "EN", "VU"), presence_codes = 1:2, origin_codes = 1:2, primed_k = 5L, hot_q = 0.9, min_assessed = 10L),
   inputs = c(file.path(data_root, "outputs", "domain", c("domain_predictors.rds", "domain_river_systems.rds")),
              file.path(data_root, "outputs", "stacked_v2", c("primed_all_current.tif", "invaded_all_current.tif")),
              Sys.glob(file.path(data_root, "native_ranges", "iucn", "*_hybas_table", "*.csv"))),
