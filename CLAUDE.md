@@ -1483,6 +1483,9 @@ occurrence count comfortably above the marginal-species threshold.
   - **Change in water conditions, domain mean:** WT_mean +0.83 °C (all5, SSP1-2.6), +0.62 (cool3, SSP1-2.6), +1.25 (all5, SSP3-7.0), +0.95 (cool3, SSP3-7.0); 90th percentile +0.9 to +1.7 °C. Mean log flow +0.01 to +0.02. Share of domain cells outside the training range of any predictor: < 0.01%.
   - **Test species** (*Abramis brama*, 7.5 min for 4 scenarios): suitable share of the domain 5.36% now, 5.24-5.51% in 2041-2060; correlation with the current map 0.93-0.98 (lowest for all5 SSP3-7.0).
   - **Full batch started 02:00 on 2026-12-27**, one species per R process; about 7.5 min per species, so about 2 days for 409. Then step `stacks_future` (Section 9a).
+  - **Batch finished 16:19 on 2026-12-29: 409 of 409 species projected** (4 maps each). Median 7.5 min per species (1.8-19.6).
+    - One failed row stays as an audit trail: *Gammarus fasciatus*, "cannot open the connection" after 243 min. The Mac ran its battery flat and hibernated overnight 2026-12-28/29 (last power event 06:44, woke at 1% charge 10:38). Disk_OR was still mounted afterwards. The species succeeded on the automatic retry.
+    - The batch took about 2.6 days, against about 2 days expected, because of the hibernation.
 - **Fig. 8 switched to the threatened share, 2026-12-27** (step `threatened_overlap`, new param `min_assessed` = 10). The map now shows the share of assessed native species that are threatened (tertiles) against primed non-native species, with sub-catchments of fewer than 10 assessed species in their own colour (northern Canada, Patagonia, Arabia). Closes caveat (1) of the Q4 entry for the figure; the models already used the share. Model numbers changed only in the 4th decimal (tie order of the region mode).
 
 - **IUCN Red List version for the citation, 2026-12-27** (user: not in the download email or on the site; IUCN request reference 8a5aba50-9277-4a05-a12c-b318be5b6850).
@@ -1498,8 +1501,51 @@ occurrence count comfortably above the marginal-species threshold.
   - **Fix (hand corrections, my own knowledge, to verify):** Xinjiang (`CHN[73;96;34;50]`) is not native for *M. nipponense* (introduced to Central Asia with Chinese carp stockings) and uncertain for the four snails; *M. rosenbergii* not native anywhere in China (native Pakistan/India to South-East Asia, New Guinea, northern Australia; brought into China for aquaculture in 1976; New 2002, FAO Fisheries Technical Paper 428). Rows in `data/manual/invert_iucn_corrections.csv` and `invert_native_regions.csv`.
   - No other species is affected: of all fish and invertebrates without native range in Europe, only *Terapon theraps* is also corridor-reachable there (177 cells, Asi to Shatt al-Arab), left as is.
   - **Effect on the results is expected to be small:** corridor-reachable and "other" are both counted as non-native; the difference only enters the corridor covariate. Xinjiang cells moving from native to non-native or uncertain change the counts slightly.
-  - **Rerun pending, after the future batch** (the 8 GB Mac cannot take both): `invert_native`, `invert_iucn_status`, then the steps downstream (stacks, meltdown tests, validation, Q4, robustness, species map) and only then `stacks_future`.
+  - **Rerun done 2026-12-29** (after the future batch; the 8 GB Mac cannot take both): `invert_native`, `invert_iucn_status`, then the steps downstream (stacks, meltdown tests, validation, Q4, robustness, species map) and only then `stacks_future`. Details below.
   - ScienceEcosystem rejected its login on 2026-12-27, so no source search was possible; to redo once it is reconnected.
+  - **Rerun 2026-12-29: the fix was incomplete for the two prawns.**
+    - After the rerun, the four snails were "non-native, other" everywhere in Europe. *M. nipponense* and *M. rosenbergii* were still corridor-reachable in 51,348 European cells.
+    - **Cause:** the IUCN native maps of both also cover border sub-catchments outside China: Kazakhstan (Irtysh, Ili), Kyrgyzstan, western Mongolia, Afghanistan, Tajikistan, northern Pakistan/Kashmir, and for *M. nipponense* Qinghai. Those Kazakh Irtysh cells kept the Ob native.
+    - **Fix:** one more `not_native` row per prawn for `box[46;100;34;56]` (Central Asia and the Himalayan headwaters north of 34°N). My own knowledge, to verify; ScienceEcosystem still rejected its login.
+    - **Now:** all six species have 0 corridor-reachable cells in Europe. Known cases still 52 of 52.
+    - The first rerun chain was stopped once this was found, at the start of the robustness runs, and restarted from `edna_unconfirmed`.
+  - **Check of all species for the same pattern** (scratch script): species with ≥1,000 corridor-reachable European cells whose corridor link runs through a native river system outside greater Europe.
+    - The remaining hits are European native fish whose ranges also cover the Ob or the Shatt al-Arab (roach, perch, ide, ruffe, burbot, *Coregonus*, Arctic char, ninespine stickleback, *Alburnoides*, bleak, *Cobitis taenia*). Fine: they are native in Europe anyway.
+    - **One case left for the user:** goldfish (*Carassius auratus*) is native in the Ob and in Xinjiang in the sources (Tedesco/IUCN). That makes 49,283 European cells corridor-reachable for it. The cause is probably the older lumping of Siberian *Carassius* (now *C. gibelio*) into *C. auratus*. No effect on the non-native count (codes 4 and 5 both count); it only changes the corridor covariate. Left as is.
+  - **Effect of the Xinjiang fix on the results (first rerun, snails and the Xinjiang-only prawn rows), all negligible:**
+    - Part 1: obs/exp 1.0512 → 1.0515.
+    - Part 2: odds ratio per doubling 1.156 (unchanged); placebo difference 0.0401 → 0.0401 (p 0.452).
+    - Part 3: pair β 0.3705 (unchanged).
+    - Validation: 38,402 → 38,404 arrivals, lift 8.66.
+    - Q4: primed odds ratio 1.108 (was 1.108).
+  - **Second rerun (with the prawn box fix) finished 20:37 on 2026-12-29** (all steps from `edna_unconfirmed` to `species_map`; robustness 112.5 min, power test 48.9 min). Against the results from before any Xinjiang fix, everything changes only in the 3rd-4th decimal:
+    - Part 1: obs/exp 1.0512 → 1.0515 (z 9.6 → 9.7); native effort 1.199 → 1.1995.
+    - Part 2: odds ratio per doubling 1.156 (unchanged); placebo difference 0.0402 (p 0.45).
+    - Part 3: pair β 0.3705, reverse 0.5448 (unchanged); only the placebo-beneficiary means move in the 3rd decimal.
+    - Validation: 38,407 arrivals, lift 8.66.
+    - Q4: primed OR 1.108.
+    - Robustness: all five variants within 0.01 of before; every conclusion holds.
+
+- **Future non-native stacks, 2026-12-29** (`analysis.qmd` 9a, step `stacks_future`, 2.7 min; `data/derived/stacks_future_{by_latitude,species,species_change,threatened}.csv`; figure `outputs/figures/fig9_future_nonnative_change.png`). v2 projections for 2041-2060 cut at each species' current max-TSS threshold, counted only where the place is non-native (status 4-5), as in 6l.
+  - **Mean non-native species suitable per domain cell:** 12.5 now, against:
+
+    | Ensemble, scenario | Future | Mean gain | Mean loss | Cells up | Cells down |
+    |---|---|---|---|---|---|
+    | all5, SSP1-2.6 | 13.4 | 2.3 | 1.4 | 43% | 27% |
+    | all5, SSP3-7.0 | 13.8 | 3.4 | 2.0 | 47% | 31% |
+    | cool3, SSP1-2.6 | 13.0 | 1.7 | 1.2 | 38% | 27% |
+    | cool3, SSP3-7.0 | 13.2 | 2.4 | 1.7 | 42% | 30% |
+
+  - **Per species**, median ratio of future to current non-native suitable area: 1.07 (all5 SSP1-2.6), 1.09 (all5 SSP3-7.0), 1.05 and 1.07 (cool3). About two-thirds of species gain. Fish gain most (median 1.10-1.14 under all5), invertebrates 1.05-1.07, plants slightly lose (0.98-0.99). Hardly any species halves or doubles (≤ 1.8%).
+  - **Where:** the gains are poleward. All5 SSP3-7.0 by latitude band, mean change: 45-60°N +5.6 (80% of cells up), 60-70°N +2.7, 30-45°N +0.3; losses in the tropics and the south (0-30°N −1.3, 0-30°S −0.6, south of 30°S −1.0, where 57% of cells go down). Map: strong gains across European Russia, Fennoscandia, the Baltic, southern Siberia, Alaska and Canada, Hokkaido; losses in eastern Australia, the Pampas, South and South-East Asia, the Maghreb. Dropping the hot models (cool3) gives the same pattern, about a third weaker.
+  - **Against threatened native species (Q4 link):** the change in primed count is only weakly related to threatened species (Spearman with threatened count 0.06-0.08, with threatened share 0.08-0.10). In the top 10% sub-catchments by threatened count the mean change is about zero (−0.23 to +0.03) and 26-28% go up, against +0.33 to +0.85 and 48-51% elsewhere. So climate change by 2041-2060 shifts invader suitability north, mostly away from today's threatened-species hotspots, not into them (no "double jeopardy" signal at this scale; Q5 itself, native refugia, is not tested).
+  - Caveats: thresholds and status are today's; the models are fitted to current conditions (equilibrium); dispersal is not modelled (suitability ≠ spread).
+
+- **Injection-recovery (power) test of the meltdown tests, 2026-12-29** (`analysis.qmd` 6m, part 4, step `meltdown_power`, 48.9 min; `data/derived/meltdown_power_{temporal,pairs,summary}.csv`; user: "yes start that after it finises"). Question: if facilitation were real, would our tests have seen it? A known effect is planted in the real outcomes (each row without a new arrival flips to an arrival with probability q = (plogis(η+δx) − p)/(1 − p)), then the test is refitted.
+  - **Part A, general facilitation by non-natives beyond the native placebo** (model C, 30 replicates per size). Planted odds ratio per doubling of prior non-natives 1.05, 1.10, 1.20 (adding on average 2,016, 4,091 and 8,325 arrivals to the 26,480): the estimated difference rose by 0.070, 0.134 and 0.260, matching the planted 0.070, 0.138 and 0.263, and the non-native − native difference was positive and significant in **30 of 30 replicates at every size (power 1)**.
+  - **Part B, one-way facilitation in the documented pairs** (20 replicates per size, 99 placebo permutations each). Planted forward odds ratio 1.5, 2, 3 (reverse left as observed): recovered shift 0.42, 0.70, 1.12 (planted 0.41, 0.69, 1.10); placebo test significant in 20 of 20 at every size; forward > reverse asymmetry detected in 85% at OR 1.5 and 100% at OR 2 and 3.
+  - **Bounds from the observed data:** part A, non-native − native difference 0.040 (SE 0.053), upper 95% 0.145, so **general facilitation stronger than OR 1.10 per doubling of prior invaders (beyond what native species predict) is ruled out**. Part B, forward − reverse −0.17 (SE 0.14), one-sided upper 95% 0.057, so **a one-way advantage of documented helpers stronger than OR 1.06 is ruled out**.
+  - **Reading:** the tests are sensitive and unbiased: they recover planted effects of modest size (OR 1.05 per doubling; OR 1.5 for a pair) almost exactly, and would have flagged them. The null results for one-way facilitation are therefore informative: at global scale, facilitation among freshwater invaders is either absent or smaller than these bounds. What the data do show is specific, symmetric co-arrival of documented partners. This turns the 'negative' result into a bounded, citable answer to the meltdown question.
 ---
 
 ## 11. Immediate next actions

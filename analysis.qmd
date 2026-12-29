@@ -6649,6 +6649,171 @@ run_if_needed("meltdown_pairs_timing", step_meltdown_pairs_timing,
   outputs = c("data/derived/meltdown_pairs_timing.csv", "data/derived/meltdown_pairs_timing_by_pair.csv"))
 ```
 
+#### Meltdown test, part 4: could the tests have found facilitation? (2026-12-29)
+
+Parts 2-3 found no sign of facilitation beyond "attractive places gain every species" (part 2,
+model C) and no one-way effect between documented partners (part 3: reverse ≥ forward; 3b: no
+timing priority). A null result is only informative if the test could have detected a real
+effect. **Injection-recovery**: a known facilitation effect is planted into the *real* outcomes,
+and the test is rerun to see how often it is found (power). Real arrivals are kept; only extra
+arrivals are added, so all the real spatial structure and noise stay in the data.
+
+- **Part A, general facilitation by non-natives** (part 2, model C). From the fitted model C,
+  each row without a new record gains one with probability q = (plogis(η + δ·l_prior) − p) / (1 − p),
+  η the fitted log-odds, p = plogis(η): new arrivals become more likely where more non-native
+  species were already recorded, and native species are given no such effect. Planted effects
+  `or_doubling` (odds ratio per doubling of prior non-native species, δ = log(OR)/log 2).
+  Power = share of `n_rep_temporal` replicates in which the non-native − native difference is
+  positive with p < 0.05.
+- **Part B, one-way facilitation between documented partners** (part 3, all pairs). Rows of each
+  beneficiary with a documented helper recorded before 2015 (x = TRUE) gain arrivals with odds
+  multiplied by `or_pair`; the reverse direction is left as it is. Per replicate: β of the
+  planted data, placebo helpers (`n_perm_pair` permutations, as in part 3), and the
+  forward − reverse contrast z = (β_f − β_r) / √(se_f² + se_r²). Power = share of replicates with
+  placebo p ≤ 0.05, and with a one-sided asymmetry p < 0.05.
+- **Analytic bounds** from the observed fits: the upper end of the 95% interval of the
+  non-native − native difference (part A) and of forward − reverse (part B, one-sided).
+
+```{r}
+#| label: step-meltdown-power
+step_meltdown_power <- quote({
+  suppressPackageStartupMessages({ library(tidyverse); library(data.table); library(fixest) })
+  md <- readRDS(file.path(data_root, "outputs", "meltdown", "meltdown_rows.rds"))
+  rec <- readRDS(file.path(data_root, "outputs", "meltdown", "records_confirmed.rds"))
+  pairs <- read_csv("data/manual/facilitation_pairs.csv", show_col_types = FALSE)
+  d <- md[!rec_pre & !species %in% exclude_species & !is.na(dist_pre_km)]
+  d[, `:=`(y = as.integer(rec_post), l_prior = log1p(prior_nn), l_nat = log1p(prior_nat), l_eff_pre = log1p(eff_pre),
+           l_eff_post = log1p(eff_post), l_dist = log1p(dist_pre_km), l_port = log1p(port), l_sys = log1p(sysport),
+           hfp = fifelse(is.na(hfp2014), 0, hfp2014))]
+  d <- d[species %in% d[, .(e = sum(y)), by = species][e > 0, species]]   # the rows the fixed-effect model keeps
+  y_real <- d$y
+  ctrl <- "maxp + suit_share + l_eff_pre + l_eff_post + hfp + l_port + l_sys + l_dist + same_sys_pre + corr_pre"
+  fe <- \(fm, dat) feglm(as.formula(fm), data = dat, family = binomial(), cluster = ~m, notes = FALSE, warn = FALSE)
+  t0 <- Sys.time()
+
+  # ---- part A: general facilitation by non-natives, against the native placebo ----
+  fm_c <- paste("y ~ l_prior + l_nat +", ctrl, "| species")
+  diff_c <- function(m) {
+    v <- vcov(m); est <- coef(m)[["l_prior"]] - coef(m)[["l_nat"]]
+    se <- sqrt(v["l_prior", "l_prior"] + v["l_nat", "l_nat"] - 2 * v["l_prior", "l_nat"])
+    c(diff = est, se = se, p = 2 * pnorm(-abs(est / se)))
+  }
+  m0 <- fe(fm_c, d); obs_a <- diff_c(m0)
+  eta <- predict(m0, newdata = d, type = "link"); stopifnot(!anyNA(eta), length(eta) == nrow(d))
+  p0 <- plogis(eta)
+  set.seed(seed)
+  res_a <- map_dfr(or_doubling, function(or) {
+    delta <- log(or) / log(2)
+    q <- pmax((plogis(eta + delta * d$l_prior) - p0) / (1 - p0), 0); q[y_real == 1L] <- 0
+    map_dfr(seq_len(n_rep_temporal), function(r) {
+      d[, y := as.integer(y_real == 1L | runif(.N) < q)]
+      bind_cols(tibble(or_doubling = or, rep = r, added = sum(d$y) - sum(y_real)), as_tibble_row(diff_c(fe(fm_c, d))))
+    })
+  })
+  d[, y := y_real]
+  cat("Part A done,", round(difftime(Sys.time(), t0, units = "mins"), 1), "min\n")
+
+  # ---- part B: one-way facilitation between documented partners (part 3, all pairs) ----
+  H <- max(c(md$hid, rec$hid))
+  pre <- rec[n_pre > 0]
+  pre_nn <- split(pre[status %in% 4:5, hid], pre[status %in% 4:5, species])
+  pre_nat <- split(pre[status == 1L, hid], pre[status == 1L, species])
+  pre_any <- split(pre$hid, pre$species); sp_pre <- names(pre_any)
+  ind <- function(h) { v <- logical(H); v[h] <- TRUE; v }
+  ctrl_p <- paste(ctrl, "+ l_onn + l_onat")
+  rows_for <- function(b, helpers) {           # as in part 3
+    db <- d[species == b]
+    if (!nrow(db) || !sum(db$y)) return(NULL)
+    x <- logical(nrow(db)); s_nn <- integer(nrow(db)); s_nat <- integer(nrow(db))
+    for (a in helpers) {
+      x <- x | ind(pre_any[[a]])[db$hid]
+      s_nn <- s_nn + ind(pre_nn[[a]])[db$hid]; s_nat <- s_nat + ind(pre_nat[[a]])[db$hid]
+    }
+    db[, `:=`(x = x, l_onn = log1p(pmax(prior_nn - s_nn, 0)), l_onat = log1p(pmax(prior_nat - s_nat, 0)))]
+    db
+  }
+  fit_beta <- function(dat) {
+    m <- tryCatch(fe(paste("y ~ x +", ctrl_p, "| species"), dat), error = function(e) NULL)
+    if (is.null(m) || !"xTRUE" %in% names(coef(m))) return(c(beta = NA, se = NA))
+    c(beta = coef(m)[["xTRUE"]], se = se(m)[["xTRUE"]])
+  }
+  cands <- function(a, b, helpers_b) {        # placebo helpers, any origin, as in part 3
+    db_h <- d[species == b, hid]
+    share <- function(s) mean(ind(pre_any[[s]])[db_h])
+    pool <- setdiff(sp_pre, c(b, helpers_b))
+    sh <- vapply(pool, share, numeric(1)); sa <- share(a)
+    if (sa == 0) return(character(0))
+    sh <- sh[sh > 0]; lr <- abs(log(sh / sa))
+    keep <- names(lr)[lr <= log(match_factor)]
+    if (length(keep) < min_candidates) keep <- names(sort(lr))[seq_len(min(min_candidates, length(lr)))]
+    keep
+  }
+  ben <- split(pairs$helper, pairs$beneficiary)
+  real <- rbindlist(imap(ben, \(h, b) rows_for(b, h)), use.names = TRUE)
+  ben <- ben[names(ben) %in% unique(real$species)]
+  rev_ben <- split(pairs$beneficiary, pairs$helper)
+  rev_real <- rbindlist(imap(rev_ben, \(h, b) rows_for(b, h)), use.names = TRUE)
+  obs_f <- fit_beta(real); obs_r <- fit_beta(rev_real)   # planting changes only beneficiaries' outcomes, not the reverse rows
+  m_f <- fe(paste("y ~ x +", ctrl_p, "| species"), real)
+  eta_f <- predict(m_f, newdata = real, type = "link")
+  ok_f <- !is.na(eta_f)                          # beneficiaries the model keeps
+  cand <- imap(ben, \(h, b) map(set_names(h), \(a) cands(a, b, h)))
+  perm_beta <- function() map_dbl(seq_len(n_perm_pair), function(r) {
+    dat <- rbindlist(imap(cand, \(cl, b) {
+      hs <- unique(vapply(cl, \(cc) if (length(cc)) sample(cc, 1) else NA_character_, character(1)))
+      hs <- hs[!is.na(hs)]
+      if (!length(hs)) NULL else rows_for(b, hs)
+    }), use.names = TRUE)
+    fit_beta(dat)[["beta"]]
+  })
+  res_b <- map_dfr(or_pair, function(or) {
+    p_f <- plogis(eta_f)
+    q <- ifelse(ok_f & real$x & real$y == 0L, pmax((plogis(eta_f + log(or)) - p_f) / (1 - p_f), 0), 0)
+    map_dfr(seq_len(n_rep_pair), function(r) {
+      real_p <- copy(real)[, y := as.integer(y == 1L | runif(.N) < q)]
+      d[real_p, y := i.y, on = .(species, hid)]
+      bf <- fit_beta(real_p); perm <- perm_beta()
+      d[, y := y_real]
+      z <- (bf[["beta"]] - obs_r[["beta"]]) / sqrt(bf[["se"]]^2 + obs_r[["se"]]^2)
+      tibble(or_pair = or, rep = r, added = sum(real_p$y) - sum(real$y), beta = bf[["beta"]], se = bf[["se"]],
+             placebo_mean = mean(perm, na.rm = TRUE), p_perm = (1 + sum(perm >= bf[["beta"]], na.rm = TRUE)) / (1 + sum(!is.na(perm))),
+             beta_reverse = obs_r[["beta"]], z_asym = z, p_asym = pnorm(-z))
+    })
+  })
+  stopifnot(identical(d$y, y_real))
+  cat("Part B done,", round(difftime(Sys.time(), t0, units = "mins"), 1), "min\n")
+
+  # ---- summaries and analytic bounds ----
+  summ_a <- res_a |> group_by(or_doubling) |>
+    summarise(reps = n(), added_mean = mean(added), diff_mean = mean(diff), shift = mean(diff) - obs_a[["diff"]],
+              planted_delta = log(first(or_doubling)) / log(2), power = mean(diff > 0 & p < 0.05), .groups = "drop")
+  summ_b <- res_b |> group_by(or_pair) |>
+    summarise(reps = n(), added_mean = mean(added), beta_mean = mean(beta), shift = mean(beta) - obs_f[["beta"]],
+              planted_delta = log(first(or_pair)), power_placebo = mean(p_perm <= 0.05), power_asym = mean(p_asym < 0.05),
+              .groups = "drop")
+  se_fr <- sqrt(obs_f[["se"]]^2 + obs_r[["se"]]^2)
+  bounds <- tibble(
+    test = c("A: non-native minus native, per doubling", "B: forward minus reverse (one-sided)"),
+    observed = c(obs_a[["diff"]], obs_f[["beta"]] - obs_r[["beta"]]),
+    se = c(obs_a[["se"]], se_fr),
+    upper95 = c(obs_a[["diff"]] + 1.96 * obs_a[["se"]], obs_f[["beta"]] - obs_r[["beta"]] + 1.645 * se_fr)) |>
+    mutate(or_upper = exp(upper95 * c(log(2), 1)))
+  write_csv(res_a |> mutate(across(where(is.double), ~ signif(.x, 4))), "data/derived/meltdown_power_temporal.csv")
+  write_csv(res_b |> mutate(across(where(is.double), ~ signif(.x, 4))), "data/derived/meltdown_power_pairs.csv")
+  write_csv(bind_rows(summ_a |> mutate(part = "A"), summ_b |> mutate(part = "B"), bounds |> mutate(part = "bound")) |>
+              mutate(across(where(is.double), ~ signif(.x, 4))), "data/derived/meltdown_power_summary.csv")
+  cat("Observed part A difference:", round(obs_a, 4), "| part B forward:", round(obs_f, 4), "reverse:", round(obs_r, 4), "\n")
+  print(summ_a, width = Inf); print(summ_b, width = Inf); print(bounds, width = Inf)
+})
+run_if_needed("meltdown_power", step_meltdown_power,
+  params = list(exclude_species = "Cyprinus rubrofuscus", or_doubling = c(1.05, 1.10, 1.20), n_rep_temporal = 30L,
+                or_pair = c(1.5, 2, 3), n_rep_pair = 20L, n_perm_pair = 99L, match_factor = 2, min_candidates = 10L, seed = 29L),
+  inputs = c("data/manual/facilitation_pairs.csv",
+             file.path(data_root, "outputs", "meltdown", c("meltdown_rows.rds", "records_confirmed.rds"))),
+  outputs = c("data/derived/meltdown_power_temporal.csv", "data/derived/meltdown_power_pairs.csv",
+              "data/derived/meltdown_power_summary.csv"))
+```
+
 ### 6d. Null-model test
 
 <!-- FILL IN: spatial randomization null-model test on the refitted,

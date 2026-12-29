@@ -1,0 +1,9 @@
+or_doubling,reps,added_mean,diff_mean,shift,planted_delta,power,part,or_pair,beta_mean,power_placebo,power_asym,test,observed,se,upper95,or_upper
+1.05,30,2016,0.1103,0.07012,0.07039,1,A,NA,NA,NA,NA,NA,NA,NA,NA,NA
+1.1,30,4091,0.1745,0.1344,0.1375,1,A,NA,NA,NA,NA,NA,NA,NA,NA,NA
+1.2,30,8325,0.3006,0.2604,0.263,1,A,NA,NA,NA,NA,NA,NA,NA,NA,NA
+NA,20,177.1,NA,0.4183,0.4055,NA,B,1.5,0.7888,1,0.85,NA,NA,NA,NA,NA
+NA,20,308.7,NA,0.701,0.6931,NA,B,2,1.071,1,1,NA,NA,NA,NA,NA
+NA,20,524.6,NA,1.119,1.099,NA,B,3,1.49,1,1,NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,NA,NA,bound,NA,NA,NA,NA,"A: non-native minus native, per doubling",0.04016,0.05327,0.1446,1.105
+NA,NA,NA,NA,NA,NA,NA,bound,NA,NA,NA,NA,B: forward minus reverse (one-sided),-0.1744,0.1409,0.05748,1.059

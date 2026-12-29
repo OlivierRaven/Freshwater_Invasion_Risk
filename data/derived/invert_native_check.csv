@@ -41,9 +41,9 @@ Mytilopsis leucophaeata,Bivalve,medium,7544,0,43086,25719,292,0.469,0,0.045,0.01
 Rhithropanopeus harrisii,Crab,medium,11756,0,46150,25202,174,0.259,0,0.144,0.029,0.569,NA,NA,150,0.24,USA:33 BEL:13 none:13 FIN:12 NLD:8
 Eriocheir sinensis,Crab,medium,34857,0,10741,1854,605,0.069,0,0,0,0.931,NA,NA,550,0,NLD:192 DEU:131 BEL:124 GBR:49 SWE:18
 Cipangopaludina japonica,Gastropod,medium,5554,74002,0,0,375,0.168,0.091,0,0,0.741,NA,NA,269,0,USA:265 none:6 CAN:4 KOR:2 CHN:1
-Sinotaia quadrata,Gastropod,medium,76124,5554,76113,85221,488,0.516,0.453,0.002,0,0.029,NA,NA,6,0,ARG:6 ITA:2 VNM:2 BRA:1 ESP:1
-Gyraulus chinensis,Gastropod,low,141809,35500,46393,75451,562,0.938,0,0,0.025,0.037,NA,NA,24,0,ESP:7 FRA:6 CZE:3 ITA:3 none:3
-Orientogalba ollula,Gastropod,low,93373,13825,64050,84441,348,0.994,0,0,0,0.006,NA,NA,0,NA,none:2
+Sinotaia quadrata,Gastropod,medium,69725,11953,41919,10439,488,0.516,0.453,0.002,0,0.029,NA,NA,6,0,ARG:6 ITA:2 VNM:2 BRA:1 ESP:1
+Gyraulus chinensis,Gastropod,low,135410,41899,12199,669,562,0.938,0,0,0,0.062,NA,NA,24,0,ESP:7 FRA:6 CZE:3 ITA:3 none:3
+Orientogalba ollula,Gastropod,low,86974,20224,29856,9659,348,0.994,0,0,0,0.006,NA,NA,0,NA,none:2
 Potamocorbula amurensis,Bivalve,medium,14062,463,60007,3592,69,0.319,0,0.043,0,0.638,NA,NA,17,0,USA:17 NLD:12 BEL:8 none:6 CHN:1
 Corbicula largillierti,Bivalve,low,36188,38277,7888,1336,363,0.019,0,0,0,0.981,NA,NA,297,0,USA:184 BRA:62 ARG:51 MEX:33 DEU:7
 Pomacea canaliculata,Gastropod,medium,25111,19160,4735,6064,1435,0.273,0.034,0.008,0.01,0.674,NA,NA,766,0,JPN:163 USA:157 KOR:115 ECU:81 TWN:74
