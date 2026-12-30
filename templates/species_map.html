@@ -38,6 +38,7 @@
   #layers label input { width: auto; margin: 0 6px 0 0; }
   #layers .sub { margin-left: 18px; }
   #layers .hd { font-weight: 600; margin-top: 4px; }
+  #info .cn { color: #444; margin-bottom: 2px; }
   #layers .quick button { margin: 4px 4px 0 0; }
 </style>
 </head>
@@ -52,7 +53,7 @@
   </div>
   <div id="pbody">
   <select id="group"><option value="">All groups</option></select>
-  <input id="search" list="splist" placeholder="Type a species name…" autocomplete="off">
+  <input id="search" list="splist" placeholder="Scientific or English name…" autocomplete="off">
   <datalist id="splist"></datalist>
   <button id="overview">Overview: all species</button>
   <div id="layers"></div>
@@ -60,6 +61,7 @@
   <div class="note" id="note"></div>
   </div>
 </div>
+<script src="rivers/index.js"></script>
 <script>
 /*DATA*/
 if (typeof DATA === "undefined") {
@@ -96,6 +98,44 @@ const BASES = [
 ];
 const water = L.tileLayer("https://tiles.arcgis.com/tiles/P3ePLMYs2RVChkJx/arcgis/rest/services/Esri_Hydro_Reference_Overlay/MapServer/tile/{z}/{y}/{x}",
   { maxNativeZoom: 10, maxZoom: 18, zIndex: 5, attribution: "Waterways: Esri Hydro Reference Overlay" });
+
+// ---- rivers: HydroRIVERS (RiverATLAS) lines by size, as in the river prawn map; cut into tiles that are
+//      loaded for the area in view (rivers/index.js lists the tiles that exist; step river_tiles) ----
+map.createPane("rivers"); map.getPane("rivers").style.zIndex = 350; map.getPane("rivers").style.pointerEvents = "none";
+const rivRend = L.canvas({ pane: "rivers", padding: 0.3 });
+const RIV_FROM = [2, 4, 6, 8], RIV_W = [1.1, 0.75, 0.5, 0.35], RIV_TS = [360, 10, 5, 2], RIV_COL = "#2a78d6";
+const rivTier = [0, 1, 2, 3].map(() => L.layerGroup());
+const rivers = L.layerGroup();
+const rivHave = typeof RIVIDX === "undefined" ? null : RIVIDX.map(a => new Set(a));
+const rivAsked = new Set();
+const rivWeight = t => Math.min(4, RIV_W[t] * (1 + (map.getZoom() - RIV_FROM[t]) * 0.5));
+function RIV(t, id, lines) {   // called by each tile file
+  L.polyline(lines.map(l => l.map(p => [p[1], p[0]])),
+    { renderer: rivRend, color: RIV_COL, weight: rivWeight(t), opacity: 0.8, interactive: false }).addTo(rivTier[t]);
+}
+function rivUpdate() {
+  if (!rivHave || !map.hasLayer(rivers)) return;
+  const z = map.getZoom(), b = map.getBounds();
+  for (let t = 0; t < 4; t++) {
+    if (z < RIV_FROM[t]) { rivers.removeLayer(rivTier[t]); continue; }
+    rivers.addLayer(rivTier[t]);
+    rivTier[t].eachLayer(l => l.setStyle({ weight: rivWeight(t) }));
+    const ts = RIV_TS[t], ids = [];
+    if (t === 0) ids.push("all");
+    else {
+      const x0 = Math.floor(Math.max(-180, b.getWest()) / ts), x1 = Math.floor(Math.min(179.999, b.getEast()) / ts);
+      const y0 = Math.floor(Math.max(-90, b.getSouth()) / ts), y1 = Math.floor(Math.min(89.999, b.getNorth()) / ts);
+      for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) ids.push(x + "_" + y);
+    }
+    ids.forEach(id => {
+      const k = t + "/" + id; if (rivAsked.has(k) || !rivHave[t].has(id)) return;
+      rivAsked.add(k);
+      const sc = document.createElement("script"); sc.src = `rivers/t${t}/${id}.js`; document.head.appendChild(sc);
+    });
+  }
+}
+map.on("zoomend moveend", rivUpdate); rivers.on("add", rivUpdate);
+map.attributionControl.addAttribution("Rivers: HydroRIVERS / RiverATLAS (Lehner &amp; Grill 2013; Linke et al. 2019)");
 
 // ---- geometry decoding: rings/lines are [x0, y0, dx1, dy1, ...] in degrees x 1000 ----
 function dec(a) { const out = []; let x = 0, y = 0;
@@ -160,10 +200,10 @@ const subCache = {}, sysCache = {};
 const baseCtl = Object.fromEntries(BASES.map(b => [b[0], b[1]]));
 let baseIdx = Math.max(0, BASES.findIndex(b => b[0] === localStorage.getItem("speciesMapBase")));
 BASES[baseIdx][1].addTo(map);
-if (!BASES[baseIdx][2]) water.addTo(map);
+rivers.addTo(map);
 L.control.layers(
   baseCtl,
-  { "Waterways (Esri)": water, "Records / overview": recLayer,
+  { "Rivers (HydroRIVERS, by size)": rivers, "Waterways with names (Esri)": water, "Records / overview": recLayer,
     "River systems with records": sysLayer, "Sub-catchments with records": subLayer, "Corridors: OSM navigation canals": corrOSM,
     "Corridors: OSM other canals (irrigation, drainage, untagged)": corrOther,
     "Corridors: water transfers (hand-coded, with sources)": corrTr,
@@ -188,7 +228,8 @@ const LAYERS = [
   [corrHand, "Hand-coded canal links (schematic)"],
   ["hd", "Other"],
   [dams, "Dams and locks (Global Dam Watch)"],
-  [water, "Waterways (Esri background)"]
+  [rivers, "Rivers by size (smaller ones appear when zooming in)"],
+  [water, "Waterways with names (Esri tiles)"]
 ];
 const layersDiv = document.getElementById("layers");
 // ---- background choice in the panel, kept in step with the layer control ----
@@ -198,9 +239,8 @@ BASES.forEach((b, i) => { const o = document.createElement("option"); o.value = 
 baseSel.value = baseIdx;
 layersDiv.appendChild(baseSel);
 function applyBase(i) {   // state after the background changed (from the panel or the layer control)
-  const wasLabelled = BASES[baseIdx][2];
   baseIdx = i; baseSel.value = i; localStorage.setItem("speciesMapBase", BASES[i][0]);
-  if (BASES[i][2]) map.removeLayer(water); else if (wasLabelled) water.addTo(map);
+  if (BASES[i][2]) map.removeLayer(water);   // labelled background: avoid names printed twice
   syncBoxes();
 }
 baseSel.onchange = () => {
@@ -249,8 +289,13 @@ reopen.onclick = () => setPanel("open");
 let saved = null; try { saved = localStorage.getItem("speciesMapPanel"); } catch (e) {}
 setPanel(saved || (window.innerWidth < 700 ? "min" : "open"));
 
-const byName = {};
-DATA.species.forEach(s => byName[s.n] = s);
+// search by scientific or English name: the list shows "Scientific name — English name"; typing either
+// name (any case) and pressing Enter also works
+const byName = {}, byKey = {};
+const label = s => s.c ? `${s.n} — ${s.c}` : s.n;
+DATA.species.forEach(s => { byName[s.n] = s; [s.n, s.c, label(s)].forEach(v => { if (v) byKey[v.toLowerCase()] = s; }); });
+function lookup(v) { v = (v || "").trim().toLowerCase(); return byKey[v] ||
+  (v.length > 2 ? DATA.species.find(s => s.n.toLowerCase().startsWith(v) || (s.c && s.c.toLowerCase().startsWith(v))) : null); }
 const groupSel = document.getElementById("group"), search = document.getElementById("search"),
       list = document.getElementById("splist"), info = document.getElementById("info"), note = document.getElementById("note");
 DATA.groups.forEach((g, i) => groupSel.add(new Option(g, i)));
@@ -258,7 +303,7 @@ function fillList() {
   const gi = groupSel.value;
   list.innerHTML = "";
   DATA.species.filter(s => gi === "" || s.g == gi).forEach(s => {
-    const o = document.createElement("option"); o.value = s.n; o.label = `${DATA.groups[s.g]}, ${fmt(s.r)} records`; list.appendChild(o);
+    const o = document.createElement("option"); o.value = label(s); o.label = `${DATA.groups[s.g]}, ${fmt(s.r)} records`; list.appendChild(o);
   });
 }
 groupSel.onchange = fillList; fillList();
@@ -292,6 +337,19 @@ function statusText(s, c) { return s.st ? (c ? "Status (most records): " + STATU
 
 // per-species data (points, sub-catchments, river systems) live in species_map_data/s<f>.js and are
 // loaded with a script tag when the species is picked (works when the page is opened as a local file)
+// GBIF website link for the records behind a point: plain latitude/longitude ranges, rounded (a WKT
+// POLYGON with long decimals was not read by the GBIF website). Thinned points: the whole grid cell
+// (cells are floor(x / t)); other points: +- 0.01 degree. Padded by 0.0005 because places are rounded to 0.001.
+function gbifLink(key, x, y, t) {
+  let x0, y0, x1, y1;
+  if (t) { const k = Math.round(t * 1000);
+    x0 = Math.floor(Math.round(x * 1000) / k) * k / 1000; y0 = Math.floor(Math.round(y * 1000) / k) * k / 1000;
+    x1 = x0 + t; y1 = y0 + t; }
+  else { x0 = x - 0.01; x1 = x + 0.01; y0 = y - 0.01; y1 = y + 0.01; }
+  const r = v => (Math.round(v * 10000) / 10000).toString();
+  return `https://www.gbif.org/occurrence/search?taxonKey=${key}&decimalLatitude=${r(y0 - 0.0005)},${r(y1 + 0.0005)}` +
+         `&decimalLongitude=${r(x0 - 0.0005)},${r(x1 + 0.0005)}`;
+}
 const SPCACHE = {}, SPWAIT = {};
 function SPDATA(f, d) { SPCACHE[f] = d; (SPWAIT[f] || []).forEach(cb => cb(d)); delete SPWAIT[f]; }
 let current = null;
@@ -331,7 +389,7 @@ function drawSpecies(s, d) {
       .bindPopup(`<i><b>${s.n}</b></i><br>Sub-catchment (HydroBASINS level 8, ${DATA.sub_id[j]})<br>${fmt(n)} record${n > 1 ? "s" : ""}` +
                  (s.st ? "<br>" + statusText(s, c) : "")).addTo(subLayer);
   }
-  const p = d.p, pts = [], w = Math.max(0.01, d.t / 2);
+  const p = d.p, pts = [];
   let inDom = 0, nUnc = 0;
   for (let i = 0; i < p.length; i += 6) {
     const x = p[i] / 1000, y = p[i + 1] / 1000, n = p[i + 2], fy = p[i + 3], ly = p[i + 4], f = p[i + 5];
@@ -350,7 +408,7 @@ function drawSpecies(s, d) {
     L.circleMarker([y, x], { radius: n > 9 ? 5.5 : n > 1 ? 4.2 : 3.3, weight: wt, color: edge, fillColor: col, fillOpacity: 0.95 })
       .bindPopup(`<i><b>${s.n}</b></i><br>${fmt(n)} record${n > 1 ? "s" : ""} ` +
                  (d.t && f !== 14 ? `in this ${d.t}° cell (points thinned)` : "here") + yrs +
-                 `<br>${what}<br><a href="https://www.gbif.org/occurrence/search?taxon_key=${s.k}&geometry=POLYGON((${x-w} ${y-w},${x+w} ${y-w},${x+w} ${y+w},${x-w} ${y+w},${x-w} ${y-w}))" target="_blank">GBIF records near here</a>`)
+                 `<br>${what}<br><a href="${gbifLink(s.k, x, y, d.t && f !== 14 ? d.t : 0)}" target="_blank">GBIF records near here</a>`)
       .addTo(recLayer);
   }
   restack();
@@ -368,7 +426,7 @@ function drawSpecies(s, d) {
     `<div class="legend-row"><i class="sq" style="background:${bc};opacity:0.6"></i>Sub-catchment with a record (HydroBASINS level 8)</div>` +
     (s.st ? "<div style='color:#666'>Coloured by the status of most of their records.</div>" : "") +
     "<div style='color:#666'>A coloured river system shows which waters are connected to a record, not that the species lives in all of it.</div>";
-  info.innerHTML = `<div class="sp">${s.n}</div>${DATA.groups[s.g]}<br>${fmt(s.r)} GBIF records at ${fmt(s.np)} places ` +
+  info.innerHTML = `<div class="sp">${s.n}</div>${s.c ? `<div class="cn">${s.c}</div>` : ""}${DATA.groups[s.g]}<br>${fmt(s.r)} GBIF records at ${fmt(s.np)} places ` +
     `in ${fmt(d.b.length / 3)} sub-catchments and ${fmt(d.y.length / 3)} river systems; ` +
     `${Math.round(100 * inDom / s.r)}% of records in the river/lake domain` +
     (s.st ? "" : "<br><span style='color:#777'>Native/non-native status per place not built yet for this species.</span>") +
@@ -378,12 +436,13 @@ function drawSpecies(s, d) {
     leg + uncLeg + basinLeg + corridorLegend;
 }
 
-search.addEventListener("change", () => showSpecies(search.value));
-search.addEventListener("keydown", e => { if (e.key === "Enter") showSpecies(search.value); });
+function pickSearch() { const s = lookup(search.value); if (s) { search.value = label(s); showSpecies(s.n); } }
+search.addEventListener("change", pickSearch);
+search.addEventListener("keydown", e => { if (e.key === "Enter") pickSearch(); });
 document.getElementById("overview").onclick = showOverview;
 note.innerHTML = DATA.note;
 const h = decodeURIComponent(location.hash.slice(1));
-if (byName[h]) { search.value = h; showSpecies(h); } else showOverview();
+if (byName[h]) { search.value = label(byName[h]); showSpecies(h); } else showOverview();
 </script>
 </body>
 </html>

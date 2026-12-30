@@ -1546,6 +1546,63 @@ occurrence count comfortably above the marginal-species threshold.
   - **Part B, one-way facilitation in the documented pairs** (20 replicates per size, 99 placebo permutations each). Planted forward odds ratio 1.5, 2, 3 (reverse left as observed): recovered shift 0.42, 0.70, 1.12 (planted 0.41, 0.69, 1.10); placebo test significant in 20 of 20 at every size; forward > reverse asymmetry detected in 85% at OR 1.5 and 100% at OR 2 and 3.
   - **Bounds from the observed data:** part A, non-native − native difference 0.040 (SE 0.053), upper 95% 0.145, so **general facilitation stronger than OR 1.10 per doubling of prior invaders (beyond what native species predict) is ruled out**. Part B, forward − reverse −0.17 (SE 0.14), one-sided upper 95% 0.057, so **a one-way advantage of documented helpers stronger than OR 1.06 is ruled out**.
   - **Reading:** the tests are sensitive and unbiased: they recover planted effects of modest size (OR 1.05 per doubling; OR 1.5 for a pair) almost exactly, and would have flagged them. The null results for one-way facilitation are therefore informative: at global scale, facilitation among freshwater invaders is either absent or smaller than these bounds. What the data do show is specific, symmetric co-arrival of documented partners. This turns the 'negative' result into a bounded, citable answer to the meltdown question.
+
+- **Source sweep of the hand-coded native ranges, 2026-12-29** (user: "search for them and update and keep track of usefull sources and add good sources to the refrence.bib file. after checking many species do the rerun"). Aim: replace "my own knowledge, to verify" rows with public sources while ScienceEcosystem is offline.
+  - **Tracker:** `data/manual/source_checks.csv`, one row per check: date, species, file, claim checked, source, bib key, URL, finding, verdict, action. 36 rows.
+  - **Sources and how to reach them** (all public, no login):
+    - **USGS NAS fact sheets** (`nas.er.usgs.gov/queries/FactSheet.aspx?SpeciesID=`), each with a "Native Range" paragraph; species search through the NAS API v2. 25 species.
+    - **NatureServe Explorer API** (POST `explorer.natureserve.org/api/data/speciesSearch`): native/exotic flag per US state and Canadian province. State lists are records, not full ranges. 26 species.
+    - **USFWS Ecological Risk Screening Summaries** (PDFs on fws.gov; scripted curl gets HTTP 403, so they were fetched through the web tool and read with `pdftotext`): goldfish 2024, *Melanoides* 2017, *Gyraulus chinensis* 2025, *Corbicula largillierti* 2018, *Cherax destructor* 2019. They quote the primary literature (e.g. Kottelat & Freyhof 2007), so they serve as a sourced route to it.
+    - Copp et al. 2005 (*J Appl Ichthyol*, doi 10.1111/j.1439-0426.2005.00690.x; user-supplied PDF) for the native/non-native definitions: supports Section 3c (human agency, the time baseline, translocation within a country counts as introduction) and the "native river system" sensitivity run.
+  - **Reproducible step:** `analysis.qmd` 6h0, step `source_lookups` (1.7 min): pulls the NAS native-range text and the NatureServe flags into `data/derived/source_lookups_{nas,natureserve}.csv`, so each check can be redone.
+  - **references.bib:** 31 entries added (Copp2005, 5 ERSS, NatureServe2026, 24 `NAS_<species>`), 63 entries in total. Left uncommitted, as for all edits to that file.
+  - **Changes made (verdict "contradicts" or "partly contradicts"):**
+
+    | Species | Was | Now | Source |
+    |---|---|---|---|
+    | *Carassius auratus* (goldfish) | native in the Ob, Lena, Yenisei, Xinjiang, Syr Darya, and also the Dordogne, Salinas, Puyallup, Mackenzie, Madagascar, Sri Lanka; 69,324 European cells corridor-reachable | native only in East Asia (Amur to Pearl, Korea, Taiwan; Japan as the sources have it): 5 exotic outlet boxes; Europe 0 native, 0 corridor-reachable | ERSS Goldfish 2024 (Huckstorf & Freyhof 2013; Kottelat & Freyhof 2007); NAS 508 |
+    | *Micropterus salmoides* | James (Virginia) native | non-native in the Virginia Chesapeake rivers; New England row confirmed | NAS 401 (Page & Burr 2011) |
+    | *Melanoides tuberculata* | Europe uncertain | Europe not native | ERSS 2017 |
+    | *Euglesa casertana* | North America uncertain | North America native (new correction action `add_native`) | NatureServe (*Pisidium casertanum*) |
+    | *Gyraulus chinensis* | South Asia uncertain | native also India, Bangladesh, Sri Lanka, Nepal, Pakistan, PNG; Iran and the Russian Far East uncertain | ERSS 2025 (Köhler et al. 2012) |
+    | *Corbicula largillierti* | China box | Yangtze river system | ERSS 2018 |
+    | *Cherax destructor* | – | Lake Eyre basin uncertain | ERSS 2019 |
+    | *Cipangopaludina japonica* | Korea uncertain | Japan, Korea, Taiwan native; China uncertain | NAS 1046 |
+    | *Marisa cornuarietis* | – | Trinidad and Tobago native; Bolivia, Panama, Costa Rica uncertain | NAS 981 |
+    | *Pyganodon grandis* | box too wide | Arizona and the North Carolina coastal plain taken out | NAS 2240, NatureServe |
+    | *Gammarus fasciatus* | native box over the whole east | native: Mississippi system and Atlantic rivers 34.5-44.5°N; Great Lakes-St Lawrence and Canada uncertain (SInAS lists Canada as alien) | NAS 26 |
+    | *Pomacea paludosa* | west edge 87.6°W | 86°W; Hispaniola native, Jamaica uncertain | NAS 985 |
+
+  - **Confirmed, source added, range unchanged:** *Radix auricularia*, *Pisidium amnicum*, *Valvata piscinalis*, *Procambarus acutus*, *M. nipponense*, *M. rosenbergii*, *Cipangopaludina chinensis*, *Tarebia granifera*, *Procambarus virginalis*, *Pacifastacus leniusculus*, *Planorbella duryi*, *Pseudosuccinea columella*, *Rhithropanopeus harrisii*, *Eriocheir sinensis*, *Pomacea canaliculata*, and 9 North American natives through NatureServe (*Physella gyrina*, *P. pomilia*, *Planorbella trivolvis*, *Helisoma anceps*, *Ladislavella catascopium*, *Galba cubensis*, *Caecidotea communis*, *Gammarus lacustris*, *Musculium transversum*).
+  - **Checked, no change:** crucian carp (*Carassius carassius*). Copp et al. 2005 treated it as native in south-east England, but the NAS sheet cites newer genetic work (Jeffries et al. 2017; Copp & Sayer 2020) showing English populations were probably introduced. Tedesco's exotic status kept.
+  - **Still open:** *Mytilopsis leucophaeata* (NatureServe flags conflict with the usual Gulf/Atlantic native range); no public source found yet for *Menetus dilatatus*, *Pomacea glauca*, *Potamon ibericum*, *Theodoxus major*, *Sinotaia quadrata*, *Orientogalba ollula*, *Potamocorbula amurensis*, *Asellus aquaticus*. For when ScienceEcosystem is back (1 January).
+  - **Checks after the edits:** known cases fish 48/48, IUCN invertebrates 52/52. All `basin[]` points land in the intended systems (Yangtze, Mississippi, St Lawrence, Lake Eyre, Murray-Darling).
+  - **Full rerun of everything downstream finished 03:33 on 2026-12-30** (started about 23:38; robustness about 2 h, power test 61.6 min). Against the copies saved before the source edits, every result moves only in the 2nd-3rd decimal; every conclusion stands:
+    - Part 1: obs/exp 1.05 (z 9.5), native effort 1.20 (z 35.1).
+    - Part 2: odds ratio per doubling 1.16 (β 0.208, SE 0.033); placebo difference 0.040 → 0.035 (p 0.45 → 0.50); per group fish 1.16, plants 1.13, invertebrates 1.16.
+    - Part 3: pair β 0.370 (unchanged), placebo p 0.010 → 0.005; reverse 0.545 (unchanged); with habitat controls 0.314 (p 0.010).
+    - Timing: unchanged to the 3rd decimal.
+    - Validation: 38,595 new arrivals (was 38,407), pooled lift 8.66, median AUC 0.930, cross-validated gain of suitability over the null +0.0011 (68.5% of species, p = 5×10⁻¹²).
+    - Q4: primed OR 1.11, invaded 0.92, fish 1.15, plants 0.71, molluscs 1.04, decapods 0.91 (unchanged).
+    - Power test: bounds unchanged (general facilitation OR ≤ 1.10 per doubling, one-way ≤ 1.06). Power at the smallest planted sizes dropped a little: part A at OR 1.05 29 of 30 replicates (was 30/30); **forward > reverse asymmetry at pair OR 1.5 detected in 55% of replicates (was 85%)**, still 100% at OR 2 and 3. So a one-way pair advantage as small as OR 1.5 might be missed about half the time; the bound from the observed data (≤ 1.06) is unaffected.
+
+- **Species map: river lines, English names, GBIF links, 2026-12-30** (user: the river prawn map "shows bigger waterways and smaller ones", while the Esri waterway overlay is less detailed than the background map; "next to scientific name also show the most common english name"; the "GBIF records near here" link showed nothing on gbif.org).
+  - **Rivers** (`analysis.qmd` step `river_tiles`; page code in `templates/species_map.html`):
+    - Why it looked sparse: the Esri Hydro Reference overlay stops at zoom 10 outside the USA and shows few rivers in Europe. The prawn map does not use a different tile service; it draws its own HydroRIVERS lines, sized by upstream area.
+    - Now the same for the whole world, from the RiverATLAS reaches on Disk_OR (same geometry as HydroRIVERS, CC-BY 4.0). Four tiers by upstream area: ≥100,000 km² from zoom 2, 10,000-100,000 km² from zoom 4, 1,000-10,000 km² from zoom 6, 100-1,000 km² from zoom 8. Width grows with zoom, as in the prawn map.
+    - Cut into tiles (10°, 5°, 2°) that the page loads for the area in view, from `outputs/interactive/rivers/` (gitignored, rebuilt by the step, published with the page).
+    - Drawn in their own pane below the catchment fills, so the coloured river systems sit on top as before.
+    - The Esri overlay stays as an optional layer ("Waterways with names"), off by default.
+    - Test on Hungary: 6.6 s, 0.1 MB for that area; the Tisza and its tributaries now show at the detail of the background map.
+    - **World build 2026-12-30** (2.4 min): 5,952 tiles (1 / 243 / 877 / 4,830 per tier), 561,440 lines, 95 MB (0.3 / 2.5 / 15.5 / 77.1 MB per tier). Checked in headless Chrome at zoom 2, 5 and 9.
+    - Published to GitHub Pages the same night together with the rerun status (268 MB in total: page, 409 species files, river tiles); page, `rivers/index.js` and tiles return 200.
+  - **English names** (step `common_names`; `data/derived/common_names.csv`):
+    - From GBIF's vernacular-name lists (public API, no login): the English name listed by the most sources, compared without case and punctuation; ties go to the name GBIF's backbone shows.
+    - 386 of 409 species have one. Missing are mostly amphipods, mysids and small snails with no established English name.
+    - 18 hand overrides with a reason each in `data/manual/common_name_overrides.csv`. Examples: sockeye salmon for "red salmon"; water louse for "Water hog lice/slaters"; no name for *Cryptorchestia cavimana*, whose only GBIF name ("Fresh water shrimps") is wrong for a landhopper; Asiatic clam for *Corbicula fluminalis*, so it no longer shares "Asian clam" with *C. fluminea*; several one-word names made specific (European perch, common bream, wels catfish).
+    - The search list shows "Scientific name — English name"; typing either name, or the start of one, and pressing Enter also works. The info panel shows the English name under the scientific one.
+  - **GBIF link:** the link used a WKT `POLYGON((...))` with unrounded numbers (e.g. 36.138000000000005) and the old parameter name `taxon_key`. The GBIF API finds the record for the same box (*Neocaridina davidi*, an iNaturalist sighting in Nashville from 2026), so the website was not reading the polygon. Now plain `decimalLatitude`/`decimalLongitude` ranges rounded to 4 decimals with `taxonKey`. The API returns the same record with these. For thinned species the box is the point's whole grid cell (the cells are floor(x / grid)), not ±0.01° around it. Could not be checked on the website from here: gbif.org returns a Cloudflare block page to headless Chrome.
+
 ---
 
 ## 11. Immediate next actions

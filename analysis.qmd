@@ -4408,6 +4408,81 @@ run_if_needed("corridor_graph", step_corridor_graph,
 show_figure("outputs/figures/figS_corridors_europe.png")
 ```
 
+### 6h0. Source look-ups for hand-coded native ranges (2026-12-29)
+
+Many native-range rows in `data/manual/` (invertebrate regions, IUCN and fish corrections) were
+first coded from my own knowledge. They are checked against three public sources: the USGS
+Nonindigenous Aquatic Species (NAS) fact sheets (a "Native Range" paragraph with references),
+NatureServe Explorer (native/exotic flag per US state and Canadian province) and the USFWS
+Ecological Risk Screening Summaries (ERSS; native and introduced ranges quoted from IUCN, CABI
+and the literature). This step records what NAS and NatureServe return, so the check can be
+repeated; the ERSS PDFs (fws.gov blocks scripted downloads) were read by hand. The verdict per
+claim and the change made are in `data/manual/source_checks.csv`; the sources are in
+`references/references.bib`. NatureServe state lists are records, not complete ranges
+(e.g. *Gammarus fasciatus* has 2 states), so they confirm native or exotic status but do not
+replace a range.
+
+```{r}
+#| label: step-source-lookups
+step_source_lookups <- quote({
+  suppressPackageStartupMessages({ library(tidyverse); library(httr); library(jsonlite); library(xml2) })
+  ua <- user_agent("research-client")
+  nas_one <- function(s) {
+    g <- strsplit(s, " ")[[1]]
+    r <- GET("https://nas.er.usgs.gov/api/v2/species/search", query = list(genus = g[1], species = g[2]), ua)
+    d <- fromJSON(content(r, "text", encoding = "UTF-8"))$results; Sys.sleep(0.5)
+    if (!length(d) || !NROW(d)) return(tibble(species = s, nas_id = NA_integer_))
+    d <- d[d$subspecies %in% c("", NA), , drop = FALSE]
+    id <- if (s %in% names(nas_id_override)) nas_id_override[[s]] else d$speciesID[1]
+    h <- GET(paste0("https://nas.er.usgs.gov/queries/FactSheet.aspx?SpeciesID=", id), ua); Sys.sleep(0.5)
+    txt <- gsub("\\s+", " ", xml_text(read_html(content(h, "text", encoding = "UTF-8"))))
+    grab <- function(re) { m <- regmatches(txt, regexpr(re, txt, perl = TRUE)); if (length(m)) m else NA_character_ }
+    tibble(species = s, nas_id = as.integer(id), nas_status = d$native_exotic[1],
+           native_range = sub("\\s*Alaska Hawaii.*$", "", grab("Native Range:.{0,900}?(?= Alaska Hawaii|$)")),
+           author = grab("Author[s]?: .{0,200}?(?= Revision Date)"), revised = grab("(?<=Revision Date: )[0-9/]+"),
+           url = paste0("https://nas.er.usgs.gov/queries/FactSheet.aspx?SpeciesID=", id))
+  }
+  ns_one <- function(s) {
+    r <- POST("https://explorer.natureserve.org/api/data/speciesSearch", ua, encode = "json",
+              body = list(criteriaType = "species", textCriteria = list(list(paramType = "quickSearch", searchToken = s))))
+    d <- fromJSON(content(r, "text", encoding = "UTF-8"), simplifyVector = FALSE)$results; Sys.sleep(0.5)
+    hit <- Filter(\(x) identical(x$scientificName, s), d)
+    if (!length(hit)) return(tibble(species = s, subnation = NA_character_))
+    map_dfr(hit[[1]]$nations, \(n) map_dfr(n$subnations, \(z) tibble(
+      species = s, subnation = paste0(n$nationCode, "-", z$subnationCode),
+      native = isTRUE(z$native), exotic = isTRUE(z$exotic)))) |>
+      mutate(url = paste0("https://explorer.natureserve.org", hit[[1]]$nsxUrl))
+  }
+  nas <- map_dfr(nas_species, nas_one)
+  ns <- map_dfr(ns_species, ns_one)
+  write_csv(nas, "data/derived/source_lookups_nas.csv")
+  write_csv(ns, "data/derived/source_lookups_natureserve.csv")
+  cat("NAS fact sheets:", sum(!is.na(nas$nas_id)), "of", nrow(nas), "| NatureServe species found:",
+      n_distinct(ns$species[!is.na(ns$subnation)]), "of", length(ns_species), "\n")
+  print(ns |> filter(!is.na(subnation)) |> group_by(species) |>
+          summarise(native = sum(native), exotic = sum(exotic), .groups = "drop"), n = Inf)
+})
+run_if_needed("source_lookups", step_source_lookups,
+  inputs = character(),
+  outputs = c("data/derived/source_lookups_nas.csv", "data/derived/source_lookups_natureserve.csv"),
+  params = list(
+    nas_species = c("Carassius auratus", "Carassius carassius", "Micropterus salmoides", "Procambarus acutus",
+                    "Pisidium amnicum", "Valvata piscinalis", "Radix auricularia", "Cipangopaludina chinensis",
+                    "Cipangopaludina japonica", "Eriocheir sinensis", "Marisa cornuarietis", "Melanoides tuberculata",
+                    "Pomacea canaliculata", "Pomacea paludosa", "Rhithropanopeus harrisii", "Planorbella duryi",
+                    "Macrobrachium rosenbergii", "Macrobrachium nipponense", "Pseudosuccinea columella",
+                    "Pyganodon grandis", "Gammarus fasciatus", "Tarebia granifera", "Procambarus virginalis",
+                    "Pacifastacus leniusculus", "Corbicula largillierti"),
+    nas_id_override = list(`Micropterus salmoides` = 401L),   # the first NAS hit is the Florida bass page
+    ns_species = c("Physella gyrina", "Physella pomilia", "Planorbella duryi", "Planorbella trivolvis",
+                   "Helisoma anceps", "Ladislavella catascopium", "Pseudosuccinea columella", "Galba cubensis",
+                   "Sphaerium transversum", "Pyganodon grandis", "Mytilopsis leucophaeata", "Rhithropanopeus harrisii",
+                   "Pomacea paludosa", "Procambarus acutus", "Pisidium amnicum", "Valvata piscinalis",
+                   "Radix auricularia", "Pisidium casertanum", "Physella acuta", "Pacifastacus leniusculus",
+                   "Gammarus fasciatus", "Caecidotea communis", "Gammarus lacustris", "Crangonyx pseudogracilis",
+                   "Cipangopaludina chinensis", "Carassius auratus")))
+```
+
 ### 6h. Literature-based native regions for invertebrates without IUCN ranges (2026-12-21)
 
 52 of the 114 invertebrates in the stacks have no IUCN range (all amphipods, isopods,
@@ -5231,11 +5306,11 @@ look found IUCN maps that are wrong for our purpose:
   America, and *Procambarus acutus* in Cyprus.
 
 Actions: `no_native_range` (non-native everywhere), `replace_native` (IUCN native ignored; the
-area is native), `not_native` (IUCN native cells in the area count as introduced), `introduced`
+area is native), `add_native` (a sourced native area the IUCN map lacks, added to it), `not_native` (IUCN native cells in the area count as introduced), `introduced`
 (a documented introduction outside the IUCN map: the area is non-native unless native), `uncertain`
 (the area becomes uncertain unless it is native through a `replace_native` row). Areas use the
 token language of 6h (`ISO3`, `ISO3[lon1;lon2;lat1;lat2]`, `box[...]`, `cont:Name`). For
-`replace_native` and `uncertain` areas the countries are snapped to level-5 units as in 6h.
+`replace_native`, `add_native` and `uncertain` areas the countries are snapped to level-5 units as in 6h.
 
 Checks as for the fish: known cases, too-small native ranges, and the share of non-native
 record cells backed by a source (IUCN introduced, a `not_native` area, a SInAS-alien country,
@@ -5260,7 +5335,7 @@ step_invert_iucn_status <- quote({
   stopifnot(!length(intersect(inv, lit)))
   corr <- read_csv("data/manual/invert_iucn_corrections.csv", show_col_types = FALSE)
   stopifnot(all(corr$species %in% inv),
-            all(corr$action %in% c("no_native_range", "replace_native", "not_native", "introduced", "uncertain")))
+            all(corr$action %in% c("no_native_range", "replace_native", "add_native", "not_native", "introduced", "uncertain")))
   iucn <- read_csv("data/derived/iucn_ranges_our_species.csv", show_col_types = FALSE,
                    col_types = cols(hybas_id = "c")) |> filter(species_requested %in% inv)
 
@@ -5351,6 +5426,10 @@ step_invert_iucn_status <- quote({
     if (any(cs$action == "replace_native")) {
       repl <- Reduce(`|`, map(cs$area[cs$action == "replace_native"], area_of, snapped = TRUE))
       i_nat <- repl; m_info <- m_info | repl
+    }
+    for (a in cs$area[cs$action == "add_native"]) {   # sourced native range that the IUCN map lacks
+      w <- area_of(a, snapped = TRUE)
+      i_nat[w] <- TRUE; i_unc[w] <- FALSE; m_info[w] <- TRUE
     }
     for (a in cs$area[cs$action == "not_native"]) {
       w <- area_of(a, snapped = FALSE) & i_nat
@@ -8019,6 +8098,128 @@ run_if_needed("corridor_sample_check", step_corridor_sample_check,
   outputs = c("data/derived/canal_link_sample.csv", "outputs/figures/figS_canal_link_sample.png"))
 ```
 
+River lines for the page (2026-12-30; user: the river prawn map "shows bigger waterways and smaller
+ones", while the Esri waterway overlay is less detailed than the background map). As in the prawn
+map, rivers are drawn from HydroRIVERS (here the same reaches from RiverATLAS v1.0, Linke et al. 2019,
+CC-BY 4.0), with width growing with river size and smaller rivers appearing as one zooms in. Unlike the
+prawn map they cover the whole world, not only the species' basins, so they are cut into tiles that the
+page loads for the area in view (`outputs/interactive/rivers/t<tier>/<x>_<y>.js`, listed in
+`rivers/index.js`):
+
+| Tier | Upstream area | Shown from zoom | Tile size | Simplified to |
+|---|---|---|---|---|
+| 0 | ≥ 100,000 km² | 2 | whole world | 0.02° |
+| 1 | 10,000-100,000 km² | 4 | 10° | 0.008° |
+| 2 | 1,000-10,000 km² | 6 | 5° | 0.004° |
+| 3 | 100-1,000 km² | 8 | 2° | 0.003° |
+
+Reaches are merged per river (`MAIN_RIV`), tier and tile before simplifying; a reach goes to the tile
+holding its centre. Coordinates are rounded to 0.001°. HydroRIVERS lines follow a 15-arc-second
+(~0.004°) staircase, so tier 3 simplified to 0.003° loses nothing visible up to about zoom 10. The Esri overlay stays as an
+optional layer for river names.
+
+```{r}
+#| label: step-river-tiles
+step_river_tiles <- quote({
+  gd <- file.path(data_root, "outputs", "interactive_geom"); dir.create(gd, showWarnings = FALSE)
+  tmp <- file.path(gd, "duckdb_tmp"); dir.create(tmp, showWarnings = FALSE)
+  fgb <- file.path(gd, "rivers_tiles_src.fgb"); unlink(fgb)
+  opt <- c("-f", "FlatGeobuf", "-nln", "rivers", "-sql",
+           sprintf("SELECT MAIN_RIV, UPLAND_SKM FROM RiverATLAS_v10 WHERE UPLAND_SKM >= %g", river_min_upland))
+  if (length(river_test_bbox)) opt <- c(opt, "-spat", as.character(river_test_bbox))   # xmin ymin xmax ymax, for tests
+  sf::gdal_utils("vectortranslate", file.path(data_root, "hydroatlas", "RiverATLAS_v10.gdb"), fgb, options = opt)
+  tsv <- file.path(gd, "river_tiles.tsv")
+  sql <- sprintf("
+    LOAD spatial; SET memory_limit = '2GB'; SET threads = 2; SET temp_directory = '%s'; SET preserve_insertion_order = false;
+    CREATE TABLE tiers AS SELECT * FROM (VALUES (0, 360.0, 0.02, 0.001), (1, 10.0, 0.008, 0.001),
+      (2, 5.0, 0.004, 0.001), (3, 2.0, 0.003, 0.001)) v(tier, ts, tol, grid);
+    CREATE TABLE r AS
+      SELECT MAIN_RIV, geom,
+             CASE WHEN UPLAND_SKM >= 100000 THEN 0 WHEN UPLAND_SKM >= 10000 THEN 1 WHEN UPLAND_SKM >= 1000 THEN 2 ELSE 3 END AS tier
+      FROM ST_Read('%s');
+    CREATE TABLE m AS
+      SELECT r.tier, CASE WHEN r.tier = 0 THEN 'all' ELSE
+               CAST(floor(ST_X(ST_Centroid(geom)) / ts) AS INTEGER) || '_' || CAST(floor(ST_Y(ST_Centroid(geom)) / ts) AS INTEGER) END AS tile,
+             any_value(tol) AS tol, any_value(grid) AS grid, ST_LineMerge(ST_Collect(list(geom))) AS g
+      FROM r JOIN tiers USING (tier) GROUP BY r.tier, tile, MAIN_RIV;
+    CREATE TABLE p AS
+      SELECT tier, tile, UNNEST(ST_Dump(ST_ReducePrecision(ST_SimplifyPreserveTopology(g, tol), grid))).geom AS g FROM m;
+    COPY (SELECT tier, tile, string_agg(json_extract(ST_AsGeoJSON(g), '$.coordinates')::VARCHAR, ',') AS c, count(*) AS n
+          FROM p WHERE ST_GeometryType(g) = 'LINESTRING' AND ST_NPoints(g) >= 2 GROUP BY tier, tile ORDER BY tier, tile)
+      TO '%s' (HEADER false, DELIMITER '\t', QUOTE '');",
+    tmp, fgb, tsv)
+  sql_file <- file.path(tmp, "river_tiles.sql"); writeLines(sql, sql_file)
+  stopifnot(system2("duckdb", c("-no-agent", "-bail", "-f", sql_file)) == 0)
+  # one JS file per tile: RIV(tier, "x_y", [[ [lon, lat], ... ], ...]); and an index of the tiles that exist
+  od <- "outputs/interactive/rivers"; unlink(od, recursive = TRUE); dir.create(od, recursive = TRUE)
+  con <- file(tsv, "r"); idx <- list(character(0), character(0), character(0), character(0)); nl <- 0
+  while (length(ln <- readLines(con, n = 1, warn = FALSE))) {
+    f <- strsplit(ln, "\t", fixed = TRUE)[[1]]; tier <- as.integer(f[1])
+    dir.create(file.path(od, paste0("t", tier)), showWarnings = FALSE)
+    writeLines(sprintf('RIV(%d,"%s",[%s]);', tier, f[2], f[3]), file.path(od, paste0("t", tier), paste0(f[2], ".js")))
+    idx[[tier + 1]] <- c(idx[[tier + 1]], f[2]); nl <- nl + as.integer(f[4])
+  }
+  close(con); unlink(c(tsv, fgb))
+  writeLines(paste0("RIVIDX = ", jsonlite::toJSON(idx), ";"), file.path(od, "index.js"))
+  sz <- sapply(0:3, \(t) sum(file.size(list.files(file.path(od, paste0("t", t)), full.names = TRUE))) / 1e6)
+  cat("River tiles per tier:", lengths(idx), "| lines:", nl, "| MB per tier:", round(sz, 1), "\n")
+})
+run_if_needed("river_tiles", step_river_tiles,
+  inputs = file.path(data_root, "hydroatlas", "river_md5.txt"),
+  outputs = "outputs/interactive/rivers/index.js",
+  params = list(river_min_upland = 100, river_test_bbox = NULL))
+```
+
+English names for the search box (2026-12-30; user: "next to scientific name also show the most
+common english name of the species on the search"). From GBIF's vernacular-name lists (public API, no
+login; `species/{key}/vernacularNames`): of the English names (language `eng`), the one listed by the
+most sources, compared without case and punctuation; ties go to the name GBIF's backbone shows, then
+to the first listed. The spelling shown is the most common one; where a source lists several names in
+one string, the first is kept. Hand fixes, one reason each, in
+`data/manual/common_name_overrides.csv` (an empty `common_name` removes a bad name).
+
+```{r}
+#| label: step-common-names
+step_common_names <- quote({
+  suppressPackageStartupMessages(library(tidyverse))
+  keys <- bind_rows(read_csv("data/derived/bulk_353_species_target_list.csv", show_col_types = FALSE),
+                    read_csv("data/derived/invert_ext_species_target_list.csv", show_col_types = FALSE)) |>
+    distinct(species_requested, usageKey)
+  sp <- read_csv("data/derived/worms_habitat_check.csv", show_col_types = FALSE) |> filter(in_stacks) |>
+    dplyr::select(species_requested) |> left_join(keys, by = "species_requested")
+  api <- "https://api.gbif.org/v1/species/"
+  get_json <- function(u) { for (i in 1:3) { r <- tryCatch(jsonlite::fromJSON(u), error = \(e) NULL)
+    if (!is.null(r)) return(r); Sys.sleep(2) }; stop("GBIF request failed: ", u) }
+  norm <- \(v) str_squish(str_replace_all(str_to_lower(v), "[^a-z ]", " "))
+  out <- map_dfr(seq_len(nrow(sp)), function(i) {
+    k <- sp$usageKey[i]
+    v <- get_json(paste0(api, k, "/vernacularNames?limit=1000"))$results
+    bb <- get_json(paste0(api, k))$vernacularName
+    en <- if (length(v) && nrow(v)) as_tibble(v) |> filter(language %in% "eng", !is.na(vernacularName)) else tibble()
+    if (!nrow(en)) return(tibble(species_requested = sp$species_requested[i], usageKey = k, common_name = NA_character_,
+                                 n_sources = 0L, n_english = 0L, backbone = coalesce(bb, NA_character_)))
+    en <- en |> mutate(key = norm(vernacularName), src = coalesce(source, "unknown"))
+    tab <- en |> group_by(key) |> summarise(n = n_distinct(src), first = min(row_number()), .groups = "drop") |>
+      mutate(bb = key == norm(coalesce(bb, ""))) |> arrange(desc(n), desc(bb), first)
+    best <- tab$key[1]
+    spell <- en |> filter(key == best) |> count(vernacularName, sort = TRUE) |> slice(1) |> pull(vernacularName)
+    spell <- str_squish(str_split_i(spell, ",", 1))   # some sources put several names in one string
+    tibble(species_requested = sp$species_requested[i], usageKey = k, common_name = spell,
+           n_sources = tab$n[1], n_english = nrow(tab), backbone = coalesce(bb, NA_character_))
+  })
+  ov <- read_csv("data/manual/common_name_overrides.csv", col_types = cols(.default = "c"))
+  stopifnot(all(ov$species_requested %in% out$species_requested))
+  w <- match(ov$species_requested, out$species_requested)
+  out$common_name[w] <- na_if(ov$common_name, ""); out$n_sources[w] <- NA_integer_
+  write_csv(out, "data/derived/common_names.csv")
+  cat("Species:", nrow(out), "| with an English name:", sum(!is.na(out$common_name)),
+      "| hand overrides:", nrow(ov), "| named by a single source:", sum(out$n_sources %in% 1L), "\n")
+})
+run_if_needed("common_names", step_common_names,
+  inputs = c("data/derived/worms_habitat_check.csv", "data/manual/common_name_overrides.csv"),
+  outputs = "data/derived/common_names.csv")
+```
+
 ```{r}
 #| label: step-species-map
 step_species_map <- quote({
@@ -8188,8 +8389,10 @@ step_species_map <- quote({
   write_csv(thin, "data/derived/species_map_thinning.csv")
   cat("Species thinned:", sum(thin$grid > 0), "| points drawn:", sum(thin$points), "of", sum(thin$places), "places\n")
   print(count(thin, grid))
+  cn <- read_csv("data/derived/common_names.csv", show_col_types = FALSE)   # English names (step common_names)
+  species$c <- coalesce(cn$common_name[match(species$species_requested, cn$species_requested)], "")
   species_json <- lapply(seq_len(nrow(species)), \(i)
-    list(n = species$species_requested[i], g = species$g[i] - 1L, k = species$usageKey[i], r = species$r[i],
+    list(n = species$species_requested[i], c = species$c[i], g = species$g[i] - 1L, k = species$usageKey[i], r = species$r[i],
          np = species$np[i], st = species$st[i], f = species$f[i]))
   cat("Sub-catchments:", nrow(sub), "| river systems:", nrow(sys), "\n")
 
@@ -8253,7 +8456,7 @@ step_species_map <- quote({
       sprintf("| page: %.1f MB\n", file.size("outputs/interactive/species_map.html") / 1e6))
 })
 run_if_needed("species_map", step_species_map,
-  inputs = c("templates/species_map.html", "data/derived/worms_habitat_check.csv",
+  inputs = c("templates/species_map.html", "data/derived/worms_habitat_check.csv", "data/derived/common_names.csv",
              file.path(data_root, "outputs", "records_full", "species_locations.parquet"),
              "data/derived/corridor_edges_all.csv", "data/manual/corridors.csv", "data/derived/river_system_names.csv",
              file.path(data_root, "outputs", "domain", "invert_status_cells.rds"),

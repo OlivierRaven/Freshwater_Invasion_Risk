@@ -1,91 +1,95 @@
 variant,beneficiary,helpers,rows,events,share_helper,events_with_helper,rate_with,rate_without,beta,se,n_candidates
-all pairs,Alosa pseudoharengus,Dreissena polymorpha,11070,27,0.0365,16,0.0396,0.001031,-0.4272,0.2367,115
-all pairs,Bithynia tentaculata,Dreissena polymorpha,3781,10,0.03385,6,0.04688,0.001095,1.159,0.3496,88
-all pairs,Chaetogammarus ischnus,Dreissena polymorpha; Dreissena bugensis,4337,46,0.1513,40,0.06098,0.00163,0.9732,0.3405,108; 123
-all pairs,Cyprinus carpio,Dreissena polymorpha,11525,993,0.01232,46,0.3239,0.08319,-0.1447,0.1803,150
-all pairs,Dikerogammarus haemobaphes,Dreissena polymorpha; Dreissena bugensis,2573,63,0.1784,49,0.1068,0.006623,2.011,0.4921,86; 126
-all pairs,Dikerogammarus villosus,Dreissena polymorpha; Dreissena bugensis,2447,63,0.1504,26,0.07065,0.0178,0.08282,0.3606,82; 110
-all pairs,Echinogammarus berilloni,Dreissena polymorpha,1713,5,0.1372,3,0.01277,0.001353,0.4174,0.858,82
-all pairs,Elodea nuttallii,Dreissena polymorpha,5760,314,0.03142,65,0.3591,0.04463,0.4714,0.1517,68
-all pairs,Gammarus roeselii,Dreissena polymorpha,5122,32,0.05955,12,0.03934,0.004152,-0.3032,0.644,134
-all pairs,Myriophyllum aquaticum,Pomacea canaliculata,13692,723,0.001753,10,0.4167,0.05217,0.135,0.5172,80
-all pairs,Myriophyllum spicatum,Dreissena polymorpha,1610,155,0.07888,54,0.4252,0.06811,0.6201,0.1536,90
-all pairs,Neogobius melanostomus,Dreissena polymorpha; Dreissena bugensis; Chelicorophium curvispinum,2659,269,0.1452,143,0.3705,0.05543,0.3443,0.2339,108; 97; 123
-all pairs,Obesogammarus crassus,Dreissena polymorpha; Dreissena bugensis,2656,7,0.09752,5,0.01931,8.344e-4,1.226,1.321,104; 122
-all pairs,Osmerus mordax,Dreissena polymorpha,7070,42,0.03621,9,0.03516,0.004843,-0.6287,0.09229,111
-all pairs,Ponticola kessleri,Dikerogammarus villosus; Dikerogammarus haemobaphes; Chelicorophium curvispinum,950,25,0.1453,17,0.1232,0.009852,0.3369,0.6737,117; 124; 116
-all pairs,Pontogammarus robustoides,Dreissena polymorpha; Dreissena bugensis,5593,10,0.1016,9,0.01585,1.99e-4,4.019,2.124,107; 139
-all pairs,Potamogeton crispus,Dreissena polymorpha,1273,138,0.03378,16,0.3721,0.09919,-0.4323,0.2868,95
-all pairs,Proterorhinus semilunaris,Dreissena polymorpha,1034,65,0.3027,50,0.1597,0.0208,0.2374,0.3011,65
-all pairs,Sinanodonta woodiana,Carassius gibelio,6276,378,0.1031,116,0.1793,0.04654,0.4987,0.2255,113
-all pairs,Valvata piscinalis,Dreissena polymorpha,1542,1,0.03113,1,0.02083,0,27.87,9.682,76
-named pairs only,Alosa pseudoharengus,Dreissena polymorpha,11070,27,0.0365,16,0.0396,0.001031,-0.4272,0.2367,115
-named pairs only,Bithynia tentaculata,Dreissena polymorpha,3781,10,0.03385,6,0.04688,0.001095,1.159,0.3496,88
-named pairs only,Chaetogammarus ischnus,Dreissena polymorpha,4337,46,0.145,37,0.05882,0.002427,0.3845,0.4336,108
-named pairs only,Cyprinus carpio,Dreissena polymorpha,11525,993,0.01232,46,0.3239,0.08319,-0.1447,0.1803,150
-named pairs only,Dikerogammarus haemobaphes,Dreissena polymorpha,2573,63,0.1772,49,0.1075,0.006613,2.013,0.4914,86
-named pairs only,Dikerogammarus villosus,Dreissena polymorpha,2447,63,0.1479,26,0.07182,0.01775,0.1054,0.3719,82
-named pairs only,Elodea nuttallii,Dreissena polymorpha,5760,314,0.03142,65,0.3591,0.04463,0.4714,0.1517,68
-named pairs only,Myriophyllum aquaticum,Pomacea canaliculata,13692,723,0.001753,10,0.4167,0.05217,0.135,0.5172,80
-named pairs only,Myriophyllum spicatum,Dreissena polymorpha,1610,155,0.07888,54,0.4252,0.06811,0.6201,0.1536,90
-named pairs only,Neogobius melanostomus,Dreissena polymorpha; Chelicorophium curvispinum,2659,269,0.1407,138,0.369,0.05733,0.3463,0.2312,108; 124
-named pairs only,Osmerus mordax,Dreissena polymorpha,7070,42,0.03621,9,0.03516,0.004843,-0.6287,0.09229,111
-named pairs only,Ponticola kessleri,Dikerogammarus villosus; Dikerogammarus haemobaphes; Chelicorophium curvispinum,950,25,0.1453,17,0.1232,0.009852,0.3369,0.6737,117; 124; 116
-named pairs only,Potamogeton crispus,Dreissena polymorpha,1273,138,0.03378,16,0.3721,0.09919,-0.4323,0.2868,95
-named pairs only,Proterorhinus semilunaris,Dreissena polymorpha,1034,65,0.3027,50,0.1597,0.0208,0.2374,0.3011,65
-named pairs only,Sinanodonta woodiana,Carassius gibelio,6276,378,0.1031,116,0.1793,0.04654,0.4987,0.2255,113
-named pairs only,Valvata piscinalis,Dreissena polymorpha,1542,1,0.03113,1,0.02083,0,27.87,9.682,76
-"all pairs, placebo of same origin",Alosa pseudoharengus,Dreissena polymorpha,11070,27,0.0365,16,0.0396,0.001031,-0.4272,0.2367,10
-"all pairs, placebo of same origin",Bithynia tentaculata,Dreissena polymorpha,3781,10,0.03385,6,0.04688,0.001095,1.159,0.3496,6
-"all pairs, placebo of same origin",Chaetogammarus ischnus,Dreissena polymorpha; Dreissena bugensis,4337,46,0.1513,40,0.06098,0.00163,0.9732,0.3405,10; 10
-"all pairs, placebo of same origin",Cyprinus carpio,Dreissena polymorpha,11525,993,0.01232,46,0.3239,0.08319,-0.1447,0.1803,10
-"all pairs, placebo of same origin",Dikerogammarus haemobaphes,Dreissena polymorpha; Dreissena bugensis,2573,63,0.1784,49,0.1068,0.006623,2.011,0.4921,10; 12
-"all pairs, placebo of same origin",Dikerogammarus villosus,Dreissena polymorpha; Dreissena bugensis,2447,63,0.1504,26,0.07065,0.0178,0.08282,0.3606,10; 10
-"all pairs, placebo of same origin",Echinogammarus berilloni,Dreissena polymorpha,1713,5,0.1372,3,0.01277,0.001353,0.4174,0.858,10
-"all pairs, placebo of same origin",Elodea nuttallii,Dreissena polymorpha,5760,314,0.03142,65,0.3591,0.04463,0.4714,0.1517,10
-"all pairs, placebo of same origin",Gammarus roeselii,Dreissena polymorpha,5122,32,0.05955,12,0.03934,0.004152,-0.3032,0.644,10
-"all pairs, placebo of same origin",Myriophyllum aquaticum,Pomacea canaliculata,13692,723,0.001753,10,0.4167,0.05217,0.135,0.5172,10
-"all pairs, placebo of same origin",Myriophyllum spicatum,Dreissena polymorpha,1610,155,0.07888,54,0.4252,0.06811,0.6201,0.1536,10
-"all pairs, placebo of same origin",Neogobius melanostomus,Dreissena polymorpha; Dreissena bugensis; Chelicorophium curvispinum,2659,269,0.1452,143,0.3705,0.05543,0.3443,0.2339,10; 11; 10
-"all pairs, placebo of same origin",Obesogammarus crassus,Dreissena polymorpha; Dreissena bugensis,2656,7,0.09752,5,0.01931,8.344e-4,1.226,1.321,10; 10
-"all pairs, placebo of same origin",Osmerus mordax,Dreissena polymorpha,7070,42,0.03621,9,0.03516,0.004843,-0.6287,0.09229,10
-"all pairs, placebo of same origin",Ponticola kessleri,Dikerogammarus villosus; Dikerogammarus haemobaphes; Chelicorophium curvispinum,950,25,0.1453,17,0.1232,0.009852,0.3369,0.6737,10; 11; 10
-"all pairs, placebo of same origin",Pontogammarus robustoides,Dreissena polymorpha; Dreissena bugensis,5593,10,0.1016,9,0.01585,1.99e-4,4.019,2.124,10; 10
-"all pairs, placebo of same origin",Potamogeton crispus,Dreissena polymorpha,1273,138,0.03378,16,0.3721,0.09919,-0.4323,0.2868,5
-"all pairs, placebo of same origin",Proterorhinus semilunaris,Dreissena polymorpha,1034,65,0.3027,50,0.1597,0.0208,0.2374,0.3011,10
-"all pairs, placebo of same origin",Sinanodonta woodiana,Carassius gibelio,6276,378,0.1031,116,0.1793,0.04654,0.4987,0.2255,27
-"all pairs, placebo of same origin",Valvata piscinalis,Dreissena polymorpha,1542,1,0.03113,1,0.02083,0,27.87,9.682,5
-reverse direction,Carassius gibelio,Sinanodonta woodiana,4207,495,0.01165,17,0.3469,0.115,1.097,0.3899,94
-reverse direction,Chelicorophium curvispinum,Ponticola kessleri; Neogobius melanostomus,2803,41,0.03675,10,0.09709,0.01148,0.7328,0.5835,90; 80
-reverse direction,Dikerogammarus haemobaphes,Ponticola kessleri,2573,63,0.01632,4,0.09524,0.02331,0.2114,1.009,103
-reverse direction,Dikerogammarus villosus,Ponticola kessleri,2447,63,0.007765,8,0.4211,0.02265,1.579,0.5587,72
-reverse direction,Dreissena bugensis,Dikerogammarus haemobaphes; Dikerogammarus villosus; Chaetogammarus ischnus; Pontogammarus robustoides; Obesogammarus crassus; Neogobius melanostomus,6553,353,0.06974,174,0.3807,0.02936,0.7303,0.162,96; 124; 98; 43; 37; 131
-reverse direction,Dreissena polymorpha,Dikerogammarus haemobaphes; Dikerogammarus villosus; Chaetogammarus ischnus; Gammarus fasciatus; Bithynia tentaculata; Valvata piscinalis; Myriophyllum spicatum; Potamogeton crispus; Elodea nuttallii; Alosa pseudoharengus; Cyprinus carpio; Osmerus mordax; Neogobius melanostomus; Proterorhinus semilunaris; Pontogammarus robustoides; Obesogammarus crassus; Echinogammarus berilloni; Gammarus roeselii,10127,648,0.3671,523,0.1407,0.0195,0.3316,0.1255,32; 44; 32; 65; 135; 143; 47; 45; 116; 130; 23; 137; 91; 49; 42; 43; 66; 90
-reverse direction,Pomacea canaliculata,Myriophyllum aquaticum,31317,223,0.0205,56,0.08723,0.005444,-0.6992,0.2804,78
-"all pairs, habitat controls",Alosa pseudoharengus,Dreissena polymorpha,11070,27,0.0365,16,0.0396,0.001031,-0.3352,0.2613,115
-"all pairs, habitat controls",Bithynia tentaculata,Dreissena polymorpha,3781,10,0.03385,6,0.04688,0.001095,1.528,0.4039,88
-"all pairs, habitat controls",Chaetogammarus ischnus,Dreissena polymorpha; Dreissena bugensis,4337,46,0.1513,40,0.06098,0.00163,0.8063,0.3831,108; 123
-"all pairs, habitat controls",Cyprinus carpio,Dreissena polymorpha,11525,993,0.01232,46,0.3239,0.08319,-0.2222,0.185,150
+all pairs,Alosa pseudoharengus,Dreissena polymorpha,11070,27,0.0365,16,0.0396,0.001031,-0.4189,0.2378,115
+all pairs,Bithynia tentaculata,Dreissena polymorpha,3781,10,0.03385,6,0.04688,0.001095,1.159,0.324,88
+all pairs,Chaetogammarus ischnus,Dreissena polymorpha; Dreissena bugensis,4337,46,0.1513,40,0.06098,0.00163,0.9734,0.3406,108; 123
+all pairs,Cyprinus carpio,Dreissena polymorpha,11525,993,0.01232,46,0.3239,0.08319,-0.1453,0.18,150
+all pairs,Dikerogammarus haemobaphes,Dreissena polymorpha; Dreissena bugensis,2573,63,0.1784,49,0.1068,0.006623,2.011,0.492,86; 126
+all pairs,Dikerogammarus villosus,Dreissena polymorpha; Dreissena bugensis,2447,63,0.1504,26,0.07065,0.0178,0.08237,0.3609,82; 110
+all pairs,Echinogammarus berilloni,Dreissena polymorpha,1713,5,0.1372,3,0.01277,0.001353,0.4232,0.8612,82
+all pairs,Elodea nuttallii,Dreissena polymorpha,5760,314,0.03142,65,0.3591,0.04463,0.4726,0.1516,68
+all pairs,Gammarus fasciatus,Dreissena polymorpha,7550,1,0.01788,0,0,1.349e-4,-24.03,0.1405,87
+all pairs,Gammarus roeselii,Dreissena polymorpha,5122,32,0.05955,12,0.03934,0.004152,-0.3039,0.6432,134
+all pairs,Myriophyllum aquaticum,Pomacea canaliculata,13692,723,0.001753,10,0.4167,0.05217,0.137,0.5175,80
+all pairs,Myriophyllum spicatum,Dreissena polymorpha,1610,155,0.07888,54,0.4252,0.06811,0.618,0.1537,90
+all pairs,Neogobius melanostomus,Dreissena polymorpha; Dreissena bugensis; Chelicorophium curvispinum,2659,269,0.1452,143,0.3705,0.05543,0.3434,0.2338,108; 97; 123
+all pairs,Obesogammarus crassus,Dreissena polymorpha; Dreissena bugensis,2656,7,0.09752,5,0.01931,8.344e-4,1.231,1.32,104; 122
+all pairs,Osmerus mordax,Dreissena polymorpha,7070,42,0.03621,9,0.03516,0.004843,-0.6296,0.09188,111
+all pairs,Ponticola kessleri,Dikerogammarus villosus; Dikerogammarus haemobaphes; Chelicorophium curvispinum,950,25,0.1453,17,0.1232,0.009852,0.3395,0.6716,117; 124; 116
+all pairs,Pontogammarus robustoides,Dreissena polymorpha; Dreissena bugensis,5593,10,0.1016,9,0.01585,1.99e-4,4.017,2.126,107; 139
+all pairs,Potamogeton crispus,Dreissena polymorpha,1273,138,0.03378,16,0.3721,0.09919,-0.4288,0.2884,95
+all pairs,Proterorhinus semilunaris,Dreissena polymorpha,1034,65,0.3027,50,0.1597,0.0208,0.2363,0.3014,65
+all pairs,Sinanodonta woodiana,Carassius gibelio,6276,378,0.1031,116,0.1793,0.04654,0.4965,0.2263,113
+all pairs,Valvata piscinalis,Dreissena polymorpha,1542,1,0.03113,1,0.02083,0,27.99,9.901,76
+named pairs only,Alosa pseudoharengus,Dreissena polymorpha,11070,27,0.0365,16,0.0396,0.001031,-0.4189,0.2378,115
+named pairs only,Bithynia tentaculata,Dreissena polymorpha,3781,10,0.03385,6,0.04688,0.001095,1.159,0.324,88
+named pairs only,Chaetogammarus ischnus,Dreissena polymorpha,4337,46,0.145,37,0.05882,0.002427,0.3838,0.434,108
+named pairs only,Cyprinus carpio,Dreissena polymorpha,11525,993,0.01232,46,0.3239,0.08319,-0.1453,0.18,150
+named pairs only,Dikerogammarus haemobaphes,Dreissena polymorpha,2573,63,0.1772,49,0.1075,0.006613,2.013,0.4913,86
+named pairs only,Dikerogammarus villosus,Dreissena polymorpha,2447,63,0.1479,26,0.07182,0.01775,0.105,0.3722,82
+named pairs only,Elodea nuttallii,Dreissena polymorpha,5760,314,0.03142,65,0.3591,0.04463,0.4726,0.1516,68
+named pairs only,Gammarus fasciatus,Dreissena polymorpha,7550,1,0.01788,0,0,1.349e-4,-24.03,0.1405,87
+named pairs only,Myriophyllum aquaticum,Pomacea canaliculata,13692,723,0.001753,10,0.4167,0.05217,0.137,0.5175,80
+named pairs only,Myriophyllum spicatum,Dreissena polymorpha,1610,155,0.07888,54,0.4252,0.06811,0.618,0.1537,90
+named pairs only,Neogobius melanostomus,Dreissena polymorpha; Chelicorophium curvispinum,2659,269,0.1407,138,0.369,0.05733,0.3455,0.2314,108; 124
+named pairs only,Osmerus mordax,Dreissena polymorpha,7070,42,0.03621,9,0.03516,0.004843,-0.6296,0.09188,111
+named pairs only,Ponticola kessleri,Dikerogammarus villosus; Dikerogammarus haemobaphes; Chelicorophium curvispinum,950,25,0.1453,17,0.1232,0.009852,0.3395,0.6716,117; 124; 116
+named pairs only,Potamogeton crispus,Dreissena polymorpha,1273,138,0.03378,16,0.3721,0.09919,-0.4288,0.2884,95
+named pairs only,Proterorhinus semilunaris,Dreissena polymorpha,1034,65,0.3027,50,0.1597,0.0208,0.2363,0.3014,65
+named pairs only,Sinanodonta woodiana,Carassius gibelio,6276,378,0.1031,116,0.1793,0.04654,0.4965,0.2263,113
+named pairs only,Valvata piscinalis,Dreissena polymorpha,1542,1,0.03113,1,0.02083,0,27.99,9.901,76
+"all pairs, placebo of same origin",Alosa pseudoharengus,Dreissena polymorpha,11070,27,0.0365,16,0.0396,0.001031,-0.4189,0.2378,10
+"all pairs, placebo of same origin",Bithynia tentaculata,Dreissena polymorpha,3781,10,0.03385,6,0.04688,0.001095,1.159,0.324,6
+"all pairs, placebo of same origin",Chaetogammarus ischnus,Dreissena polymorpha; Dreissena bugensis,4337,46,0.1513,40,0.06098,0.00163,0.9734,0.3406,10; 10
+"all pairs, placebo of same origin",Cyprinus carpio,Dreissena polymorpha,11525,993,0.01232,46,0.3239,0.08319,-0.1453,0.18,10
+"all pairs, placebo of same origin",Dikerogammarus haemobaphes,Dreissena polymorpha; Dreissena bugensis,2573,63,0.1784,49,0.1068,0.006623,2.011,0.492,10; 12
+"all pairs, placebo of same origin",Dikerogammarus villosus,Dreissena polymorpha; Dreissena bugensis,2447,63,0.1504,26,0.07065,0.0178,0.08237,0.3609,10; 10
+"all pairs, placebo of same origin",Echinogammarus berilloni,Dreissena polymorpha,1713,5,0.1372,3,0.01277,0.001353,0.4232,0.8612,10
+"all pairs, placebo of same origin",Elodea nuttallii,Dreissena polymorpha,5760,314,0.03142,65,0.3591,0.04463,0.4726,0.1516,10
+"all pairs, placebo of same origin",Gammarus fasciatus,Dreissena polymorpha,7550,1,0.01788,0,0,1.349e-4,-24.03,0.1405,11
+"all pairs, placebo of same origin",Gammarus roeselii,Dreissena polymorpha,5122,32,0.05955,12,0.03934,0.004152,-0.3039,0.6432,10
+"all pairs, placebo of same origin",Myriophyllum aquaticum,Pomacea canaliculata,13692,723,0.001753,10,0.4167,0.05217,0.137,0.5175,10
+"all pairs, placebo of same origin",Myriophyllum spicatum,Dreissena polymorpha,1610,155,0.07888,54,0.4252,0.06811,0.618,0.1537,10
+"all pairs, placebo of same origin",Neogobius melanostomus,Dreissena polymorpha; Dreissena bugensis; Chelicorophium curvispinum,2659,269,0.1452,143,0.3705,0.05543,0.3434,0.2338,10; 11; 10
+"all pairs, placebo of same origin",Obesogammarus crassus,Dreissena polymorpha; Dreissena bugensis,2656,7,0.09752,5,0.01931,8.344e-4,1.231,1.32,10; 10
+"all pairs, placebo of same origin",Osmerus mordax,Dreissena polymorpha,7070,42,0.03621,9,0.03516,0.004843,-0.6296,0.09188,10
+"all pairs, placebo of same origin",Ponticola kessleri,Dikerogammarus villosus; Dikerogammarus haemobaphes; Chelicorophium curvispinum,950,25,0.1453,17,0.1232,0.009852,0.3395,0.6716,10; 11; 10
+"all pairs, placebo of same origin",Pontogammarus robustoides,Dreissena polymorpha; Dreissena bugensis,5593,10,0.1016,9,0.01585,1.99e-4,4.017,2.126,10; 10
+"all pairs, placebo of same origin",Potamogeton crispus,Dreissena polymorpha,1273,138,0.03378,16,0.3721,0.09919,-0.4288,0.2884,5
+"all pairs, placebo of same origin",Proterorhinus semilunaris,Dreissena polymorpha,1034,65,0.3027,50,0.1597,0.0208,0.2363,0.3014,10
+"all pairs, placebo of same origin",Sinanodonta woodiana,Carassius gibelio,6276,378,0.1031,116,0.1793,0.04654,0.4965,0.2263,27
+"all pairs, placebo of same origin",Valvata piscinalis,Dreissena polymorpha,1542,1,0.03113,1,0.02083,0,27.99,9.901,5
+reverse direction,Carassius gibelio,Sinanodonta woodiana,4207,495,0.01165,17,0.3469,0.115,1.096,0.3884,94
+reverse direction,Chelicorophium curvispinum,Ponticola kessleri; Neogobius melanostomus,2803,41,0.03675,10,0.09709,0.01148,0.7332,0.5841,90; 80
+reverse direction,Dikerogammarus haemobaphes,Ponticola kessleri,2573,63,0.01632,4,0.09524,0.02331,0.2114,1.008,103
+reverse direction,Dikerogammarus villosus,Ponticola kessleri,2447,63,0.007765,8,0.4211,0.02265,1.579,0.5585,72
+reverse direction,Dreissena bugensis,Dikerogammarus haemobaphes; Dikerogammarus villosus; Chaetogammarus ischnus; Pontogammarus robustoides; Obesogammarus crassus; Neogobius melanostomus,6553,353,0.06974,174,0.3807,0.02936,0.7315,0.1621,96; 124; 98; 43; 37; 131
+reverse direction,Dreissena polymorpha,Dikerogammarus haemobaphes; Dikerogammarus villosus; Chaetogammarus ischnus; Gammarus fasciatus; Bithynia tentaculata; Valvata piscinalis; Myriophyllum spicatum; Potamogeton crispus; Elodea nuttallii; Alosa pseudoharengus; Cyprinus carpio; Osmerus mordax; Neogobius melanostomus; Proterorhinus semilunaris; Pontogammarus robustoides; Obesogammarus crassus; Echinogammarus berilloni; Gammarus roeselii,10127,648,0.3671,523,0.1407,0.0195,0.3318,0.1258,32; 44; 32; 65; 135; 143; 47; 45; 116; 130; 23; 137; 91; 49; 42; 43; 66; 90
+reverse direction,Pomacea canaliculata,Myriophyllum aquaticum,31317,223,0.0205,56,0.08723,0.005444,-0.6988,0.2804,78
+"all pairs, habitat controls",Alosa pseudoharengus,Dreissena polymorpha,11070,27,0.0365,16,0.0396,0.001031,-0.3227,0.2624,115
+"all pairs, habitat controls",Bithynia tentaculata,Dreissena polymorpha,3781,10,0.03385,6,0.04688,0.001095,1.538,0.3956,88
+"all pairs, habitat controls",Chaetogammarus ischnus,Dreissena polymorpha; Dreissena bugensis,4337,46,0.1513,40,0.06098,0.00163,0.8065,0.3834,108; 123
+"all pairs, habitat controls",Cyprinus carpio,Dreissena polymorpha,11525,993,0.01232,46,0.3239,0.08319,-0.2225,0.1848,150
 "all pairs, habitat controls",Dikerogammarus haemobaphes,Dreissena polymorpha; Dreissena bugensis,2573,63,0.1784,49,0.1068,0.006623,1.698,0.5214,86; 126
-"all pairs, habitat controls",Dikerogammarus villosus,Dreissena polymorpha; Dreissena bugensis,2447,63,0.1504,26,0.07065,0.0178,-0.090939999999999993,0.3967,82; 110
-"all pairs, habitat controls",Echinogammarus berilloni,Dreissena polymorpha,1713,5,0.1372,3,0.01277,0.001353,0.4648,0.8614,82
-"all pairs, habitat controls",Elodea nuttallii,Dreissena polymorpha,5760,314,0.03142,65,0.3591,0.04463,0.4262,0.1532,68
-"all pairs, habitat controls",Gammarus roeselii,Dreissena polymorpha,5122,32,0.05955,12,0.03934,0.004152,-0.7965,0.595,134
-"all pairs, habitat controls",Myriophyllum aquaticum,Pomacea canaliculata,13692,723,0.001753,10,0.4167,0.05217,-0.1128,0.4549,80
-"all pairs, habitat controls",Myriophyllum spicatum,Dreissena polymorpha,1610,155,0.07888,54,0.4252,0.06811,0.5411,0.1346,90
-"all pairs, habitat controls",Neogobius melanostomus,Dreissena polymorpha; Dreissena bugensis; Chelicorophium curvispinum,2659,269,0.1452,143,0.3705,0.05543,0.4814,0.2115,108; 97; 123
-"all pairs, habitat controls",Obesogammarus crassus,Dreissena polymorpha; Dreissena bugensis,2656,7,0.09752,5,0.01931,8.344e-4,1.161,1.681,104; 122
-"all pairs, habitat controls",Osmerus mordax,Dreissena polymorpha,7070,42,0.03621,9,0.03516,0.004843,-0.6946,0.09894,111
-"all pairs, habitat controls",Ponticola kessleri,Dikerogammarus villosus; Dikerogammarus haemobaphes; Chelicorophium curvispinum,950,25,0.1453,17,0.1232,0.009852,-0.1651,0.9057,117; 124; 116
-"all pairs, habitat controls",Pontogammarus robustoides,Dreissena polymorpha; Dreissena bugensis,5593,10,0.1016,9,0.01585,1.99e-4,3.827,2.071,107; 139
-"all pairs, habitat controls",Potamogeton crispus,Dreissena polymorpha,1273,138,0.03378,16,0.3721,0.09919,-0.14,0.2633,95
-"all pairs, habitat controls",Proterorhinus semilunaris,Dreissena polymorpha,1034,65,0.3027,50,0.1597,0.0208,0.2717,0.3002,65
-"all pairs, habitat controls",Sinanodonta woodiana,Carassius gibelio,6276,378,0.1031,116,0.1793,0.04654,0.5183,0.2232,113
-"all pairs, habitat controls",Valvata piscinalis,Dreissena polymorpha,1542,1,0.03113,1,0.02083,0,34.24,11.33,76
-"reverse direction, habitat controls",Carassius gibelio,Sinanodonta woodiana,4207,495,0.01165,17,0.3469,0.115,1.076,0.3473,94
-"reverse direction, habitat controls",Chelicorophium curvispinum,Ponticola kessleri; Neogobius melanostomus,2803,41,0.03675,10,0.09709,0.01148,0.5645,0.5918,90; 80
-"reverse direction, habitat controls",Dikerogammarus haemobaphes,Ponticola kessleri,2573,63,0.01632,4,0.09524,0.02331,0.4145,1.123,103
-"reverse direction, habitat controls",Dikerogammarus villosus,Ponticola kessleri,2447,63,0.007765,8,0.4211,0.02265,1.337,0.3811,72
-"reverse direction, habitat controls",Dreissena bugensis,Dikerogammarus haemobaphes; Dikerogammarus villosus; Chaetogammarus ischnus; Pontogammarus robustoides; Obesogammarus crassus; Neogobius melanostomus,6553,353,0.06974,174,0.3807,0.02936,0.6894,0.1498,96; 124; 98; 43; 37; 131
-"reverse direction, habitat controls",Dreissena polymorpha,Dikerogammarus haemobaphes; Dikerogammarus villosus; Chaetogammarus ischnus; Gammarus fasciatus; Bithynia tentaculata; Valvata piscinalis; Myriophyllum spicatum; Potamogeton crispus; Elodea nuttallii; Alosa pseudoharengus; Cyprinus carpio; Osmerus mordax; Neogobius melanostomus; Proterorhinus semilunaris; Pontogammarus robustoides; Obesogammarus crassus; Echinogammarus berilloni; Gammarus roeselii,10127,648,0.3671,523,0.1407,0.0195,0.3839,0.1399,32; 44; 32; 65; 135; 143; 47; 45; 116; 130; 23; 137; 91; 49; 42; 43; 66; 90
-"reverse direction, habitat controls",Pomacea canaliculata,Myriophyllum aquaticum,31317,223,0.0205,56,0.08723,0.005444,-0.712,0.2798,78
+"all pairs, habitat controls",Dikerogammarus villosus,Dreissena polymorpha; Dreissena bugensis,2447,63,0.1504,26,0.07065,0.0178,-0.09159,0.3968,82; 110
+"all pairs, habitat controls",Echinogammarus berilloni,Dreissena polymorpha,1713,5,0.1372,3,0.01277,0.001353,0.4796,0.868,82
+"all pairs, habitat controls",Elodea nuttallii,Dreissena polymorpha,5760,314,0.03142,65,0.3591,0.04463,0.4275,0.15310000000000001,68
+"all pairs, habitat controls",Gammarus fasciatus,Dreissena polymorpha,7550,1,0.01788,0,0,1.349e-4,-18.78,0.6864,87
+"all pairs, habitat controls",Gammarus roeselii,Dreissena polymorpha,5122,32,0.05955,12,0.03934,0.004152,-0.7961,0.5951,134
+"all pairs, habitat controls",Myriophyllum aquaticum,Pomacea canaliculata,13692,723,0.001753,10,0.4167,0.05217,-0.1114,0.4551,80
+"all pairs, habitat controls",Myriophyllum spicatum,Dreissena polymorpha,1610,155,0.07888,54,0.4252,0.06811,0.5396,0.1345,90
+"all pairs, habitat controls",Neogobius melanostomus,Dreissena polymorpha; Dreissena bugensis; Chelicorophium curvispinum,2659,269,0.1452,143,0.3705,0.05543,0.48,0.2114,108; 97; 123
+"all pairs, habitat controls",Obesogammarus crassus,Dreissena polymorpha; Dreissena bugensis,2656,7,0.09752,5,0.01931,8.344e-4,1.167,1.672,104; 122
+"all pairs, habitat controls",Osmerus mordax,Dreissena polymorpha,7070,42,0.03621,9,0.03516,0.004843,-0.6955,0.09992,111
+"all pairs, habitat controls",Ponticola kessleri,Dikerogammarus villosus; Dikerogammarus haemobaphes; Chelicorophium curvispinum,950,25,0.1453,17,0.1232,0.009852,-0.1562,0.9044,117; 124; 116
+"all pairs, habitat controls",Pontogammarus robustoides,Dreissena polymorpha; Dreissena bugensis,5593,10,0.1016,9,0.01585,1.99e-4,3.825,2.074,107; 139
+"all pairs, habitat controls",Potamogeton crispus,Dreissena polymorpha,1273,138,0.03378,16,0.3721,0.09919,-0.1384,0.265,95
+"all pairs, habitat controls",Proterorhinus semilunaris,Dreissena polymorpha,1034,65,0.3027,50,0.1597,0.0208,0.2694,0.3003,65
+"all pairs, habitat controls",Sinanodonta woodiana,Carassius gibelio,6276,378,0.1031,116,0.1793,0.04654,0.5159,0.2237,113
+"all pairs, habitat controls",Valvata piscinalis,Dreissena polymorpha,1542,1,0.03113,1,0.02083,0,37.67,13.28,76
+"reverse direction, habitat controls",Carassius gibelio,Sinanodonta woodiana,4207,495,0.01165,17,0.3469,0.115,1.075,0.3458,94
+"reverse direction, habitat controls",Chelicorophium curvispinum,Ponticola kessleri; Neogobius melanostomus,2803,41,0.03675,10,0.09709,0.01148,0.5653,0.5925,90; 80
+"reverse direction, habitat controls",Dikerogammarus haemobaphes,Ponticola kessleri,2573,63,0.01632,4,0.09524,0.02331,0.4144,1.123,103
+"reverse direction, habitat controls",Dikerogammarus villosus,Ponticola kessleri,2447,63,0.007765,8,0.4211,0.02265,1.337,0.3807,72
+"reverse direction, habitat controls",Dreissena bugensis,Dikerogammarus haemobaphes; Dikerogammarus villosus; Chaetogammarus ischnus; Pontogammarus robustoides; Obesogammarus crassus; Neogobius melanostomus,6553,353,0.06974,174,0.3807,0.02936,0.6904,0.1498,96; 124; 98; 43; 37; 131
+"reverse direction, habitat controls",Dreissena polymorpha,Dikerogammarus haemobaphes; Dikerogammarus villosus; Chaetogammarus ischnus; Gammarus fasciatus; Bithynia tentaculata; Valvata piscinalis; Myriophyllum spicatum; Potamogeton crispus; Elodea nuttallii; Alosa pseudoharengus; Cyprinus carpio; Osmerus mordax; Neogobius melanostomus; Proterorhinus semilunaris; Pontogammarus robustoides; Obesogammarus crassus; Echinogammarus berilloni; Gammarus roeselii,10127,648,0.3671,523,0.1407,0.0195,0.3845,0.1403,32; 44; 32; 65; 135; 143; 47; 45; 116; 130; 23; 137; 91; 49; 42; 43; 66; 90
+"reverse direction, habitat controls",Pomacea canaliculata,Myriophyllum aquaticum,31317,223,0.0205,56,0.08723,0.005444,-0.7109,0.2799,78

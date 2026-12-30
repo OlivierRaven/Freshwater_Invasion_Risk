@@ -1,0 +1,410 @@
+species_requested,usageKey,common_name,n_sources,n_english,backbone
+Abramis brama,9809222,common bream,NA,5,bream
+Acipenser fulvescens,2402120,lake sturgeon,7,2,lake sturgeon
+Acipenser transmontanus,2402122,white sturgeon,5,1,white sturgeon
+Alburnoides bipunctatus,2360305,spirlin,3,7,Schneider
+Alburnus alburnus,2362925,Bleak,7,4,Bleak
+Alisma gramineum,2865152,Ribbon-leaved Water-plantain,6,13,Ribbon-leaved Water-plantain
+Alisma lanceolatum,2865125,Narrow-leaved Water-plantain,4,5,Narrow-leaved Water-plantain
+Alisma plantago-aquatica,2865100,Water Plantain,6,7,Water-plantain
+Alosa aestivalis,2412708,blueback herring,7,7,blueback herring
+Alosa pseudoharengus,2412740,alewife,7,25,alewife
+Alosa sapidissima,2412661,American shad,10,10,American shad
+Ambloplites rupestris,2394514,Rock Bass,10,7,Rock Bass
+Ameiurus melas,2340977,Black Bullhead,13,9,Black bullhead
+Ameiurus natalis,2340969,Yellow Bullhead,6,4,Yellow Bullhead
+Ameiurus nebulosus,2340989,Brown bullhead,15,17,Brown bullhead
+Amia calva,5207891,bowfin,6,23,bowfin
+Ampullaceana balthica,9991201,Wandering Snail,3,3,Wandering Snail
+Anguilla anguilla,5212973,European eel,8,8,European Eel
+Anguilla australis,5712356,shortfin eel,3,8,"Australian short-finned eel, Short-finned eel"
+Anguilla rostrata,5212956,American eel,10,8,American eel
+Apeltes quadracus,5204681,fourspine stickleback,5,25,bloody stickleback
+Aphredoderus sayanus,2401749,pirate perch,3,3,pirate perch
+Aplodinotus grunniens,2400265,freshwater drum,7,9,freshwater drum
+Asellus aquaticus,2206247,water louse,NA,7,Water hog lice/slaters
+Astacus astacus,2226998,Noble Crayfish,6,7,Noble Crayfish
+Astyanax mexicanus,5204344,Mexican tetra,3,6,Mexican tetra
+Atherina boyeri,2411944,big-scale sand-smelt,7,5,Big-scale Sand-smelt
+Atractosteus spatula,2346754,alligator gar,4,2,alligator gar
+Azolla filiculoides,2650107,water fern,6,18,"Water Fern, Fairy moss"
+Baldellia ranunculoides,2864546,Lesser Water-plantain,5,3,Lesser Water-plantain
+Ballerus ballerus,2367033,blue bream,5,1,blue bream
+Barbatula barbatula,5204862,stone loach,7,5,Stone Loach
+Barbus barbus,5739539,Barbel,7,2,Barbel
+Bithynia tentaculata,2299854,common bithynia,5,3,Common Bithynia
+Blicca bjoerkna,2359471,white bream,7,3,White Bream
+Cabomba caroliniana,2882443,fanwort,7,7,Fanwort
+Callitriche stagnalis,5372487,Common Water-Starwort,6,6,Common Water-starwort
+Campostoma anomalum,2361357,Central Stoneroller,3,3,Central Stoneroller
+Campostoma oligolepis,2361339,Largescale Stoneroller,3,1,Largescale Stoneroller
+Caquetaia kraussii,2371467,Krauss' Basketmouth,1,3,Krauss' Basketmouth
+Carassius auratus,4286942,Goldfish,12,12,Goldfish
+Carassius carassius,2366645,crucian carp,8,4,Crucian Carp
+Carassius gibelio,2366634,Prussian carp,4,7,Prussian carp
+Carpiodes carpio,2358948,River Carpsucker,4,1,River Carpsucker
+Carpiodes cyprinus,2358950,Quillback,5,4,Quillback
+Catostomus catostomus,4286868,Longnose Sucker,7,11,Longnose Sucker
+Catostomus commersonii,2359014,white sucker,7,16,white sucker
+Ceratophyllum demersum,2882398,Rigid Hornwort,9,8,Rigid Hornwort
+Ceratophyllum submersum,2882404,soft hornwort,9,2,Soft Hornwort
+Channa argus,4284921,Northern Snakehead,5,3,Northern Snakehead
+Chelicorophium curvispinum,4314683,Caspian mud shrimp,4,1,Caspian mud shrimp
+Chelon labrosus,2400863,thicklip grey mullet,7,8,Thicklip grey mullet
+Chelon ramada,9234296,Thinlip Grey Mullet,3,7,Thinlip grey mullet
+Cherax destructor,4417558,Common yabby,3,6,Common yabby
+Chondrostoma nasus,2360551,common nase,5,4,Common nase
+Clarias gariepinus,5202793,African sharptooth catfish,NA,11,African Catfish
+Clinostomus funduloides,2361174,Rosyside Dace,4,2,Rosyside Dace
+Cobitis taenia,2368185,spined loach,6,5,Spined Loach
+Coptodon zillii,2370703,Redbelly Tilapia,5,4,Redbelly Tilapia
+Corbicula fluminea,8190231,Asian clam,8,8,"Asian clam, Prosperity clam, Asiatic clam, Golden Freshwater Clam"
+Coregonus albula,2351027,Vendace,6,7,Vendace
+Coregonus artedi,2351092,cisco,7,6,cisco
+Coregonus clupeaformis,2351119,Lake Whitefish,8,11,"Common whitefish, Lake whitefish"
+Coregonus lavaretus,2351211,European whitefish,NA,14,"Common whitefish, Powan"
+Coregonus maraena,2351174,Maraena Whitefish,2,2,Maraena Whitefish
+Cottus asper,2334177,prickly sculpin,4,1,prickly sculpin
+Cottus bairdii,2334131,mottled sculpin,6,14,mottled sculpin
+Crangonyx pseudogracilis,2217982,northern river crangonyctid,5,1,Northern River Crangonyctid
+Ctenopharyngodon idella,2362030,grass carp,9,6,Grass Carp
+Culaea inconstans,2356556,brook stickleback,6,9,brook stickleback
+Cyprinella lutrensis,5207666,Red Shiner,4,1,Red Shiner
+Cyprinella spiloptera,5207691,Spotfin Shiner,5,1,Spotfin Shiner
+Cyprinella venusta,5207640,Blacktail Shiner,4,2,Blacktail Shiner
+Cyprinodon variegatus,4284440,sheepshead minnow,6,5,Sheepshead minnow
+Cyprinus carpio,4286975,common carp,12,30,"Common carp, European carp, King carp, Mirror carp"
+Cyprinus rubrofuscus,2367196,Koi,3,6,Koi
+Dicentrarchus labrax,2394622,European seabass,6,14,"European seabass, Bass"
+Dorosoma cepedianum,2413541,gizzard shad,6,12,American gizzard shad
+Dorosoma petenense,2413553,threadfin shad,6,1,threadfin shad
+Dreissena bugensis,2287073,quagga mussel,9,1,Quagga Mussel
+Dreissena polymorpha,2287072,zebra mussel,12,3,Zebra Mussel
+Elodea densa,5329263,Large-flowered Waterweed,3,11,Large-flowered Waterweed
+Elodea nuttallii,5329212,Nuttall's waterweed,10,9,"Western waterweed, Nuttall's waterweed"
+Enneacanthus gloriosus,2394551,Bluespotted Sunfish,3,2,Bluespotted Sunfish
+Erimyzon sucetta,2358939,Lake Chubsucker,4,1,Lake Chubsucker
+Eriocheir sinensis,2225776,Chinese mitten crab,8,6,Chinese Mitten Crab
+Esox americanus,4284046,Redfin Pickerel,6,6,grass pickerel
+Esox lucius,2346633,Northern pike,7,13,"Northern pike, Pike"
+Esox masquinongy,2346634,muskellunge,6,14,muskellunge
+Esox niger,2346629,chain pickerel,7,2,chain pickerel
+Etheostoma blennioides,2382397,Greenside Darter,4,1,Greenside Darter
+Etheostoma caeruleum,2382341,Rainbow Darter,3,1,Rainbow Darter
+Etheostoma nigrum,2382319,johnny darter,5,1,Johnny Darter
+Etheostoma olmstedi,2382257,Tessellated Darter,7,2,Tessellated Darter
+Etheostoma zonale,2382365,Banded Darter,3,1,Banded Darter
+Euglesa casertana,7664805,Ubiquitous Peaclam,4,2,Ubiquitous Peaclam
+Euglesa henslowana,7857878,Henslow's Pea Mussel,5,2,Henslow's Pea Mussel
+Faxonius limosus,8909595,spinycheek crayfish,5,7,Spinycheek crayfish
+Faxonius rusticus,8979506,rusty crayfish,6,3,rusty crayfish
+Faxonius virilis,8971201,virile crayfish,9,2,Northern crayfish
+Fundulus diaphanus,5712054,banded killifish,7,1,banded killifish
+Fundulus heteroclitus,5712056,mummichog,7,5,mummichog
+Fundulus notatus,5203690,blackstripe topminnow,3,1,blackstripe topminnow
+Fundulus zebrinus,5203644,plains killifish,4,2,plains killifish
+Galba truncatula,2291336,Dwarf Pond Snail,4,3,Dwarf Pond Snail
+Gambusia affinis,2350580,western mosquitofish,6,5,"Western mosquitofish, Mosquito fish"
+Gambusia holbrooki,2350570,eastern mosquitofish,8,1,Eastern mosquitofish
+Gammarus lacustris,2219867,Lacustrine Scud,1,1,Lacustrine Scud
+Gammarus pulex,2219853,common freshwater amphipod,2,4,common freshwater amphipod
+Gammarus roeselii,5864277,lacustrine amphipod,2,3,Roeseli's Scud
+Gasterosteus aculeatus,4286327,three-spined stickleback,9,49,three-spined stickleback
+Geophagus brasiliensis,7769592,pearl eartheater,3,2,pearl cichlid
+Gobio gobio,4409628,Gudgeon,7,3,Gudgeon
+Gobio lozanoi,4409629,Pyrenean Gudgeon,2,2,Iberian Gudgeon
+Gymnocephalus cernua,5209574,Ruffe,3,2,Ruffe
+Gyraulus parvus,2290996,ash gyro,5,3,Ash Gyro
+Hemibarbus longirostris,2365991,Longnose Barbel,1,1,Longnose Barbel
+Hemiculter leucisculus,2367280,Sharpbelly,3,3,Sharpbelly
+Herichthys cyanoguttatus,2373136,Rio Grande Cichlid,2,2,Rio Grande Cichlid
+Hoplias malabaricus,2352230,Tiger Characin,2,4,"Trahira, Common wolf fish"
+Hybognathus placitus,2364391,Plains Minnow,3,1,Plains Minnow
+Hydrilla verticillata,5329570,water thyme,6,11,"Hydrilla, Waterthyme, Florida-elodea, Indian Stargrass, Esthwaite waterweed"
+Hydrocharis morsus-ranae,5329266,Frogbit,7,9,Frogbit
+Hypentelium nigricans,2358931,Northern Hog Sucker,3,1,Northern Hog Sucker
+Hypophthalmichthys molitrix,2362473,silver carp,10,7,Silver Carp
+Ictalurus furcatus,5202525,Blue Catfish,4,2,Blue Catfish
+Ictalurus punctatus,5202520,Channel catfish,12,7,Channel catfish
+Ictiobus bubalus,2359075,Smallmouth Buffalo,4,5,Smallmouth Buffalo
+Labidesthes sicculus,2412271,brook silverside,6,5,brook silverside
+Lagarosiphon major,2865565,curly waterweed,6,7,"Curly Waterweed, Oxygen weed, South African oxygen weed, African elodea"
+Lates calcarifer,2393172,barramundi,4,12,"Barramundi, Giant seaperch"
+Lemna gibba,2867569,Fat Duckweed,6,7,Fat Duckweed
+Lemna minor,2867589,common duckweed,11,11,Common Duckweed
+Lemna minuta,2867614,least duckweed,8,2,Least Duckweed
+Lemna turionifera,2867631,turion duckweed,7,4,Turion duckweed
+Lepisosteus oculatus,2346692,spotted gar,4,2,shortnose gar
+Lepisosteus platyrhincus,2346698,Florida gar,3,1,Florida gar
+Lepomis auritus,2394491,Redbreast Sunfish,8,2,Redbreast sunfish
+Lepomis cyanellus,2394494,Green Sunfish,7,1,Green Sunfish
+Lepomis gibbosus,2394486,Pumpkinseed,13,14,Pumkinseed
+Lepomis gulosus,2394507,Warmouth,3,7,Warmouth
+Lepomis humilis,2394483,Orangespotted Sunfish,3,5,Orangespotted Sunfish
+Lepomis macrochirus,2394503,Bluegill,7,3,Bluegill
+Lepomis marginatus,2394497,Dollar Sunfish,3,1,Dollar Sunfish
+Lepomis megalotis,2394510,Longear Sunfish,3,2,Longear Sunfish
+Lepomis microlophus,2394501,Redear Sunfish,5,10,Redear Sunfish
+Lepomis miniatus,2394505,Redspotted Sunfish,3,2,Redspotted Sunfish
+Lepomis punctatus,2394499,Spotted Sunfish,4,2,Spotted Sunfish
+Leucaspius delineatus,2362881,sunbleak,5,10,Belica
+Leuciscus aspius,5851603,asp,3,4,Asp
+Leuciscus idus,4409643,Ide,7,4,Ide
+Leuciscus leuciscus,4409641,common dace,NA,2,Dace
+Lota lota,2415460,Burbot,10,15,Burbot
+Lucania parva,2349567,rainwater killifish,5,1,rainwater killifish
+Luciobarbus graellsii,2363097,Ebro Barbel,2,1,Ebro Barbel
+Luronium natans,2864775,Floating Water-plantain,6,2,Floating Water-plantain
+Lutjanus argentimaculatus,2385069,mangrove red snapper,6,20,Mangrove red snapper
+Luxilus chrysocephalus,2366993,Striped Shiner,4,1,Striped Shiner
+Luxilus cornutus,2366967,Common Shiner,5,3,Common Shiner
+Lymnaea stagnalis,2291253,great pond snail,NA,4,Great Pond Snail
+Lysichiton americanus,2869311,American skunk cabbage,8,6,American Skunkcabbage
+Maccullochella peelii,2380484,Murray cod,4,2,Murray cod
+Macquaria ambigua,5209327,golden perch,3,2,golden perch
+Macquaria novemaculeata,5209329,Australian bass,1,1,Australian bass
+Marsilea drummondii,7275825,common nardoo,1,2,common nardoo
+Marsilea quadrifolia,5274875,European waterclover,3,8,European Waterclover
+Mayaheros urophthalmus,9539561,Mayan Cichlid,2,4,Atomic Sunfish
+Melanoides tuberculata,4362965,Red-rim melania,3,7,Red-rimmed Melania
+Melanotaenia splendida,4284264,Eastern rainbow fish,2,7,Chequered Rainbow Fish
+Menidia beryllina,2412295,inland silverside,7,5,Inland silverside
+Micropterus dolomieu,5211250,Smallmouth Bass,8,19,Smallmouth bass
+Micropterus punctulatus,5211245,Spotted Bass,3,1,Spotted Bass
+Micropterus salmoides,2394563,Largemouth Bass,9,17,Large-mouthed Bass
+Minytrema melanops,2358945,Spotted Sucker,3,1,Spotted Sucker
+Misgurnus anguillicaudatus,2367919,Oriental weatherfish,6,10,Pond loach
+Misgurnus fossilis,2367936,weatherfish,7,8,Weatherfish
+Misgurnus mizolepis,2367907,Chinese Weather Loach,2,2,Chinese Weather Loach
+Morone americana,2394604,White Perch,8,7,Maryland Bass hybrid
+Morone chrysops,2394598,White Bass,4,12,Palmetto Bass hybrid
+Morone saxatilis,2394612,Striped Bass,6,20,"Striped bass, Striped sea-bass"
+Moxostoma erythrurum,2358966,Golden Redhorse,4,1,Golden Redhorse
+Moxostoma macrolepidotum,2359006,Shorthead Redhorse,6,8,Shorthead Redhorse
+Mugil cephalus,8189568,Striped mullet,6,28,"Flathead Grey Mullet, Gray mullet, Black mullet"
+Mugil curema,2400641,White Mullet,7,13,"White mullet, Silver mullet"
+Myriophyllum aquaticum,5361785,Parrot's-feather,9,11,"Parrot's Feather, Parrot feather watermilfoil"
+Myriophyllum spicatum,5361760,Spiked Water-milfoil,9,8,Spiked Water-milfoil
+Myriophyllum verticillatum,5361779,whorled water-milfoil,10,11,Whorled Water-milfoil
+Najas flexilis,5329315,slender naiad,8,11,Slender Naiad
+Najas marina,5329324,holly-leaved naiad,7,14,Holly-leaved Naiad
+Najas minor,5329434,brittle waternymph,4,10,Brittle Waternymph
+Nelumbo nucifera,2882449,sacred lotus,6,6,Sacred Lotus
+Neogobius fluviatilis,2379105,Monkey goby,7,2,Monkey goby
+Neogobius melanostomus,2379089,round goby,11,3,Round goby
+Nipponocypris temminckii,2360929,NA,0,0,NA
+Nocomis biguttatus,2365443,Hornyhead Chub,4,3,Hornyhead Chub
+Nocomis leptocephalus,2365439,Bluehead Chub,4,1,Bluehead Chub
+Nocomis micropogon,2365441,River Chub,3,1,River Chub
+Notemigonus crysoleucas,2363714,Golden Shiner,8,2,Golden Shiner
+Notropis atherinoides,2362170,Emerald Shiner,6,5,Emerald Shiner
+Notropis boops,2362225,Bigeye Shiner,3,1,Bigeye Shiner
+Notropis buccatus,2362253,Silverjaw Minnow,3,1,silverjaw minnow
+Notropis dorsalis,2366615,Bigmouth Shiner,4,1,Bigmouth Shiner
+Notropis hudsonius,2362185,spottail shiner,5,7,Spottail Shiner
+Notropis rubellus,2362326,Rosyface Shiner,5,1,Rosyface Shiner
+Notropis stramineus,2362216,Sand Shiner,5,1,Sand Shiner
+Notropis texanus,2362312,Weed Shiner,4,1,Weed Shiner
+Notropis volucellus,2362211,Mimic Shiner,4,1,Mimic Shiner
+Noturus flavus,2341033,Stonecat,6,1,Stonecat
+Noturus gyrinus,2341016,Tadpole Madtom,3,2,Tadpole Madtom
+Nuphar advena,6434985,Spatter-Dock,5,6,spatter-dock
+Nuphar lutea,7551339,Yellow Water-lily,7,5,Yellow Water-lily
+Nuphar pumila,6435002,Least Water-lily,8,5,Least Water-lily
+Nymphaea alba,2882437,White Water-Lily,6,6,White Water-lily
+Nymphaea candida,7410966,white water lily,1,1,white water lily
+Nymphaea marliacea,7802465,Latour-Marliac water-lily,2,2,Latour-Marliac water-lily
+Nymphaea nouchali,7326947,Blue Lotus,3,6,blue lotus
+Nymphaea odorata,2882412,fragrant water-lily,6,12,fragrant water-lily
+Nymphoides indica,5341503,Water Snowflake,6,5,Water Snowflake
+Nymphoides peltata,8810827,fringed-water-lily,6,6,Fringed Water-lily
+Oncorhynchus clarkii,5711980,cutthroat trout,7,3,Cutthroat Trout
+Oncorhynchus gorbuscha,5204037,pink salmon,8,7,Pink Salmon
+Oncorhynchus keta,5204014,chum salmon,7,8,chum salmon
+Oncorhynchus kisutch,5204034,Coho salmon,9,4,Coho Salmon
+Oncorhynchus mykiss,5204019,Rainbow Trout,16,27,Rainbow Trout
+Oncorhynchus nerka,5204039,sockeye salmon,NA,24,blueback salmon
+Oncorhynchus tshawytscha,5204024,Chinook salmon,7,9,"King salmon, Spring salmon"
+Oreochromis mossambicus,2372396,Mozambique tilapia,10,4,Mozambique tilapia
+Oreochromis niloticus,4285694,Nile tilapia,7,2,Nile tilapia
+Oryzias sinensis,2368375,Chinese Rice Fish,1,1,Chinese Rice Fish
+Osmerus eperlanus,2410854,European smelt,NA,8,"European smelt, Smelt"
+Osmerus mordax,4283983,Rainbow Smelt,9,15,Rainbow Smelt
+Pachychilon pictum,2360041,Albanian Roach,3,3,Ohrid moranec
+Pacifastacus leniusculus,2226990,Signal Crayfish,9,4,Signal Crayfish
+Perca flavescens,2382004,yellow perch,7,10,yellow perch
+Perca fluviatilis,8140485,European perch,NA,4,Perch
+Percina caprodes,2382103,logperch,6,5,logperch
+Percina maculata,2382061,blackside darter,5,1,blackside darter
+Percina nigrofasciata,2382032,blackbanded darter,4,1,blackbanded darter
+Percopsis omiscomaycus,2401709,trout-perch,6,3,trout-perch
+Peregriana labiata,10075852,NA,0,0,NA
+Petromyzon marinus,8236498,Sea Lamprey,10,16,Sea Lamprey
+Phenacobius mirabilis,2363799,Suckermouth Minnow,3,1,Suckermouth Minnow
+Phoxinus phoxinus,4409653,Eurasian minnow,NA,3,Minnow
+Physa fontinalis,7568032,Common Bladder Snail,5,2,Common Bladder Snail
+Physella acuta,5189806,acute bladder snail,5,6,"European physa, Tadpole snail, Bladder snail, Acute bladder snail, Pewter physa"
+Physella gyrina,5189789,tadpole physa,6,14,Tadpole Physa
+Pimephales notatus,2367736,Bluntnose Minnow,6,1,Bluntnose Minnow
+Pimephales promelas,2367742,fathead minnow,12,9,Fathead minnow
+Pimephales vigilax,2367733,Bullhead Minnow,4,1,Bullhead Minnow
+Pisidium amnicum,2286691,greater European peaclam,5,6,Giant Pea Shell
+Pistia stratiotes,2870583,water lettuce,9,9,"Water cabbage, Water lettuce, Nile cabbage, Shellflower"
+Planorbarius corneus,2290946,Great Ramshorn,4,7,Great Ramshorn
+Planorbella trivolvis,5189748,marsh ramshorn,5,3,Marsh Ramshorn
+Planorbis carinatus,5778419,Keeled Ramshorn,4,1,Keeled Ramshorn
+Platichthys flesus,2409330,European flounder,7,10,European flounder
+Poecilia latipinna,5203752,sailfin molly,6,3,sailfin molly
+Poecilia mexicana,8400492,shortfin molly,7,2,Shortfin Molly
+Poecilia reticulata,2350050,Guppy,12,6,Guppy
+Pomacea maculata,7532642,Giant applesnail,4,6,Giant applesnail
+Pomoxis annularis,2394534,White Crappie,5,8,White Crappie
+Pomoxis nigromaculatus,2394526,Black Crappie,6,14,Black Crappie
+Pontederia crassipes,2765942,water hyacinth,NA,2,Water-hyacinth
+Ponticola kessleri,4285968,bighead goby,4,3,"Bighead goby, Kessler's goby"
+Potamogeton berchtoldii,6389089,Small Pondweed,7,4,Small Pondweed
+Potamogeton crispus,5301162,curled pondweed,9,9,Curled Pondweed
+Potamogeton lucens,5301141,Shining Pondweed,7,1,Shining Pondweed
+Potamogeton nodosus,5301233,Loddon Pondweed,6,7,"Loddon Pondweed, Waterweede"
+Potamogeton perfoliatus,5301200,perfoliate pondweed,10,5,Perfoliate Pondweed
+Potamogeton polygonifolius,5301226,Bog Pondweed,5,4,Bog Pondweed
+Potamogeton praelongus,5301213,long-stalked pondweed,7,4,Long-stalked Pondweed
+Potamogeton pusillus,8351789,lesser pondweed,8,5,Lesser Pondweed
+Potamogeton trichoides,5642073,Hairlike Pondweed,6,1,Hairlike Pondweed
+Potamopyrgus antipodarum,5192470,New Zealand mudsnail,6,10,New Zealand Mudsnail
+Proasellus coxalis,2205951,NA,0,0,NA
+Proasellus meridianus,2206086,NA,0,0,NA
+Procambarus acutus,2227289,white river crayfish,4,2,white river crawfish
+Procambarus clarkii,2227300,red swamp crayfish,11,10,"Red swamp crayfish, Louisiana crayfish"
+Proterorhinus semilunaris,2379245,Western Tubenose Goby,4,3,Tubenose goby
+Pseudogobio esocinus,2366349,Kamatsuka,1,3,Kamatsuka
+Pseudorasbora parva,2362868,topmouth gudgeon,8,6,Topmouth Gudgeon
+Pungitius pungitius,5739510,ninespine stickleback,6,32,ninespine stickleback
+Pungtungia herzi,2367018,Japanese Minnow,2,3,Black Stripe Gudgeon
+Pyganodon grandis,2287951,giant floater,6,7,giant floater
+Pylodictis olivaris,2341077,Flathead Catfish,4,14,Flathead Catfish
+Radix auricularia,5189888,big-eared radix,5,3,Big-Eared Radix
+Ranunculus aquatilis,3033464,common water-crowfoot,8,4,Common Water-crowfoot
+Rhamdia quelen,2343735,Pale catfish,1,2,"Pale catfish, South American catfish"
+Rhinichthys atratulus,2359823,blacknose dace,5,2,Blacknose Dace
+Rhinichthys cataractae,2359811,Longnose Dace,6,3,Longnose Dace
+Rhinichthys osculus,2359791,Speckled Dace,4,2,Speckled Dace
+Rhinogobius brunneus,2377583,Amur goby,3,4,Amur goby
+Rhithropanopeus harrisii,2227663,Harris mud crab,5,8,Harris Mud Crab
+Rhodeus amarus,2360842,bitterling,4,2,European Bitterling
+Rhodeus ocellatus,4286934,Rose bitterling,2,4,Hong Kong Bitterling
+Riccia fluitans,8244689,Floating Crystalwort,6,1,Floating Crystalwort
+Ricciocarpos natans,2688638,Fringed Heartwort,4,3,Fringed Heartwort
+Rutilus rutilus,2359706,Roach,7,3,Roach
+Sagittaria lancifolia,5328895,Bulltongue,2,4,Bulltongue
+Sagittaria latifolia,5328909,duck-potato,9,7,Duck-potato
+Sagittaria platyphylla,5329007,delta arrowhead,3,5,delta arrowhead
+Sagittaria sagittifolia,5328882,Arrowhead,7,6,Arrowhead
+Salmo salar,7595433,Atlantic salmon,9,26,Atlantic Salmon
+Salmo trutta,8215487,brown trout,9,31,"Sea trout, Brown trout"
+Salvelinus alpinus,4284021,Arctic charr,7,26,"Alpine char, Arctic char"
+Salvelinus fontinalis,2351271,Brook Trout,13,35,"Brook trout, Brook Charr"
+Salvelinus namaycush,2351327,lake trout,7,24,"Char, Lake trout"
+Salvinia minima,5274860,Water spangles,2,2,water fern
+Salvinia molesta,5274863,giant salvinia,NA,9,"Giant salvinia, Kariba weed, Water fern, African payal, African pyle, Aquarium watermoss, Giant water fern, Velvet weed"
+Salvinia natans,5274858,Floating watermoss,4,7,Eared Watermoss
+Sander lucioperca,2382155,zander,7,10,"Pike-perch, Zander"
+Sander vitreus,2382172,walleye,6,22,walleye
+Scardinius erythrophthalmus,2362635,Rudd,10,7,Rudd
+Semotilus atromaculatus,2360481,Creek Chub,6,4,Creek Chub
+Semotilus corporalis,2360492,Fallfish,5,11,Fallfish
+Silurus glanis,2337607,wels catfish,NA,9,Wels
+Sphaerium corneum,2286709,horny orb mussel,7,3,Horny Orb Mussel
+Spirodela polyrhiza,4097481,Greater Duckweed,10,11,Greater Duckweed
+Squalidus gracilis,4287002,Korean Slender Gudgeon,1,2,Korean Slender Gudgeon
+Squalius cephalus,2365685,European chub,NA,2,European chub
+Stratiotes aloides,5329192,Water-soldier,7,9,Water-soldier
+Strongylura marina,5208028,Atlantic needlefish,8,13,Atlantic needlefish
+Stuckenia filiformis,8375218,slender-leaved pondweed,4,11,Slender-leaved Pondweed
+Stuckenia pectinata,7871428,sago pondweed,8,6,Fennel Pondweed
+Terapon jarbua,2374521,Jarbua terapon,5,11,Jarbua terapon
+Terapon theraps,2374535,largescaled therapon,3,11,"Largescaled terapon, Largescaled therapon"
+Thalia geniculata,5303044,bent alligator-flag,3,5,Bent Alligator-Flag
+Theodoxus fluviatilis,2291444,Freshwater Nerite,3,6,Freshwater Nerite
+Thymallus thymallus,5203999,European grayling,5,3,Grayling [fish]
+Tinca tinca,2362524,Tench,10,4,Tench
+Trapa natans,3188757,water chestnut,9,10,Water Nut
+Trichopodus pectoralis,5211177,Snakeskin Gourami,3,2,Snakeskin gourami
+Umbra limi,5203110,central mudminnow,5,1,central mudminnow
+Umbra pygmaea,5203111,eastern mudminnow,8,3,Eastern mudminnow
+Vallisneria spiralis,2865526,Tapegrass,7,9,Tapegrass
+Valvata piscinalis,2298076,Valve Snail,2,4,Common Valve Snail
+Vimba vimba,2360504,vimba bream,4,7,Vimba
+Viviparus viviparus,5725685,River Snail,4,4,River Snail
+Wolffia arrhiza,5330092,Rootless Duckweed,6,4,Rootless Duckweed
+Xiphophorus hellerii,8246728,green swordtail,9,4,Green swordtail
+Zacco platypus,2365787,pale chub,NA,4,Freshwater Sprat
+Anodontites trapesialis,7923404,NA,0,0,NA
+Atyaephyra desmarestii,4309705,European freshwater shrimp,2,1,European freshwater shrimp
+Biomphalaria glabrata,2291021,bloodfluke planorb,3,4,Glabrous Ramshorn
+Biomphalaria straminea,8142380,NA,0,0,NA
+Borysthenia naticina,8187261,NA,0,0,NA
+Caecidotea communis,2205843,Eastern Waterslater,1,1,Eastern Waterslater
+Chaetogammarus ischnus,4315713,NA,0,0,NA
+Chelicorophium robustum,6460946,NA,0,0,NA
+Cherax quadricarinatus,4648609,Australian red-claw crayfish,2,8,"Redclaw, Tropical blue crayfish, Red claw crayfish, Freshwater blueclaw crayfish, Australian red claw crayfish, Queensland redclaw"
+Cipangopaludina chinensis,9738098,Chinese Mystery Snail,3,2,Chinese mysterysnail
+Cipangopaludina japonica,2292566,Japanese mysterysnail,1,1,Japanese mysterysnail
+Corbicula fluminalis,5189032,Asiatic clam,NA,4,"Asian Clam, Asiatic Clam, Prosperity Clam"
+Corbicula largillierti,8140432,Purple Asian clam,1,1,Purple Asian clam
+Cryptorchestia cavimana,7563173,NA,NA,1,Fresh water shrimps
+Dikerogammarus haemobaphes,4315703,Demon Shrimp,2,1,Demon Shrimp
+Dikerogammarus villosus,4315705,killer shrimp,5,1,killer shrimp
+Echinogammarus berilloni,4315760,NA,0,0,NA
+Esperiana esperi,7484032,NA,0,0,NA
+Euglesa compressa,9940792,Ridgedbeak Peaclam,4,2,Ridgedbeak Peaclam
+Euglesa supina,7403632,Humpbacked Peaclam,3,2,Humpbacked Peaclam
+Faxonius immunis,8930656,calico crayfish,7,2,Calico crayfish
+Faxonius juvenilis,8721209,Kentucky River Crayfish,3,1,Kentucky River Crayfish
+Faxonius obscurus,8819510,Allegheny crayfish,4,1,Allegheny crayfish
+Ferrissia californica,9520065,Fragile Ancylid,4,3,Fragile Ancylid
+Galba cubensis,7675714,Carib Fossaria,4,2,Cuban Lymnaeid
+Gammarus fasciatus,2219837,NA,0,0,NA
+Gyraulus chinensis,4562197,Chinese ram's-horn snail,2,2,Chinese ram's-horn snail
+Helisoma anceps,5189722,Two-ridge Ramshorn,4,4,Two-ridge Ramshorn
+Hemimysis anomala,2220312,bloody-red shrimp,5,5,bloody-red shrimp
+Indoplanorbis exustus,5784747,NA,0,0,NA
+Ladislavella catascopium,8343100,woodland pondsnail,3,2,woodland pondsnail
+Limnomysis benedeni,2220347,NA,0,0,NA
+Lithoglyphus naticoides,5777912,gravel snail,3,1,gravel snail
+Macrobrachium amazonicum,2224710,Amazon River prawn,2,1,Amazon River prawn
+Macrobrachium nipponense,2224515,oriental river prawn,2,2,oriental river prawn
+Macrobrachium rosenbergii,2224546,giant river prawn,8,6,Giant river prawn
+Marisa cornuarietis,2292586,Giant ramshorn snail,4,6,"Colombian ramshorn apple snail, Giant Ramshorn, Giant Ramshorn Snail, Columbian Ramshorn Snail, Striped ram's horn snail, Stripehorn"
+Menetus dilatatus,5189713,trumpet ramshorn,5,3,Trumpet Ramshorn
+Mieniplotia scabra,7843893,pagoda thiara,2,5,Snail
+Musculium transversum,2286719,long fingernailclam,1,2,long fingernailclam
+Mytilopsis leucophaeata,2287076,dark false mussel,5,7,"Brackish water mussel, Dark false mussel, Conrad’s false mussel"
+Neocaridina davidi,11689892,cherry shrimp,2,2,cherry shrimp
+Obesogammarus crassus,4315742,NA,0,0,NA
+Odhneripisidium moitessierianum,7983644,Pygmy Pea Mussel,5,3,Pygmy Pea Mussel
+Orientogalba ollula,9686469,NA,0,0,NA
+Physella pomilia,9685279,Claiborne Physa,2,2,Claiborne Physa
+Planorbella duryi,5189745,seminole rams-horn,5,5,Seminole Rams-Horn
+Pomacea canaliculata,2292582,Channeled Applesnail,6,7,"Channeled applesnail, Golden apple snail"
+Pomacea glauca,7638948,Apple Snail,3,1,Apple Snail
+Pomacea paludosa,2292584,Florida Applesnail,4,5,Florida Applesnail
+Pontastacus leptodactylus,8946295,narrow-clawed crayfish,NA,8,Turkish Crayfish
+Pontogammarus maeoticus,7392352,NA,0,0,NA
+Pontogammarus robustoides,4315140,NA,0,0,NA
+Potamocorbula amurensis,2288926,brackish-water corbula,3,1,brackish-water corbula
+Potamon ibericum,4417542,Bieberstein's freshwater crab,2,1,Bieberstein's freshwater crab
+Procambarus alleni,2227203,Florida Crayfish,4,7,Florida Crayfish
+Procambarus fallax,2227309,Slough Crayfish,3,4,Slough Crayfish
+Procambarus virginalis,9442269,marbled crayfish,4,1,marbled crayfish
+Pseudosuccinea columella,2291334,Mimic Lymnaea,7,4,Mimic Lymnaea
+Sinanodonta lauta,9937173,NA,0,0,NA
+Sinanodonta woodiana,4559541,Chinese pond mussel,3,2,Chinese pond mussel
+Sinotaia quadrata,6125992,NA,0,0,NA
+Sphaerium rivicola,5855596,Nut Orb Mussel,6,4,Nut Orb Mussel
+Tarebia granifera,2300928,quilted melania,5,4,Granulate Melania
+Theodoxus danubialis,4561966,Danube freshwater nerite,2,3,Danube freshwater nerite
+Theodoxus major,10705526,NA,0,0,NA
+Unio mancus,4374771,NA,0,0,NA
+Viviparus acerosus,5778081,Danube river snail,2,1,Danube river snail
+Viviparus ater,5778077,Italian River Snail,2,1,Italian River Snail
