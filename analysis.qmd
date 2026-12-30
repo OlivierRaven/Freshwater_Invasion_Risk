@@ -1620,7 +1620,7 @@ monthly values as in 4b. The five HydroATLAS predictors do not change, nor does 
 drying rivers are not removed.
 
 **Scenarios** (logbook rule, 2026-12-16): SSP1-2.6 and SSP3-7.0; SSP5-8.5 only as a stress test,
-not built yet. Period 2041-2060. **Climate models:** two ensembles, the mean change over all
+not built yet. Periods 2041-2060 and (added 2026-12-30) 2081-2100. **Climate models:** two ensembles, the mean change over all
 five models (GFDL, IPSL, MPI, MRI, UKESM) and over the three without the "hot" IPSL and UKESM
 (Hausfather et al. 2022). Temperature changes are averaged; discharge ratios are averaged on
 the log scale. Projecting the ensemble-mean climate (4 maps per species) instead of each model
@@ -1648,7 +1648,7 @@ step_dynqual_future <- quote({
   rd <- function(g, s, v, per) values(rast(file.path(fd, g, s, sprintf("%s_monthAvg_%s_%s_%s.nc", v, g, s, per))), mat = TRUE)[dom$cell, ]
   rng <- sapply(base, range, na.rm = TRUE)
   summ <- list()
-  for (s in ssps) {
+  for (period in periods) for (s in ssps) {
     dwt <- list(); lq <- list()
     for (g in gcms) {
       h_wt <- rd(g, s, "waterTemp", "2005_2020"); f_wt <- rd(g, s, "waterTemp", period)
@@ -1679,7 +1679,7 @@ step_dynqual_future <- quote({
   print(summ)
 })
 run_if_needed("dynqual_future", step_dynqual_future,
-  params = list(gcms = c("GFDL", "IPSL", "MPI", "MRI", "UKESM"), ssps = c("ssp126", "ssp370"), period = "2041_2060",
+  params = list(gcms = c("GFDL", "IPSL", "MPI", "MRI", "UKESM"), ssps = c("ssp126", "ssp370"), periods = c("2041_2060", "2081_2100"),
                 ensembles = list(all5 = c("GFDL", "IPSL", "MPI", "MRI", "UKESM"), cool3 = c("GFDL", "MPI", "MRI")),
                 ratio_limits = c(0.1, 10)),
   inputs = file.path(data_root, "dynqual", "derived", c("dynqual_waterTemperature_monthly_1985_2014.tif",
@@ -2652,7 +2652,8 @@ for (sp in species_to_run) {
 ## 5f. Future projections of the v2 models (2026-12-26)
 
 The fitted v2 models (5b) projected onto the future water conditions of 4d: two ensembles
-(all five climate models; without the hot IPSL and UKESM) × SSP1-2.6 and SSP3-7.0, 2041-2060.
+(all five climate models; without the hot IPSL and UKESM) × SSP1-2.6 and SSP3-7.0, 2041-2060
+and (added 2026-12-30) 2081-2100.
 No refit: the saved biomod2 models are loaded and projected over the same domain rows, and the
 map is the unweighted mean of the four run-level maps, as for the current map. The current
 max-TSS threshold of each species is kept. The 409 species in the stacks; one species per R
@@ -2701,12 +2702,18 @@ project_future_v2 <- function(species_name, dom, futs) {
 dir.create(sdm_fut_dir, showWarnings = FALSE, recursive = TRUE)
 prev <- if (file.exists(sdm_fut_results)) read_csv(sdm_fut_results, show_col_types = FALSE) else
   tibble(species = character(), status = character())
-skip <- c(prev$species[prev$status == "success"],
-          prev |> filter(status == "failed") |> count(species) |> filter(n >= 2) |> pull(species))
+futs <- load_future_env()
+# done = every scenario map exists (periods were added later, 2026-12-30, so a "success" row alone
+# no longer means done); a species that failed twice since its last success is skipped
+fut_files <- sapply(sdm_fut_species, \(sp) all(file.exists(file.path(sdm_fut_dir,
+  paste0(gsub("[^A-Za-z0-9]+", "_", sp), "_pred_", names(futs), ".rds")))))
+failed2 <- prev |> group_by(species) |>
+  filter(row_number() > max(c(0, which(status == "success")))) |>
+  summarise(n_fail = sum(status == "failed"), .groups = "drop") |> filter(n_fail >= 2) |> pull(species)
+skip <- c(sdm_fut_species[fut_files], failed2)
 species_to_run <- head(setdiff(sdm_fut_species, skip), as.integer(Sys.getenv("SDM_BATCH_LIMIT", "1")))
 if (!length(species_to_run)) { message("=== SDM future: no species left ==="); quit(status = 3) }
 dom <- readRDS(file.path(data_root, "outputs", "domain", "domain_predictors.rds"))
-futs <- load_future_env()
 for (sp in species_to_run) {
   t0 <- Sys.time()
   res <- tryCatch(list(status = "success", error = NA_character_, n = project_future_v2(sp, dom, futs)),
