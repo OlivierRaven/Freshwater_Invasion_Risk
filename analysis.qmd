@@ -4623,8 +4623,19 @@ step_invert_native <- quote({
     nat_sys <- setdiff(unique(rs$main_bas[nat]), NA)
     in_sys <- rs$main_bas %in% nat_sys
     in_cor <- rs$main_bas %in% setdiff(reach(nat_sys), nat_sys)
-    as.raw(case_when(nat ~ 1L, unc ~ 2L, in_sys ~ 3L, in_cor ~ 4L, TRUE ~ 5L))
+    code <- case_when(nat ~ 1L, unc ~ 2L, in_sys ~ 3L, in_cor ~ 4L, TRUE ~ 5L)
+    # coastal/estuary cells outside every HydroBASINS polygon (994 cells; no level-5 unit or river
+    # system, so no token can reach them) take the status of the nearest cell that has one, up to
+    # coast_fill_deg away (fix of 2026-12-30: they were all "non-native, other", e.g. red G. pulex
+    # records on the Dee estuary and in Caithness)
+    code[nofill$na] <- if_else(nofill$d <= coast_fill_deg, code[nofill$nb], code[nofill$na])
+    as.raw(code)
   }
+  nofill <- local({
+    na <- which(is.na(rs$pfaf5)); ok <- which(!is.na(rs$pfaf5))
+    nn <- RANN::nn2(cbind(dom$x[ok], dom$y[ok]), cbind(dom$x[na], dom$y[na]), k = 1)
+    list(na = na, nb = ok[nn$nn.idx[, 1]], d = nn$nn.dists[, 1])
+  })
 
   # ---- records (one per domain cell) and SInAS alien countries ----
   cols <- c("species_requested", "decimalLatitude", "decimalLongitude")
@@ -4694,7 +4705,7 @@ run_if_needed("invert_native", step_invert_native,
   inputs = c("data/manual/invert_native_regions.csv", "data/derived/iucn_coverage.csv",
              "data/derived/sinas_country_status.csv", "data/derived/corridor_edges_all.csv"),
   outputs = c("data/derived/invert_native_check.csv", "outputs/figures/figS_invert_native_regions.png"),
-  params = list(snap_share = 0.5, corridor_min_year = 1500,
+  params = list(snap_share = 0.5, corridor_min_year = 1500, coast_fill_deg = 0.25,
                 corridor_sources = c("hand-coded", "OSM canal")))
 ```
 
