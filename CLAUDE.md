@@ -1497,6 +1497,26 @@ occurrence count comfortably above the marginal-species threshold.
   - Fish, plants and the IUCN invertebrates had only 6, 6 and 0 such cells (those steps mostly label them "no information"); left as they are.
   - **Effect on results:** none expected for the meltdown tests, the validation and Q4, which work per level-8 sub-catchment and so never include these cells; the current and future stacks change in at most 994 of 1.19M cells. Downstream steps will rerun with the 2081-2100 stacks after the future batch.
   - Species map rebuilt and republished (gh-pages 5bbd865).
+- **Sources for the last 9 hand-coded invertebrate ranges, 2027-01-01** (ScienceEcosystem back online; user: "yes species are fine to start sourcing"). Full texts read where open access (Europe PMC, publisher PDFs); 9 rows added to `data/manual/source_checks.csv`, 10 entries to `references.bib` (uncommitted), rows edited in `data/manual/invert_native_regions.csv`; step `invert_native` rerun (1.3 min).
+
+  | Species | Source (read) | Was | Now |
+  |---|---|---|---|
+  | *Theodoxus major* | Sands et al. 2020, *Zoosyst Evol* 96:25 (full text) | Ponto-Caspian `pc[300]`, incl. the Black Sea | Caspian `pccaspian[300]` + Kura-Aras (Armenia) + Atrek (N Iran) + Azov/lower Don; not the Black Sea; Aral uncertain (probably extinct). Confidence high |
+  | *Potamon ibericum* | Parvizi et al. 2019, *Ecol Evol* 9:4749 (full text, citing Brandis et al. 2000) | all of Turkey, Crimea, Turkmenistan native | S Caspian, Caucasus, S and W Black Sea, N Aegean native; Turkey south of 39.5°N, Crimea (*P. tauricum*) and Turkmenistan uncertain |
+  | *Sinotaia quadrata* | Ye et al. 2020, *Ecol Evol* 10:8055 (full text) | Japan uncertain | Japan native: natural arrival about 70,000 years ago, human introductions about 8,000 and 1,200 years ago, all before the 1500 baseline (Section 3c) |
+  | *Orientogalba ollula* | Aksenova et al. 2018, *Sci Rep* 8:11199 (full text) | East Asia | + Nepal native; India, Bhutan, Balkhash (*Lymnaea heptapotamica*, a questioned synonym) uncertain |
+  | *Mytilopsis leucophaeata* | Brzana et al. 2017, *Oceanol Hydrobiol Stud* 46:231; Fernandes et al. 2020, *An Acad Bras Cienc* 92 (both full text) | Gulf + US Atlantic to Chesapeake native | Gulf of Mexico native; US Atlantic coast uncertain (native in one source, "possibly" in the other; NatureServe flags conflict) |
+  | *Pomacea glauca* | Geijskes & Pain 1957, *Stud Fauna Suriname* 1(3) (full text) | + Colombia native | the Guyanas, Venezuela, Trinidad, Guadeloupe, Martinique native; Colombia uncertain |
+  | *Potamocorbula amurensis* | Carlton et al. 1990, *MEPS* 66:81 | – | confirmed (China, Japan, Korea); Amur kept as type locality (to verify) |
+  | *Menetus dilatatus* | Beran 2005, *Malacol Bohemoslov* 4:17 (citing Kerney 1999) | – | confirmed (eastern USA); Canadian part of the box kept (to verify) |
+  | *Asellus aquaticus* | Kemp et al. 2020, *Fauna norvegica* 40:93 | – | confirmed native in northern Europe; Irish status still open |
+
+  - **New token `boxsys[lon1;lon2;lat1;lat2]`** (6h): river systems with at least half their cells in the box. Needed because HydroBASINS puts Guadeloupe in one level-5 unit spanning several islands, so a snapped country box never reached it. `basin[]` points checked: Kura (outlet 49.0E 39.6N) and Atrak (54.2E 37.7N), both Caspian.
+  - **Effect** (`invert_native_check.csv`; record cells): *T. major* native 58% → 54%, 2 records (Black Sea side) now corridor-reachable; *Sinotaia* native 52% → 97% (Japan); *Mytilopsis* native 47% → 13%, uncertain 35% (US Atlantic coast); *Potamon* native 66% → 60%, uncertain 6%; *Pomacea glauca* other 16% → 14% (Guadeloupe native); *Orientogalba* unchanged (all records native). No other species changed.
+  - **All hand-coded invertebrate ranges now have a source.** What stays "my own knowledge, to verify": the Amur for *Potamocorbula*, Canada for *Menetus*, Ireland for *Asellus*, plus the IUCN correction rows flagged so in `invert_iucn_corrections.csv`.
+  - Downstream steps (stacks, meltdown, validation, Q4, robustness, power, species map) to rerun after the 2081-2100 batch, together with the coastal-cell fix of 2026-12-30.
+  - Cleanup: a `sed` edit put a comma in an unquoted notes field (11 columns in one row); fixed before the final run. Kept the other rows byte-identical (write_csv would have requoted 5 untouched rows).
+
 - **Fig. 8 switched to the threatened share, 2026-12-27** (step `threatened_overlap`, new param `min_assessed` = 10). The map now shows the share of assessed native species that are threatened (tertiles) against primed non-native species, with sub-catchments of fewer than 10 assessed species in their own colour (northern Canada, Patagonia, Arabia). Closes caveat (1) of the Q4 entry for the figure; the models already used the share. Model numbers changed only in the 4th decimal (tie order of the region mode).
 
 - **IUCN Red List version for the citation, 2026-12-27** (user: not in the download email or on the site; IUCN request reference 8a5aba50-9277-4a05-a12c-b318be5b6850).

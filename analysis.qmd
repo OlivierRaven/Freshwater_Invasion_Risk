@@ -4509,6 +4509,7 @@ set of sub-catchments, not a country.
 | `GBR` | the whole country (Natural Earth admin-0, ISO3; Kosovo `XKX`, N. Cyprus `CYN`), snapped |
 | `USA[lon1;lon2;lat1;lat2]` | the part of the country inside the box, snapped |
 | `box[lon1;lon2;lat1;lat2]` | the box, any country, snapped |
+| `boxsys[lon1;lon2;lat1;lat2]` | river systems with at least half their cells in the box (for small islands, where one level-5 unit spans several islands) |
 | `cont:Europe[...]` | a Natural Earth continent, optionally cut to a box, snapped |
 | `pc[km]` | Ponto-Caspian: level-8 sub-catchments of river systems ending in the Black, Azov or Caspian Sea, at most `km` along the river from the sea |
 | `pcblack[km]`, `pccaspian[km]` | the same, Black + Azov only or Caspian only |
@@ -4590,6 +4591,9 @@ step_invert_native <- quote({
       rs$main_bas %in% rs$main_bas[r]
     } else if (head == "box") {
       snap(in_box(arg))
+    } else if (head == "boxsys") {   # river systems with at least snap_share of their cells in the box (small islands)
+      share <- tapply(in_box(arg), rs$main_bas, mean)
+      coalesce(rs$main_bas %in% names(share)[share >= snap_share], FALSE)
     } else if (startsWith(head, "cont:")) {
       snap(continent_cell %in% sub("cont:", "", head) & (if (nzchar(arg)) in_box(arg) else TRUE))
     } else if (grepl("^[A-Z]{3}$", head)) {
